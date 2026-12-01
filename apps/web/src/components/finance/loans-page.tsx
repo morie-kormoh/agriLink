@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { formatVoucherCode } from "@agrilink/finance";
 import { VoucherTicket } from "@agrilink/ui/components/voucher-ticket";
+import { PayLoanNow } from "@/components/payments/pay-now";
+import { paymentMode } from "@/server/payments/adapters";
 import {
   Card,
   CardContent,
@@ -35,6 +37,8 @@ const fmt = (d: Date | null | undefined) =>
 
 export async function LoansPage({ actor }: { actor: Actor }) {
   const t = await getTranslations();
+  // TenkiPay pay links when the lender can receive them (module 04 collections).
+  const payLinks = paymentMode() === "tenkipay";
   const o = await farmerLoanOverview(actor);
   const offers = o.loans.filter((l) => l.status === "OFFERED");
   const active = o.loans.filter((l) =>
@@ -134,6 +138,11 @@ export async function LoansPage({ actor }: { actor: Actor }) {
                       </span>
                     </div>
                     <Progress value={total ? ((total - owed) / total) * 100 : 0} />
+                    {payLinks && owed > 0 && actor.role === "FARMER" ? (
+                      <div className="pt-2">
+                        <PayLoanNow loanId={l.id} outstandingLe={owed.toFixed(2)} />
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
                 {v && (v.status === "ISSUED" || v.status === "PARTIALLY_REDEEMED") ? (

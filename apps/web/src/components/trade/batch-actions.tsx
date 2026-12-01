@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BanknoteIcon, Loader2Icon, MoreHorizontalIcon, SendIcon } from "lucide-react";
@@ -28,6 +28,8 @@ import {
   cancelPurchaseAction,
   submitBatchAction,
 } from "@/app/actions/trade";
+import { quoteBatchAction } from "@/app/actions/payments";
+import { EnvBadge } from "../payments/payment-account-client";
 
 export function SubmitBatchButton({ batchId, disabled }: { batchId: string; disabled?: boolean }) {
   const t = useTranslations("trade");
@@ -61,8 +63,24 @@ export function ApproveBatchButton({
 }) {
   const t = useTranslations("trade");
   const router = useRouter();
+  const tp = useTranslations("tenkipay");
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  type Quote = Extract<Awaited<ReturnType<typeof quoteBatchAction>>, { ok: true }>["data"];
+  const [quote, setQuote] = useState<Quote | null>(null);
+  // TenkiPay fees and balance, fetched when the dialog opens (module 04 §10).
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    setQuote(null);
+    void quoteBatchAction(batchId).then((r) => {
+      if (live && r.ok) setQuote(r.data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, batchId]);
+  const blocked = !!quote && quote.mode === "tenkipay" && (!quote.connected || !quote.enough);
   return (
     <>
       <Button size="lg" onClick={() => setOpen(true)} disabled={count === 0}>
@@ -74,12 +92,37 @@ export function ApproveBatchButton({
             <DialogTitle>{t("approve")}</DialogTitle>
             <DialogDescription>{t("approveConfirm", { count, total })}</DialogDescription>
           </DialogHeader>
+          {quote && quote.mode === "tenkipay" ? (
+            <div className="space-y-2 rounded-xl border p-3 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold">{tp("quoteTitle")}</span>
+                <EnvBadge env={quote.environment} />
+              </div>
+              {!quote.connected ? (
+                <p className="text-kola">{tp("notConnected")}</p>
+              ) : (
+                <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+                  <dt className="text-muted-foreground">{tp("quoteTotal")}</dt>
+                  <dd>Le {quote.totalLe}</dd>
+                  <dt className="text-muted-foreground">{tp("quoteFees")}</dt>
+                  <dd>{quote.feesLe != null ? `Le ${quote.feesLe}` : tp("unknown")}</dd>
+                  <dt className="text-muted-foreground">{tp("quoteBalance")}</dt>
+                  <dd>{quote.balanceLe != null ? `Le ${quote.balanceLe}` : tp("unknown")}</dd>
+                </dl>
+              )}
+              {quote.connected && !quote.enough ? (
+                <p className="text-kola">{tp("quoteLow")}</p>
+              ) : null}
+            </div>
+          ) : open && !quote ? (
+            <Loader2Icon className="text-muted-foreground size-4 animate-spin" />
+          ) : null}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               ✕
             </Button>
             <Button
-              disabled={pending}
+              disabled={pending || blocked}
               onClick={() =>
                 start(async () => {
                   const r = await approveBatchAction(batchId);

@@ -24,7 +24,7 @@ const ICONS: Record<string, React.ReactNode> = {
   dealer: <StoreIcon className="size-5" />,
 };
 
-/** Demo only: sign in as one of the story's five people with one click. */
+/** Demo only: sign in as one of the story's people with one click. */
 export function PersonaSwitcher({
   personas,
   layout = "list",

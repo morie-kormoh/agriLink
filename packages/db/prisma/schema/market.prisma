@@ -1,0 +1,264 @@
+// Module 14 — AgriLink Market (docs/module/14-marketplace.md)
+
+enum SellerKind {
+  COOPERATIVE
+  AGRO_DEALER
+}
+
+enum SellerStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum ProductKind {
+  INPUT
+  PRODUCE
+}
+
+enum Fulfilment {
+  PICKUP
+  DELIVERY
+}
+
+enum MarketPayMethod {
+  TENKIPAY
+  CASH_ON_PICKUP
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT // stock held, waiting for TenkiPay
+  PLACED // cash on pickup: confirmed, stock held
+  PAID
+  PREPARING
+  READY // ready for pickup / out for delivery
+  COMPLETED // collected or delivered (pickup code checked)
+  CANCELLED
+  EXPIRED // not paid within the hold time
+  REFUNDED
+}
+
+enum StockMove {
+  FROM_BATCH
+  RESTOCK
+  ADJUST
+  HOLD
+  RELEASE
+  SALE
+}
+
+model MarketSeller {
+  id            String          @id @default(cuid())
+  orgId         String          @unique
+  org           Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  kind          SellerKind
+  slug          String          @unique
+  displayName   String
+  about         String?
+  districtId    String
+  district      District        @relation(fields: [districtId], references: [id])
+  pickupAddress String
+  pickupHours   String?
+  phone         String
+  /// District ids the seller delivers to; empty = pickup only
+  deliversTo    String[]
+  deliveryFeeLe Decimal?        @db.Decimal(14, 2)
+  acceptsCash   Boolean         @default(true)
+  status        SellerStatus    @default(PENDING)
+  statusReason  String?
+  approvedById  String?
+  approvedAt    DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  products      MarketProduct[]
+  orders        MarketOrder[]
+
+  @@index([status])
+}
+
+model MarketCategory {
+  id         String          @id @default(cuid())
+  slug       String          @unique
+  kind       ProductKind
+  /// i18n key under market.cat.*
+  nameKey    String
+  /// lucide icon name
+  icon       String
+  /// Crop protection: only verified agro-dealers may list
+  restricted Boolean         @default(false)
+  sort       Int             @default(0)
+  products   MarketProduct[]
+}
+
+model MarketProduct {
+  id            String            @id @default(cuid())
+  sellerId      String
+  seller        MarketSeller      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      MarketCategory    @relation(fields: [categoryId], references: [id])
+  kind          ProductKind
+  slug          String            @unique
+  title         String
+  description   String?
+  unit          String
+  /// Kilograms in one unit (bag of 50 kg = 50). Used to limit co-op stock to what was bought.
+  unitSizeKg    Decimal?          @db.Decimal(10, 2)
+  priceLe       Decimal           @db.Decimal(14, 2)
+  minOrderQty   Decimal           @default(1) @db.Decimal(12, 2)
+  stepQty       Decimal           @default(1) @db.Decimal(12, 2)
+  /// Available to sell
+  stockQty      Decimal           @default(0) @db.Decimal(12, 2)
+  /// In unpaid orders
+  heldQty       Decimal           @default(0) @db.Decimal(12, 2)
+  /// Number of photos (served from /market/img/[productId]/[n])
+  photoCount    Int               @default(0)
+  photos        MarketPhoto[]
+  cropId        String?
+  crop          Crop?             @relation(fields: [cropId], references: [id])
+  grade         String?
+  /// Links an input to the dealer catalogue (module 08)
+  dealerItemId  String?           @unique
+  /// Produce: {farmers, districts[], batches[]}
+  sourceSummary Json?
+  status        ProductStatus     @default(DRAFT)
+  hiddenReason  String?
+  createdById   String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  stockMoves    MarketStockMove[]
+  orderItems    MarketOrderItem[]
+  cartItems     MarketCartItem[]
+
+  @@index([status, categoryId])
+  @@index([sellerId, status])
+}
+
+/// Product photo, compressed in the browser (≤ 1200px JPEG/WebP, ≤ 300 KB).
+model MarketPhoto {
+  id        String        @id @default(cuid())
+  productId String
+  product   MarketProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sort      Int
+  mime      String
+  data      Bytes
+  createdAt DateTime      @default(now())
+
+  @@unique([productId, sort])
+}
+
+/// Every change to stock, so stock can always be explained.
+model MarketStockMove {
+  id        String        @id @default(cuid())
+  productId String
+  product   MarketProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      StockMove
+  /// + adds to stock, − removes
+  qty       Decimal       @db.Decimal(12, 2)
+  batchId   String?
+  /// FROM_BATCH: kilograms taken from the batch
+  kg        Decimal?      @db.Decimal(12, 2)
+  orderId   String?
+  note      String?
+  byId      String
+  createdAt DateTime      @default(now())
+
+  @@index([productId, createdAt])
+  @@index([batchId])
+}
+
+model MarketCart {
+  id         String           @id @default(cuid())
+  userId     String?          @unique
+  guestToken String?          @unique
+  updatedAt  DateTime         @updatedAt
+  items      MarketCartItem[]
+}
+
+model MarketCartItem {
+  id        String        @id @default(cuid())
+  cartId    String
+  cart      MarketCart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   MarketProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  qty       Decimal       @db.Decimal(12, 2)
+  /// Price when added, to warn about changes
+  priceLe   Decimal       @db.Decimal(14, 2)
+  addedAt   DateTime      @default(now())
+
+  @@unique([cartId, productId])
+}
+
+/// One checkout can create several orders (one per seller); they share a groupRef.
+model MarketOrder {
+  id                 String             @id @default(cuid())
+  ref                String             @unique // MKT-000123
+  groupRef           String // CHK-000045
+  sellerId           String
+  seller             MarketSeller       @relation(fields: [sellerId], references: [id])
+  customerId         String
+  /// Set when an agro-dealer buys for the shop
+  customerOrgId      String?
+  customerName       String
+  customerPhone      String
+  status             OrderStatus
+  fulfilment         Fulfilment
+  deliveryDistrictId String?
+  deliveryAddress    String?
+  payMethod          MarketPayMethod
+  subtotalLe         Decimal            @db.Decimal(14, 2)
+  deliveryFeeLe      Decimal            @default(0) @db.Decimal(14, 2)
+  totalLe            Decimal            @db.Decimal(14, 2)
+  /// TenkiPay checkout (module 04 Collection, purpose MARKET_ORDER)
+  collectionId       String?            @unique
+  pickupCodeHash     String
+  codeFailedCount    Int                @default(0)
+  codeLockedUntil    DateTime?
+  holdExpiresAt      DateTime?
+  idempotencyKey     String             @unique
+  cancelReason       String?
+  /// Paid after expiry and stock was gone, or other problem for an admin
+  flagged            String?
+  createdAt          DateTime           @default(now())
+  paidAt             DateTime?
+  completedAt        DateTime?
+  items              MarketOrderItem[]
+  events             MarketOrderEvent[]
+
+  @@index([customerId, createdAt])
+  @@index([sellerId, status])
+  @@index([status, holdExpiresAt])
+  @@index([groupRef])
+}
+
+model MarketOrderItem {
+  id        String        @id @default(cuid())
+  orderId   String
+  order     MarketOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   MarketProduct @relation(fields: [productId], references: [id])
+  title     String
+  unit      String
+  priceLe   Decimal       @db.Decimal(14, 2)
+  qty       Decimal       @db.Decimal(12, 2)
+  totalLe   Decimal       @db.Decimal(14, 2)
+}
+
+model MarketOrderEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     MarketOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  /// null = system (webhook, expiry job)
+  byId      String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}

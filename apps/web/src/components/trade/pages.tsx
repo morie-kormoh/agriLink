@@ -25,6 +25,7 @@ import { ResolveDispute } from "./disputes";
 import { PricesManager } from "./prices-manager";
 import { PurchaseForm } from "./purchase-form";
 import { CollectionPointsManager, TradeSettingsForm } from "./settings-forms";
+import { PaymentAccountSection } from "../payments/payment-account";
 import { PaymentStatus } from "./status-badges";
 
 const SPLIT_KINDS = [
@@ -174,6 +175,7 @@ export async function TradeSettingsPage({ actor }: { actor: Actor }) {
             : { type: s.buyer?.type }),
         }}
       />
+      <PaymentAccountSection actor={actor} />
       <CollectionPointsManager
         canManage={canManage}
         points={points.map((p) => ({
@@ -359,8 +361,12 @@ export async function PaymentDetailPage({
                   </div>
                   {s.instructions.map((i) => (
                     <p key={i.id} className="text-muted-foreground mt-1 font-mono text-xs">
-                      {i.provider} · {i.fromAccount} → {i.toAccount} · {t("payments.attempts")}:{" "}
-                      {i.attempts}
+                      {i.provider}
+                      {i.network ? ` (${t(`providers.${i.network}`)})` : ""}
+                      {i.provider === "TENKIPAY" ? ` · ${i.environment}` : ""} · {i.fromAccount} →{" "}
+                      {i.toAccount}
+                      {i.providerFeeLe ? ` · fee Le ${i.providerFeeLe.toFixed(2)}` : ""} ·{" "}
+                      {t("payments.attempts")}: {i.attempts}
                       {i.providerRef ? ` · ${i.providerRef}` : ""}
                       {i.lastError ? (
                         <span className="text-destructive block">{i.lastError}</span>

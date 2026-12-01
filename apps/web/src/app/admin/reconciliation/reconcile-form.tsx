@@ -52,11 +52,13 @@ export function ReconcileForm() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {["MOCK", "ORANGE_MONEY", "AFRIMONEY", "QMONEY", "SAPS", "BANK"].map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {p}
-                  </SelectItem>
-                ))}
+                {["MOCK", "TENKIPAY", "ORANGE_MONEY", "AFRIMONEY", "QMONEY", "SAPS", "BANK"].map(
+                  (p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ),
+                )}
               </SelectContent>
             </Select>
           </div>

@@ -95,6 +95,7 @@ describe("DEV_OTP_CODE", () => {
 
   it("is used only in development and only when it is 6 digits", () => {
     env.DEV_OTP_CODE = "123456";
+    env.DEMO_MODE = "false";
     env.NODE_ENV = "development";
     expect(devFixedOtp()).toBe("123456");
     env.NODE_ENV = "production";

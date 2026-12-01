@@ -38,3 +38,23 @@ describe("Krio", () => {
     expect(translateSms("en", sms)).toBe(sms);
   });
 });
+
+describe("AgriLink Market SMS in Krio", () => {
+  it("translates the pickup code and order messages", () => {
+    expect(
+      translateSms(
+        "kri",
+        "AgriLink Market: MKT-000001 confirmed. Your pickup code is 482913. Show it at Makeni Agro, 12 Lunsar Road. Never share it before you receive your goods.",
+      ),
+    ).toBe(
+      "AgriLink Makit: MKT-000001 dɔn kɔnfɔm. Yu pikɔp kod na 482913. Sho am na Makeni Agro, 12 Lunsar Road. Nɔ gi ɛnibɔdi bifo yu gɛt yu tin dɛn.",
+    );
+    expect(
+      translateSms(
+        "kri",
+        "AgriLink Market: MKT-000002 was cancelled: Out of stock. Bo Co-op will refund Le 1,650.",
+      ),
+    ).toBe("AgriLink Makit: MKT-000002 kansul: Out of stock. Bo Co-op go gi yu Le 1,650 bak.");
+    expect(translateText("kri", "Only 4 bag available.")).toBe("Na 4 bag nɔmɔ de.");
+  });
+});

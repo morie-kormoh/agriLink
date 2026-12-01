@@ -32,6 +32,10 @@ export async function listContexts(userId: string): Promise<WorkspaceContext[]> 
   if (farmer && farmer.status !== "INACTIVE") {
     contexts.push({ orgId: null, orgName: null, orgType: null, role: "FARMER" });
   }
+  // Everyone else is an AgriLink Market shopper (module 14).
+  if (contexts.length === 0) {
+    contexts.push({ orgId: null, orgName: null, orgType: null, role: "CUSTOMER" });
+  }
   return contexts;
 }
 

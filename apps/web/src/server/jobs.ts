@@ -2,7 +2,9 @@ import "server-only";
 import { expireVouchers } from "./credit/vouchers";
 import { runArrearsJob } from "./credit/loans";
 import { expireConsents } from "./passport/consent";
+import { expireUnpaid } from "./market/orders";
 import { recomputeAllScores } from "./passport/service";
+import { reconcileTenkiPayAccounts } from "./payments/service";
 import { runScheduledReleases } from "./savings/service";
 
 /**
@@ -15,6 +17,9 @@ export const JOBS = {
   "consent-expiry": (now: Date) => expireConsents(now),
   "voucher-expiry": (now: Date) => expireVouchers(now),
   "scores-nightly": () => recomputeAllScores(),
+  "payments-reconcile": () => reconcileTenkiPayAccounts(),
+  // AgriLink Market: release stock of unpaid orders (run every 5 minutes where the host allows it).
+  "market-expire-holds": (now: Date) => expireUnpaid(now),
 } as const;
 
 export type JobName = keyof typeof JOBS;
@@ -33,6 +38,8 @@ export async function runDailyJobs(now = new Date()) {
     "voucher-expiry",
     "loan-arrears",
     "savings-releases",
+    "payments-reconcile",
+    "market-expire-holds",
   ] as const)
     out[name] = await JOBS[name](now);
   return out;

@@ -33,6 +33,7 @@ import {
   LandmarkIcon,
   ReceiptIcon,
   UsersRoundIcon,
+  ShoppingBasketIcon,
 } from "lucide-react";
 import type { Role } from "@agrilink/db/enums";
 import { ROLE_HOME } from "@agrilink/validation/permissions";
@@ -44,18 +45,25 @@ import type { NavItem } from "./mobile-nav";
  * Roles not listed keep their full menu.
  */
 const MVP_MENU: Partial<Record<Role, string[]>> = {
-  COOP_STAFF: ["/coop", "/coop/collections/new", "/coop/collections", "/coop/payments"],
+  COOP_STAFF: [
+    "/coop",
+    "/coop/collections/new",
+    "/coop/collections",
+    "/coop/payments",
+    "/coop/market",
+  ],
   COOP_ADMIN: [
     "/coop",
     "/coop/collections/new",
     "/coop/collections",
     "/coop/payments",
     "/coop/members",
+    "/coop/market",
   ],
   FARMER: ["/farmer", "/farmer/payments", "/farmer/savings", "/farmer/passport", "/farmer/loans"],
   LENDER_ADMIN: ["/lender", "/lender/applications", "/lender/loans"],
   LENDER_OFFICER: ["/lender", "/lender/applications", "/lender/loans"],
-  AGRO_DEALER: ["/dealer", "/dealer/redeem", "/dealer/settlements"],
+  AGRO_DEALER: ["/dealer", "/dealer/redeem", "/dealer/settlements", "/dealer/market"],
 };
 
 /** Navigation per role (portal). */
@@ -98,6 +106,7 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/coop/payments", label: t("nav.payments"), icon: <BanknoteIcon /> },
           { href: "/coop/seasons", label: t("nav.seasons"), icon: <CalendarRangeIcon /> },
           { href: "/coop/groups", label: t("nav.groups"), icon: <UsersRoundIcon /> },
+          { href: "/coop/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
           ...(admin
             ? [
                 { href: "/coop/disputes", label: t("nav.disputes"), icon: <ShieldAlertIcon /> },
@@ -126,6 +135,7 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/admin/payments", label: t("nav.payments"), icon: <BanknoteIcon /> },
           { href: "/admin/reconciliation", label: t("nav.reconciliation"), icon: <CoinsIcon /> },
           { href: "/admin/dealers", label: t("nav.dealers"), icon: <ShopIcon /> },
+          { href: "/admin/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
           { href: "/admin/audit", label: t("nav.audit"), icon: <ScrollTextIcon /> },
           { href: "/api/v1/docs", label: t("nav.apiDocs"), icon: <BookOpenTextIcon /> },
         ],
@@ -211,6 +221,7 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/dealer/redeem", label: t("nav.redeem"), icon: <TicketIcon /> },
           { href: "/dealer/catalogue", label: t("nav.catalogue"), icon: <PackageIcon /> },
           { href: "/dealer/settlements", label: t("nav.settlements"), icon: <ReceiptIcon /> },
+          { href: "/dealer/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
           { href: "/dealer/profile", label: t("nav.shopProfile"), icon: <ShopIcon /> },
         ],
       };

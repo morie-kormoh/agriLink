@@ -18,6 +18,9 @@ const PROTECTED_PREFIXES = [
   "/select-context",
 ];
 
+/** AgriLink Market pages that need a signed-in shopper; they go to the market's own sign-in page. */
+const MARKET_PROTECTED = ["/market/checkout", "/market/orders", "/market/account"];
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
@@ -30,6 +33,16 @@ export function proxy(request: NextRequest) {
   if (isProtected && !request.cookies.has("agrilink_session")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
+
+  const marketProtected = MARKET_PROTECTED.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
+  if (marketProtected && !request.cookies.has("agrilink_session")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/market/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }

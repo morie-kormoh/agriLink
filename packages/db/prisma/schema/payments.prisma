@@ -16,6 +16,14 @@ enum TransferStatus {
   SUCCESS
   FAILED
   CANCELLED
+  REVERSED // provider reversed a completed transfer (TenkiPay transfer.reversed)
+}
+
+/// Which money moves: MOCK (demo/tests), SANDBOX (TenkiPay test keys, no real money) or LIVE.
+enum PaymentEnvironment {
+  MOCK
+  SANDBOX
+  LIVE
 }
 
 enum PaymentType {
@@ -43,6 +51,8 @@ enum SplitMode {
 
 enum ProviderCode {
   MOCK
+  TENKIPAY // one aggregator for Orange Money, Africell Money and QMoney (module 04)
+  INTERNAL // no money moves (e.g. dues the co-op keeps); ledger only
   ORANGE_MONEY
   AFRIMONEY
   QMONEY
@@ -96,6 +106,14 @@ model ProviderInstruction {
   splitId         String
   split           PaymentSplit   @relation(fields: [splitId], references: [id], onDelete: Cascade)
   provider        ProviderCode
+  /// Destination wallet network (Orange Money, Africell Money, QMoney or a TenkiPay wallet)
+  network         MobileMoneyProvider?
+  environment     PaymentEnvironment @default(MOCK)
+  /// The payer's TenkiPay account used to sign this transfer
+  payerAccountId  String?
+  payerAccount    OrgPaymentAccount? @relation(fields: [payerAccountId], references: [id])
+  providerFeeLe   Decimal?       @db.Decimal(14, 2)
+  providerStatus  String? // raw provider status, e.g. COMPLETED, READY_FOR_PICKUP
   fromAccount     String
   toAccount       String
   amountLe        Decimal        @db.Decimal(14, 2)
@@ -167,6 +185,10 @@ model LedgerEntry {
 model ProviderCallback {
   id          String       @id @default(cuid())
   provider    ProviderCode
+  /// X-TenkiPay-Delivery: the same delivery is processed once
+  deliveryId  String?      @unique
+  event       String?
+  accountId   String?
   headers     Json
   body        String
   signatureOk Boolean
@@ -178,6 +200,7 @@ model ProviderCallback {
 model ReconciliationRun {
   id          String       @id @default(cuid())
   provider    ProviderCode
+  accountId   String?
   periodFrom  DateTime
   periodTo    DateTime
   matched     Int
@@ -186,4 +209,61 @@ model ReconciliationRun {
   report      Json
   createdById String
   createdAt   DateTime     @default(now())
+}
+
+/// A paying or receiving organisation's own TenkiPay business account. AgriLink signs requests with
+/// these keys on the organisation's behalf; the money stays in the organisation's account.
+model OrgPaymentAccount {
+  id               String               @id @default(cuid())
+  orgId            String
+  org              Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  provider         ProviderCode         @default(TENKIPAY)
+  environment      PaymentEnvironment
+  publicKey        String
+  secretKeyEnc     String // AES-256-GCM; never returned by any API
+  webhookSecretEnc String?
+  walletNumber     String? // TenkiPay wallet that receives transfers to this organisation
+  label            String
+  active           Boolean              @default(true)
+  verifiedAt       DateTime?
+  lastError        String?
+  createdById      String
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  instructions     ProviderInstruction[]
+  collections      Collection[]
+
+  @@unique([orgId, provider, environment])
+}
+
+enum CollectionPurpose {
+  LOAN_REPAYMENT
+  GROUP_CONTRIBUTION
+  MARKET_ORDER
+}
+
+/// Pay-ins through TenkiPay Checkout: a farmer repays a loan or pays a group contribution.
+model Collection {
+  id             String            @id @default(cuid())
+  ref            String            @unique // COL-000123
+  purpose        CollectionPurpose
+  targetId       String // loan id / savings group id
+  farmerId       String?
+  payeeAccountId String
+  payeeAccount   OrgPaymentAccount @relation(fields: [payeeAccountId], references: [id])
+  amountLe       Decimal           @db.Decimal(14, 2)
+  sessionId      String?           @unique
+  checkoutUrl    String?
+  status         TransferStatus    @default(PENDING)
+  providerStatus String?
+  idempotencyKey String            @unique
+  /// Extra details to apply the payment, e.g. { periodNo } for a group contribution
+  context        Json?
+  appliedAt      DateTime?
+  lastError      String?
+  createdById    String
+  createdAt      DateTime          @default(now())
+  completedAt    DateTime?
+
+  @@index([status])
 }

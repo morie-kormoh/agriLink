@@ -3,6 +3,7 @@ import { prisma } from "@agrilink/db";
 import { Card, CardContent } from "@agrilink/ui/components/card";
 import { PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
 import { DealerProfileForm } from "@/components/dealer/dealer-client";
+import { PaymentAccountSection } from "@/components/payments/payment-account";
 import { requirePortal } from "@/server/auth/actor";
 import { dealerFor } from "@/server/credit/dealers";
 
@@ -38,6 +39,11 @@ export default async function Page() {
           />
         </CardContent>
       </Card>
+      {dealer ? (
+        <div className="mt-6">
+          <PaymentAccountSection actor={actor} />
+        </div>
+      ) : null}
     </>
   );
 }

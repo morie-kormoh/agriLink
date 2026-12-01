@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRightIcon, LogOutIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import {
+  ArrowLeftRightIcon,
+  LogOutIcon,
+  ShieldCheckIcon,
+  ShoppingBasketIcon,
+  UsersIcon,
+} from "lucide-react";
 import { Avatar, AvatarFallback } from "@agrilink/ui/components/misc";
 import {
   DropdownMenu,
@@ -54,6 +60,11 @@ export function UserMenu({
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/market">
+            <ShoppingBasketIcon /> {t("landing.shopMarket")}
+          </Link>
+        </DropdownMenuItem>
         {multipleContexts ? (
           <DropdownMenuItem asChild>
             <Link href="/select-context">

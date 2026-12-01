@@ -7,10 +7,12 @@ enum Gender {
   UNDISCLOSED
 }
 
+/// Wallet network. AFRIMONEY is Africell Money (kept as the stored value). TENKIPAY = a TenkiPay wallet.
 enum MobileMoneyProvider {
   ORANGE_MONEY
   AFRIMONEY
   QMONEY
+  TENKIPAY
 }
 
 enum FarmerStatus {

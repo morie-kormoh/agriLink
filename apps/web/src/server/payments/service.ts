@@ -25,7 +25,8 @@ import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
 import { queue } from "../queues";
 import { sendSms } from "../sms";
-import { adapterFor, providerForWallet } from "./adapters";
+import { activeAccountFor, currentEnvironment } from "./accounts";
+import { adapterFor, adapterForInstruction, paymentMode, providerForWallet } from "./adapters";
 import { onSplitSucceeded, type SplitEffect } from "./hooks";
 import { type JournalLine, accountCodes, balanceOf, postJournal } from "./ledger";
 
@@ -173,31 +174,90 @@ export async function previewWaterfall(
 // Creating payments
 // ---------------------------------------------------------------------------
 
-async function payerFunding(
-  db: Db,
-  orgId: string,
-): Promise<{ provider: MobileMoneyProvider | null; account: string }> {
+type Payer = {
+  orgId: string;
+  provider: MobileMoneyProvider | null;
+  account: string;
+  /** The payer's TenkiPay account (TenkiPay mode) */
+  payerAccountId: string | null;
+};
+
+async function payerFunding(db: Db, orgId: string): Promise<Payer> {
+  if (paymentMode() === "tenkipay") {
+    const acct = await activeAccountFor(db, orgId);
+    if (!acct)
+      throw new AppError(
+        "CONFLICT",
+        "Connect your organisation's TenkiPay account before paying (Settings → Payments).",
+      );
+    return {
+      orgId,
+      provider: "TENKIPAY",
+      account: acct.walletNumber ?? `TENKIPAY-${acct.id}`,
+      payerAccountId: acct.id,
+    };
+  }
   // Sequential on purpose: `db` is often a transaction, which runs one query at a time.
   const s =
     (await db.cooperative.findUnique({ where: { orgId } })) ??
     (await db.buyer.findUnique({ where: { orgId } })) ??
     (await db.financialInstitution.findUnique({ where: { orgId } }));
-  return { provider: s?.fundingProvider ?? null, account: s?.fundingAccount ?? `FUND-${orgId}` };
+  return {
+    orgId,
+    provider: s?.fundingProvider ?? null,
+    account: s?.fundingAccount ?? `FUND-${orgId}`,
+    payerAccountId: null,
+  };
+}
+
+/** An organisation receives TenkiPay transfers in its TenkiPay wallet when it has connected one. */
+async function orgTenkiPayWallet(db: Db, orgId: string | null | undefined) {
+  if (paymentMode() !== "tenkipay") return null;
+  const acct = await activeAccountFor(db, orgId);
+  return acct?.walletNumber
+    ? { account: acct.walletNumber, provider: "TENKIPAY" as const, orgId: orgId ?? null }
+    : null;
+}
+
+/** Provider fields for one instruction. Dues the paying co-op keeps need no transfer (INTERNAL). */
+function instructionFields(
+  payer: Payer,
+  dest: { account: string; provider: MobileMoneyProvider | null; orgId?: string | null },
+  type: SplitType,
+) {
+  const retained = type === "COOP_DUES" && dest.orgId != null && dest.orgId === payer.orgId;
+  const provider: ProviderCode = retained ? "INTERNAL" : providerForWallet(dest.provider);
+  return {
+    provider,
+    network: retained ? null : (dest.provider ?? null),
+    environment:
+      provider === "TENKIPAY"
+        ? currentEnvironment()
+        : provider === "INTERNAL"
+          ? paymentMode() === "tenkipay"
+            ? currentEnvironment()
+            : ("MOCK" as const)
+          : ("MOCK" as const),
+    payerAccountId: provider === "TENKIPAY" ? payer.payerAccountId : null,
+  };
 }
 
 async function destinationFor(
   db: Db,
   type: SplitType,
   targetId: string,
-): Promise<{ account: string; provider: MobileMoneyProvider | null }> {
+): Promise<{ account: string; provider: MobileMoneyProvider | null; orgId?: string | null }> {
   switch (type) {
     case "FARMER_WALLET": {
       const w = await db.wallet.findUniqueOrThrow({ where: { id: targetId } });
       return { account: w.msisdn, provider: w.provider };
     }
     case "COOP_DUES": {
+      const tp = await orgTenkiPayWallet(db, targetId);
+      if (tp) return tp;
       const c = await db.cooperative.findUnique({ where: { orgId: targetId } });
       return {
+        orgId: targetId,
         account: c?.fundingAccount ?? `DUES-${targetId}`,
         provider: c?.fundingProvider ?? null,
       };
@@ -211,7 +271,10 @@ async function destinationFor(
         },
       });
       const fi = a?.product.custodian.financialInstitution;
+      const tp = await orgTenkiPayWallet(db, a?.product.custodian.id);
+      if (tp) return tp;
       return {
+        orgId: a?.product.custodian.id ?? null,
         account: a?.custodianAccountRef ?? fi?.savingsAccount ?? `SAVINGS-${a?.ref ?? targetId}`,
         provider: fi?.fundingProvider ?? null,
       };
@@ -222,7 +285,10 @@ async function destinationFor(
         include: { lenderOrg: { include: { financialInstitution: true } } },
       });
       const fi = loan?.lenderOrg.financialInstitution;
+      const tp = await orgTenkiPayWallet(db, loan?.lenderOrgId);
+      if (tp) return tp;
       return {
+        orgId: loan?.lenderOrgId ?? null,
         account: fi?.collectionAccount ?? fi?.fundingAccount ?? `LOAN-${loan?.ref ?? targetId}`,
         provider: fi?.fundingProvider ?? null,
       };
@@ -283,7 +349,7 @@ export async function createPaymentForPurchase(tx: Tx, purchaseId: string, appro
         ? {
             create: [
               {
-                provider: providerForWallet(dest.provider ?? payer.provider),
+                ...instructionFields(payer, dest, s.type),
                 fromAccount: payer.account,
                 toAccount: dest.account,
                 amountLe: amount,
@@ -395,7 +461,7 @@ export async function createDirectPayment(
             instructions: {
               create: [
                 {
-                  provider: providerForWallet(dest.provider ?? payer.provider),
+                  ...instructionFields(payer, dest, p.split.type),
                   fromAccount: p.fromAccount ?? payer.account,
                   toAccount: dest.account,
                   amountLe: amount,
@@ -463,7 +529,7 @@ async function runInstruction(instructionId: string) {
 
   let result: ProviderResult | null = null;
   try {
-    const adapter = adapterFor(inst.provider);
+    const adapter = await adapterForInstruction(inst);
     // Never re-send without asking the provider first (avoids double payment).
     if (inst.attempts > 1 || inst.providerRef) {
       const status = await adapter.getStatus({
@@ -479,6 +545,7 @@ async function runInstruction(instructionId: string) {
         to: inst.toAccount,
         amountLe: inst.amountLe.toFixed(2),
         narration: inst.narration,
+        network: inst.network,
       };
       await prisma.providerInstruction.update({
         where: { id: inst.id },
@@ -501,7 +568,8 @@ async function runInstruction(instructionId: string) {
 const FINAL = new Set(["SUCCESS", "FAILED", "CANCELLED"]);
 
 /** Apply a provider result to an instruction (from a send, a status poll or a callback). Idempotent. */
-export async function applyResult(instructionId: string, result: ProviderResult) {
+export async function applyResult(instructionId: string, incoming: ProviderResult) {
+  let result = incoming;
   const effect = await prisma.$transaction(async (tx): Promise<SplitEffect | null> => {
     // Lock the row so a callback and a poll can't both post the same transfer.
     await tx.$queryRaw`SELECT id FROM "ProviderInstruction" WHERE id = ${instructionId} FOR UPDATE`;
@@ -509,9 +577,22 @@ export async function applyResult(instructionId: string, result: ProviderResult)
       where: { id: instructionId },
       include: { split: { include: { payment: true } } },
     });
+    if (result.status === "REVERSED") {
+      if (inst.status !== "SUCCESS") {
+        // Reversed before we saw success: nothing was posted, treat it as a failure.
+        result = { ...result, status: "FAILED", retryable: false, errorCode: "REVERSED" };
+      } else {
+        await reverseInstruction(tx, inst, result);
+        return null;
+      }
+    }
     if (FINAL.has(inst.status)) return null;
 
     const raw = (result.raw ?? result) as Prisma.InputJsonValue;
+    const extra = {
+      ...(result.providerStatus ? { providerStatus: result.providerStatus } : {}),
+      ...(result.feeLe ? { providerFeeLe: new Prisma.Decimal(result.feeLe) } : {}),
+    };
     if (result.status === "SUCCESS") {
       await tx.providerInstruction.update({
         where: { id: inst.id },
@@ -520,6 +601,7 @@ export async function applyResult(instructionId: string, result: ProviderResult)
           providerRef: result.providerRef ?? inst.providerRef,
           responsePayload: raw,
           lastError: null,
+          ...extra,
         },
       });
       await tx.paymentSplit.update({ where: { id: inst.splitId }, data: { status: "SUCCESS" } });
@@ -544,6 +626,7 @@ export async function applyResult(instructionId: string, result: ProviderResult)
           providerRef: result.providerRef ?? inst.providerRef,
           responsePayload: raw,
           nextAttemptAt: new Date(Date.now() + POLL_MS),
+          ...extra,
         },
       });
       await tx.paymentSplit.update({ where: { id: inst.splitId }, data: { status: "PROCESSING" } });
@@ -557,6 +640,7 @@ export async function applyResult(instructionId: string, result: ProviderResult)
           providerRef: result.providerRef ?? inst.providerRef,
           lastError: `${result.errorCode ?? "FAILED"}: ${result.error ?? ""}`.trim(),
           responsePayload: raw,
+          ...extra,
           nextAttemptAt: new Date(Date.now() + backoffMs(inst.attempts)),
         },
       });
@@ -758,7 +842,9 @@ export async function processDueInstructions(limit = 100) {
     });
     if (claimed.count !== 1) continue;
     try {
-      const res = await adapterFor(inst.provider).getStatus({
+      const res = await (
+        await adapterForInstruction(inst)
+      ).getStatus({
         providerRef: inst.providerRef,
         idempotencyKey: inst.idempotencyKey,
       });
@@ -1069,4 +1155,286 @@ export async function reconcile(
     return created;
   });
   return { run, report };
+}
+
+// ---------------------------------------------------------------------------
+// TenkiPay (module 04 §6, §10–§13)
+// ---------------------------------------------------------------------------
+
+/** Actor recorded for automatic actions (provider webhooks, scheduled jobs). */
+const SYSTEM_ACTOR = { userId: "system", role: "SUPER_ADMIN", orgId: null } as unknown as Actor;
+
+/**
+ * TenkiPay reversed a transfer that had completed: post the opposite journal and mark the split failed
+ * so the payment shows PARTIAL and the co-op and admins see it. Savings/loan effects of the original
+ * split are flagged for review rather than undone automatically.
+ */
+async function reverseInstruction(
+  tx: Tx,
+  inst: {
+    id: string;
+    splitId: string;
+    amountLe: Prisma.Decimal;
+    providerRef: string | null;
+    split: {
+      type: SplitType;
+      targetId: string;
+      paymentId: string;
+      payment: { payerOrgId: string | null; ref: string; sourceAccountCode: string | null };
+    };
+  },
+  result: ProviderResult,
+) {
+  const lines = await journalFor(
+    tx,
+    inst.split.payment,
+    inst.split,
+    inst.amountLe.toFixed(2),
+    inst.providerRef ?? result.providerRef,
+  );
+  await postJournal(
+    tx,
+    lines.map((l) => ({
+      ...l,
+      debitLe: l.creditLe,
+      creditLe: l.debitLe,
+      memo: `REVERSAL ${l.memo ?? ""}`.trim(),
+    })),
+    inst.split.paymentId,
+  );
+  await tx.providerInstruction.update({
+    where: { id: inst.id },
+    data: {
+      status: "REVERSED",
+      retryable: false,
+      providerStatus: result.providerStatus ?? "REVERSED",
+      lastError:
+        "REVERSED: the provider reversed this transfer — check related savings or loan records.",
+      responsePayload: (result.raw ?? result) as Prisma.InputJsonValue,
+    },
+  });
+  await tx.paymentSplit.update({ where: { id: inst.splitId }, data: { status: "FAILED" } });
+  await audit(tx, {
+    actor: SYSTEM_ACTOR,
+    action: "payment.reversed",
+    entity: "ProviderInstruction",
+    entityId: inst.id,
+    after: {
+      payment: inst.split.payment.ref,
+      splitType: inst.split.type,
+      amountLe: inst.amountLe.toFixed(2),
+    },
+  });
+}
+
+/**
+ * TenkiPay webhook for one organisation's account: store raw → verify with that account's secret →
+ * drop repeated deliveries → apply. Returns quickly; TenkiPay retries on non-2xx.
+ */
+export async function handleTenkiPayWebhook(
+  accountId: string,
+  headers: Record<string, string>,
+  rawBody: string,
+) {
+  const deliveryId = headers["x-tenkipay-delivery"] || null;
+  if (deliveryId) {
+    const seen = await prisma.providerCallback.findUnique({ where: { deliveryId } });
+    if (seen?.processedAt) return { ok: true, duplicate: true };
+  }
+  const account = await prisma.orgPaymentAccount.findUnique({ where: { id: accountId } });
+  let signatureOk = false;
+  let adapter: Awaited<ReturnType<typeof adapterForInstruction>> | null = null;
+  if (account) {
+    adapter = await adapterForInstruction({
+      provider: "TENKIPAY",
+      payerAccountId: account.id,
+    }).catch(() => null);
+    signatureOk = adapter?.verifyCallback(headers, rawBody) ?? false;
+  }
+  const event = headers["x-tenkipay-event"] || null;
+  const cb = deliveryId
+    ? await prisma.providerCallback.upsert({
+        where: { deliveryId },
+        create: {
+          provider: "TENKIPAY",
+          deliveryId,
+          event,
+          accountId,
+          headers,
+          body: rawBody,
+          signatureOk,
+        },
+        update: { signatureOk, body: rawBody },
+      })
+    : await prisma.providerCallback.create({
+        data: { provider: "TENKIPAY", event, accountId, headers, body: rawBody, signatureOk },
+      });
+  if (!account || !signatureOk || !adapter) {
+    await prisma.providerCallback.update({
+      where: { id: cb.id },
+      data: { error: account ? "Invalid signature" : "Unknown account" },
+    });
+    throw new AppError("UNAUTHENTICATED", "Invalid signature");
+  }
+  const parsed = adapter.parseCallback(rawBody, headers);
+  if (parsed?.event?.startsWith("checkout.")) {
+    const { applyCollectionResult } = await import("./collections");
+    const ok = await applyCollectionResult(parsed);
+    await prisma.providerCallback.update({
+      where: { id: cb.id },
+      data: { processedAt: new Date(), error: ok ? null : "Unknown checkout session" },
+    });
+    return { ok };
+  }
+  const inst = parsed
+    ? await prisma.providerInstruction.findFirst({
+        where: {
+          payerAccountId: account.id,
+          OR: [
+            ...(parsed.providerRef ? [{ providerRef: parsed.providerRef }] : []),
+            ...(parsed.idempotencyKey ? [{ idempotencyKey: parsed.idempotencyKey }] : []),
+          ],
+        },
+        select: { id: true, split: { select: { paymentId: true } } },
+      })
+    : null;
+  if (!parsed || !inst) {
+    await prisma.providerCallback.update({
+      where: { id: cb.id },
+      data: { error: parsed ? "Unknown transfer" : "Unparseable body", processedAt: new Date() },
+    });
+    return { ok: false };
+  }
+  await applyResult(inst.id, parsed);
+  await maybeCompletePayment(inst.split.paymentId);
+  await prisma.providerCallback.update({ where: { id: cb.id }, data: { processedAt: new Date() } });
+  return { ok: true };
+}
+
+/**
+ * Before a manager approves a batch: TenkiPay fees per split and the payer's balance.
+ * Fees are added to the payer's debit, never taken from the farmer.
+ */
+export async function quoteBatch(actor: Actor, batchId: string) {
+  if (!can(actor, "payment.approve")) throw forbidden();
+  const batch = await prisma.purchaseBatch.findUnique({
+    where: { id: batchId },
+    include: {
+      purchases: {
+        where: { status: { in: ["RECORDED", "APPROVED"] } },
+        include: { farmer: { include: { wallets: { where: { isPrimary: true }, take: 1 } } } },
+      },
+    },
+  });
+  if (!batch || (actor.role !== "SUPER_ADMIN" && batch.ownerOrgId !== actor.orgId))
+    throw notFound("Batch");
+  const totalLe = batch.purchases.reduce((t, p) => t.plus(p.netLe), new Prisma.Decimal(0));
+  if (paymentMode() !== "tenkipay")
+    return {
+      mode: "mock" as const,
+      environment: "MOCK" as const,
+      totalLe: totalLe.toFixed(2),
+      feesLe: "0.00",
+      balanceLe: null,
+      connected: true,
+      enough: true,
+    };
+  const account = await activeAccountFor(prisma, batch.ownerOrgId);
+  if (!account)
+    return {
+      mode: "tenkipay" as const,
+      environment: currentEnvironment(),
+      totalLe: totalLe.toFixed(2),
+      feesLe: null,
+      balanceLe: null,
+      connected: false,
+      enough: false,
+    };
+  const adapter = await adapterForInstruction({ provider: "TENKIPAY", payerAccountId: account.id });
+  let fees = new Prisma.Decimal(0);
+  let quoteError: string | null = null;
+  for (const p of batch.purchases) {
+    const wallet = p.farmer.wallets[0];
+    if (!wallet || !adapter.quote) continue;
+    try {
+      const q = await adapter.quote({
+        from: account.walletNumber ?? "",
+        to: wallet.msisdn,
+        network: wallet.provider,
+        amountLe: p.netLe.toFixed(2),
+        narration: `AgriLink ${p.ref}`,
+      });
+      fees = fees.plus(q.feeLe);
+    } catch (e) {
+      quoteError = (e as Error).message;
+      break;
+    }
+  }
+  let balance: string | null = null;
+  try {
+    balance = (await adapter.balance?.()) ?? null;
+  } catch {
+    balance = null;
+  }
+  const needed = totalLe.plus(fees);
+  return {
+    mode: "tenkipay" as const,
+    environment: account.environment,
+    totalLe: totalLe.toFixed(2),
+    feesLe: quoteError ? null : fees.toFixed(2),
+    balanceLe: balance,
+    connected: true,
+    // Sandbox reports no balance; only a known, too-small live balance blocks approval.
+    enough: balance === null || new Prisma.Decimal(balance).gte(needed),
+    quoteError,
+  };
+}
+
+/** Daily: re-query recent TenkiPay transfers per account and record what doesn't match (§13). */
+export async function reconcileTenkiPayAccounts(hours = 48) {
+  if (paymentMode() !== "tenkipay") return { accounts: 0 };
+  const since = new Date(Date.now() - hours * 3_600_000);
+  const accounts = await prisma.orgPaymentAccount.findMany({
+    where: { active: true, provider: "TENKIPAY", environment: currentEnvironment() },
+  });
+  for (const account of accounts) {
+    const insts = await prisma.providerInstruction.findMany({
+      where: {
+        payerAccountId: account.id,
+        providerRef: { not: null },
+        status: { in: ["SUCCESS", "FAILED", "REVERSED"] },
+        updatedAt: { gte: since },
+      },
+      take: 500,
+    });
+    const adapter = await adapterForInstruction({
+      provider: "TENKIPAY",
+      payerAccountId: account.id,
+    });
+    const matched: string[] = [];
+    const mismatched: { providerRef: string; ours: string; theirs: string }[] = [];
+    const missing: string[] = [];
+    for (const i of insts) {
+      const r = await adapter
+        .getStatus({ providerRef: i.providerRef, idempotencyKey: i.idempotencyKey })
+        .catch(() => null);
+      if (!r) missing.push(i.providerRef!);
+      else if (r.status === i.status) matched.push(i.providerRef!);
+      else mismatched.push({ providerRef: i.providerRef!, ours: i.status, theirs: r.status });
+    }
+    await prisma.reconciliationRun.create({
+      data: {
+        provider: "TENKIPAY",
+        accountId: account.id,
+        periodFrom: since,
+        periodTo: new Date(),
+        matched: matched.length,
+        mismatched: mismatched.length,
+        missing: missing.length,
+        report: { matched, mismatched, missing } as Prisma.InputJsonValue,
+        createdById: "system",
+      },
+    });
+  }
+  return { accounts: accounts.length };
 }

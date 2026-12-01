@@ -15,7 +15,12 @@ const schema = z.object({
   S3_ACCESS_KEY: z.string().optional(),
   S3_SECRET_KEY: z.string().optional(),
   S3_BUCKET: z.string().default("agripay"),
-  PAYMENT_PROVIDER_MODE: z.enum(["mock", "sandbox", "live"]).default("mock"),
+  /** mock = simulated payments; tenkipay = TenkiPay (sandbox or live is decided by each account's keys).
+   *  "sandbox" and "live" are accepted as older spellings of "tenkipay". */
+  PAYMENT_PROVIDER_MODE: z.enum(["mock", "tenkipay", "sandbox", "live"]).default("mock"),
+  TENKIPAY_BASE_URL: z.string().url().default("https://me.tenkipay.com"),
+  /** Encrypts TenkiPay secret keys at rest (any long random string; required for PAYMENT_PROVIDER_MODE=tenkipay) */
+  PAYMENTS_ENCRYPTION_KEY: z.string().min(16).optional(),
 });
 
 export type Env = z.infer<typeof schema>;

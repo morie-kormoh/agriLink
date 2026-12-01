@@ -16,6 +16,7 @@ model District {
   farmers       Farmer[]
   organizations Organization[]
   agroDealers   AgroDealer[]
+  marketSellers MarketSeller[]
 }
 
 model Chiefdom {
@@ -37,4 +38,5 @@ model Crop {
   cropCycles  CropCycle[]
   priceLists  PriceList[]
   purchases   Purchase[]
+  marketProducts MarketProduct[]
 }

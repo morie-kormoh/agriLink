@@ -35,6 +35,31 @@ const KRI_PATTERNS: [RegExp, string][] = [
   [/^(\d+) defaulted loan\(s\)$/, "$1 lɔn we nɔ pe"],
   [/^(\d+) repaid on time, (\d+) late$/, "$1 pe bak na tɛm, $2 let"],
   [/^Sold to the same buyer in (\d+) seasons$/, "Sɛl to di sem baya fɔ $1 sizin"],
+  // AgriLink Market (module 14)
+  [/^The minimum order is (.+)\.$/, "Di smɔl pas we yu kin bay na $1."],
+  [/^Order in steps of (.+)\.$/, "Bay $1 $1."],
+  [/^Only (.+) available\.$/, "Na $1 nɔmɔ de."],
+  [/^Choose pickup or delivery for (.+)\.$/, "Pik kam tek ɔ dilivri fɔ $1."],
+  [/^(.+) doesn't deliver to that district\.$/, "$1 nɔ de kɛr am go da distrikt de."],
+  [
+    /^(.+) can't take mobile money yet\. Choose cash\.$/,
+    "$1 nɔ ebul tek mobayl mɔni yet. Pik kash.",
+  ],
+  [/^(.+) doesn't take cash\. Choose mobile money\.$/, "$1 nɔ de tek kash. Pik mobayl mɔni."],
+  [
+    /^Someone just bought the last of “(.+)”\. Update your cart and try again\.$/,
+    "Sɔmbɔdi jɔs bay di las “$1”. Chenj yu kat ɛn tray bak.",
+  ],
+  [
+    /^Batch (\S+) has only (.+) kg left for this listing \((.+)\)\.$/,
+    "Batch $1 gɛt $2 kg nɔmɔ lɛf fɔ dis tin ($3).",
+  ],
+  [
+    /^Too many wrong codes\. The order is locked for (\d+) minutes\.$/,
+    "Bɔku rɔng kod. Di ɔda lɔk fɔ $1 minit.",
+  ],
+  [/^Too many wrong codes\. Try again after (.+)\.$/, "Bɔku rɔng kod. Tray bak afta $1."],
+  [/^This order is (.+)\.$/, "Dis ɔda na $1."],
 ];
 
 /**

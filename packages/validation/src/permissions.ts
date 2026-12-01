@@ -24,6 +24,7 @@ export type Action =
   | "payment.approve"
   | "payment.read"
   | "payment.admin"
+  | "paymentAccount.manage"
   | "record.create"
   | "record.read"
   | "season.close"
@@ -43,6 +44,12 @@ export type Action =
   | "dealer.manage"
   | "voucher.redeem"
   | "analytics.read"
+  | "market.buy"
+  | "market.shop.manage"
+  | "market.product.edit"
+  | "market.stock.add"
+  | "market.order.fulfil"
+  | "market.admin"
   | "audit.read"
   | "admin.all";
 
@@ -70,6 +77,7 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "record.read",
     "loan.read",
     "loan.apply",
+    "market.buy",
   ],
   // Agents can help a farmer open savings, but every such action is confirmed with the farmer's own PIN.
   AGENT: [
@@ -83,6 +91,7 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "record.read",
     "savings.read",
     "savings.configure",
+    "market.buy",
   ],
   COOP_ADMIN: [
     "farmer.create",
@@ -98,6 +107,7 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "price.manage",
     "tradeSettings.manage",
     "dispute.resolve",
+    "paymentAccount.manage",
     "payment.approve",
     "payment.read",
     "record.create",
@@ -107,6 +117,11 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "savings.configure",
     "group.manage",
     "analytics.read",
+    "market.buy",
+    "market.shop.manage",
+    "market.product.edit",
+    "market.stock.add",
+    "market.order.fulfil",
   ],
   COOP_STAFF: [
     "farmer.create",
@@ -120,6 +135,9 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "record.read",
     "savings.read",
     "savings.configure",
+    "market.buy",
+    "market.stock.add",
+    "market.order.fulfil",
   ],
   BUYER_ADMIN: [
     "member.invite",
@@ -129,11 +147,13 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "price.manage",
     "tradeSettings.manage",
     "dispute.resolve",
+    "paymentAccount.manage",
     "payment.approve",
     "payment.read",
     "analytics.read",
+    "market.buy",
   ],
-  BUYER_STAFF: ["purchase.create", "purchase.read", "payment.read"],
+  BUYER_STAFF: ["purchase.create", "purchase.read", "payment.read", "market.buy"],
   LENDER_ADMIN: [
     "member.invite",
     "member.manage",
@@ -146,7 +166,9 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "savings.read",
     "savingsProduct.manage",
     "institution.manage",
+    "paymentAccount.manage",
     "analytics.read",
+    "market.buy",
   ],
   LENDER_OFFICER: [
     "passport.read",
@@ -155,9 +177,19 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "loan.offer",
     "loan.approve",
     "savings.read",
+    "market.buy",
   ],
-  AGRO_DEALER: ["voucher.redeem", "dealer.manage"],
-  PROGRAMME_OFFICER: ["analytics.read"],
+  AGRO_DEALER: [
+    "voucher.redeem",
+    "dealer.manage",
+    "paymentAccount.manage",
+    "market.buy",
+    "market.shop.manage",
+    "market.product.edit",
+    "market.stock.add",
+    "market.order.fulfil",
+  ],
+  PROGRAMME_OFFICER: ["analytics.read", "market.buy"],
   SUPER_ADMIN: [
     "farmer.create",
     "farmer.read",
@@ -174,12 +206,17 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "purchase.read",
     "payment.read",
     "payment.admin",
+    "paymentAccount.manage",
     "record.read",
     "savings.read",
     "savingsProduct.manage",
     "loan.read",
     "dealer.manage",
+    "market.buy",
+    "market.admin",
   ],
+  // AgriLink Market shoppers (module 14): no organisation, only their own cart and orders.
+  CUSTOMER: ["market.buy"],
 };
 
 export function hasPermission(role: Role, action: Action): boolean {
@@ -223,6 +260,9 @@ export function can(actor: Actor, action: Action, resource?: ResourceContext): b
       // Lenders see farmer data only with consent; their own org resources otherwise.
       if (resource.farmerId) return resource.hasConsent === true;
       return !!actor.orgId && resource.orgId === actor.orgId;
+    case "CUSTOMER":
+      // Customers own no organisation resources; their carts and orders are checked by user id.
+      return false;
     case "PROGRAMME_OFFICER":
       // Aggregates only — never individual farmer records without consent.
       if (resource.farmerId) return resource.hasConsent === true;
@@ -245,6 +285,7 @@ export const ROLE_HOME: Record<Role, string> = {
   AGRO_DEALER: "/dealer",
   PROGRAMME_OFFICER: "/programme",
   SUPER_ADMIN: "/admin",
+  CUSTOMER: "/market",
 };
 
 /** Roles allowed in each portal prefix. */
@@ -257,6 +298,21 @@ export const PORTAL_ROLES: Record<string, readonly Role[]> = {
   "/dealer": ["AGRO_DEALER", "SUPER_ADMIN"],
   "/programme": ["PROGRAMME_OFFICER", "SUPER_ADMIN"],
   "/admin": ["SUPER_ADMIN"],
+  // AgriLink Market: browsing is public; checkout and orders accept any signed-in person.
+  "/market": [
+    "CUSTOMER",
+    "FARMER",
+    "AGENT",
+    "COOP_ADMIN",
+    "COOP_STAFF",
+    "BUYER_ADMIN",
+    "BUYER_STAFF",
+    "LENDER_ADMIN",
+    "LENDER_OFFICER",
+    "AGRO_DEALER",
+    "PROGRAMME_OFFICER",
+    "SUPER_ADMIN",
+  ],
 };
 
 /** Roles an org admin may invite into their own organisation. */

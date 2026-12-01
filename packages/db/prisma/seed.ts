@@ -9,7 +9,7 @@
 import path from "node:path";
 import { config as loadEnv } from "dotenv";
 import { createPrismaClient } from "../src/client";
-import { nextFarmerId } from "../src/sequence";
+import { nextFarmerId, nextSequenceValue } from "../src/sequence";
 import { Prisma } from "../src/generated/prisma/client";
 import type { Gender, MobileMoneyProvider, OrgType, Role } from "../src/generated/prisma/enums";
 
@@ -478,13 +478,403 @@ async function seedDemoData() {
   console.info(
     "  +23276000030 Lender admin · +23276000031 Loan officer · +23276000040 Agro-dealer",
   );
-  console.info("  +23277100001 Demo farmer (Aminata)");
+  console.info("  +23277100001 Demo farmer (Aminata) · +23276000060 Market customer (Hawa)");
+}
+
+// ---------------------------------------------------------------------------
+// AgriLink Market (module 14): three open shops with stock, a demo customer and a few past orders.
+// Co-op opening stock is dummy data; in the app, co-op stock can only come from paid purchase batches.
+// ---------------------------------------------------------------------------
+type SeedProduct = {
+  title: string;
+  category: string;
+  unit: string;
+  unitSizeKg?: number;
+  price: number;
+  stock: number;
+  min?: number;
+  crop?: string;
+  grade?: string;
+  description: string;
+};
+
+async function ensureShop(
+  orgId: string,
+  kind: "COOPERATIVE" | "AGRO_DEALER",
+  data: {
+    slug: string;
+    displayName: string;
+    about: string;
+    districtCode: string;
+    pickupAddress: string;
+    phone: string;
+    deliversTo: string[];
+    deliveryFeeLe: number | null;
+  },
+) {
+  const district = await prisma.district.findUniqueOrThrow({ where: { code: data.districtCode } });
+  const deliver = await prisma.district.findMany({ where: { code: { in: data.deliversTo } } });
+  const fields = {
+    displayName: data.displayName,
+    about: data.about,
+    districtId: district.id,
+    pickupAddress: data.pickupAddress,
+    pickupHours: "Mon–Sat 8:00–17:00",
+    phone: data.phone,
+    deliversTo: deliver.map((d) => d.id),
+    deliveryFeeLe: data.deliveryFeeLe == null ? null : new Prisma.Decimal(data.deliveryFeeLe),
+    acceptsCash: true,
+    status: "ACTIVE" as const,
+    approvedAt: new Date(),
+    approvedById: "seed",
+  };
+  return prisma.marketSeller.upsert({
+    where: { orgId },
+    update: fields,
+    create: { orgId, kind, slug: data.slug, ...fields },
+  });
+}
+
+async function ensureProducts(
+  shop: { id: string; slug: string; orgId: string },
+  createdById: string,
+  items: SeedProduct[],
+) {
+  const out = [];
+  for (const it of items) {
+    const category = await prisma.marketCategory.findUnique({ where: { slug: it.category } });
+    if (!category)
+      throw new Error(`Market category ${it.category} is missing: run the migrations first.`);
+    const crop = it.crop ? await prisma.crop.findUnique({ where: { code: it.crop } }) : null;
+    const slug = `${shop.slug}-${it.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")}`.slice(0, 80);
+    // Where co-op produce "came from": the co-op's seeded farmers who grow that crop.
+    let sourceSummary: Prisma.InputJsonValue | undefined;
+    if (crop && category.kind === "PRODUCE") {
+      const farmers = await prisma.farmer.findMany({
+        where: {
+          cooperativeId: shop.orgId,
+          plots: { some: { cropCycles: { some: { cropId: crop.id } } } },
+        },
+        select: { district: { select: { name: true } } },
+      });
+      if (farmers.length)
+        sourceSummary = {
+          farmers: farmers.length,
+          districts: [...new Set(farmers.map((f) => f.district.name))].sort(),
+          batches: [],
+        };
+    }
+    const dealerItem =
+      category.kind === "INPUT"
+        ? await prisma.dealerItem.findFirst({
+            where: { dealer: { orgId: shop.orgId }, name: it.title },
+          })
+        : null;
+    const data = {
+      categoryId: category.id,
+      kind: category.kind,
+      title: it.title,
+      description: it.description,
+      unit: it.unit,
+      unitSizeKg: it.unitSizeKg != null ? new Prisma.Decimal(it.unitSizeKg) : null,
+      priceLe: new Prisma.Decimal(it.price),
+      minOrderQty: new Prisma.Decimal(it.min ?? 1),
+      cropId: crop?.id ?? null,
+      grade: it.grade ?? null,
+      status: "ACTIVE" as const,
+      hiddenReason: null,
+      ...(sourceSummary ? { sourceSummary } : {}),
+    };
+    const existing = await prisma.marketProduct.findUnique({ where: { slug } });
+    const product = existing
+      ? await prisma.marketProduct.update({ where: { id: existing.id }, data })
+      : await prisma.marketProduct.create({
+          data: {
+            ...data,
+            sellerId: shop.id,
+            slug,
+            stockQty: it.stock,
+            createdById,
+            dealerItemId:
+              dealerItem &&
+              !(await prisma.marketProduct.findUnique({ where: { dealerItemId: dealerItem.id } }))
+                ? dealerItem.id
+                : null,
+            stockMoves: {
+              create: {
+                type: category.kind === "PRODUCE" ? "ADJUST" : "RESTOCK",
+                qty: it.stock,
+                note: "Opening stock (seed data)",
+                byId: createdById,
+              },
+            },
+          },
+        });
+    out.push(product);
+  }
+  return out;
+}
+
+async function seedMarket() {
+  if (!(await prisma.marketCategory.count())) {
+    console.info("Market: skipped (no categories: apply migration 20261201120000_market first).");
+    return;
+  }
+  const coopBom = await prisma.organization.findFirstOrThrow({
+    where: { type: "COOPERATIVE", name: "Bombali Rice Farmers Cooperative" },
+  });
+  const coopKen = await prisma.organization.findFirstOrThrow({
+    where: { type: "COOPERATIVE", name: "Kenema Cocoa Growers Cooperative" },
+  });
+  const dealer = await prisma.organization.findFirstOrThrow({
+    where: { type: "AGRO_DEALER", name: "Makeni Agro Inputs (demo)" },
+  });
+  const coopAdminBom = await ensureUser("+23276000002", "Isatu Kamara");
+  const coopAdminKen = await ensureUser("+23276000003", "Sahr Lebbie");
+  const dealerUser = await ensureUser("+23276000040", "Osman Bangura");
+
+  const bomShop = await ensureShop(coopBom.id, "COOPERATIVE", {
+    slug: "bombali-rice-coop",
+    displayName: "Bombali Rice Farmers Co-op",
+    about:
+      "Local rice, groundnut and gari from our member farmers in Bombali, cleaned and bagged at the co-op store.",
+    districtCode: "BOM",
+    pickupAddress: "Co-op store, Masongbo Road, Makeni",
+    phone: "+23276000002",
+    deliversTo: ["BOM", "TON"],
+    deliveryFeeLe: 50,
+  });
+  const kenShop = await ensureShop(coopKen.id, "COOPERATIVE", {
+    slug: "kenema-cocoa-coop",
+    displayName: "Kenema Cocoa Growers Co-op",
+    about:
+      "Fermented, sun-dried cocoa and coffee from smallholders around Kenema, plus red palm oil.",
+    districtCode: "KEN",
+    pickupAddress: "Co-op warehouse, Hangha Road, Kenema",
+    phone: "+23276000003",
+    deliversTo: ["KEN", "BOD"],
+    deliveryFeeLe: 80,
+  });
+  const dealerShop = await ensureShop(dealer.id, "AGRO_DEALER", {
+    slug: "makeni-agro-inputs",
+    displayName: "Makeni Agro Inputs",
+    about: "Certified seed, fertiliser, crop protection and tools for farmers in Bombali.",
+    districtCode: "BOM",
+    pickupAddress: "14 Azzolini Highway, Makeni",
+    phone: "+23276000040",
+    deliversTo: ["BOM"],
+    deliveryFeeLe: 40,
+  });
+
+  const bom = await ensureProducts(bomShop, coopAdminBom.id, [
+    {
+      title: "Bombali local rice, parboiled (50 kg)",
+      category: "rice",
+      unit: "bag (50 kg)",
+      unitSizeKg: 50,
+      price: 450,
+      stock: 40,
+      crop: "RICE",
+      grade: "A",
+      description:
+        "Parboiled local rice from member farmers. Cleaned, dried and bagged at the co-op store.",
+    },
+    {
+      title: "Local rice, unpolished (25 kg)",
+      category: "rice",
+      unit: "bag (25 kg)",
+      unitSizeKg: 25,
+      price: 240,
+      stock: 30,
+      crop: "RICE",
+      description: "Unpolished country rice, good for households and cookshops.",
+    },
+    {
+      title: "Shelled groundnut (kg)",
+      category: "groundnut",
+      unit: "kg",
+      unitSizeKg: 1,
+      price: 18,
+      stock: 600,
+      min: 10,
+      crop: "GROUNDNUT",
+      description: "Shelled and sorted groundnut. Minimum order 10 kg.",
+    },
+    {
+      title: "Gari, white (kg)",
+      category: "cassava",
+      unit: "kg",
+      unitSizeKg: 1,
+      price: 9,
+      stock: 800,
+      min: 20,
+      crop: "CASSAVA",
+      description: "Dry white gari processed by the co-op women's group. Minimum order 20 kg.",
+    },
+  ]);
+  await ensureProducts(kenShop, coopAdminKen.id, [
+    {
+      title: "Dried cocoa beans (kg)",
+      category: "cocoa",
+      unit: "kg",
+      unitSizeKg: 1,
+      price: 55,
+      stock: 1500,
+      min: 50,
+      crop: "COCOA",
+      grade: "Grade 1",
+      description: "Fermented and sun-dried cocoa beans, grade 1. Minimum order 50 kg.",
+    },
+    {
+      title: "Robusta coffee cherries, dried (kg)",
+      category: "coffee",
+      unit: "kg",
+      unitSizeKg: 1,
+      price: 30,
+      stock: 400,
+      min: 25,
+      crop: "COFFEE",
+      description: "Sun-dried robusta coffee cherries. Minimum order 25 kg.",
+    },
+    {
+      title: "Red palm oil (20 L)",
+      category: "palm-oil",
+      unit: "gallon (20 L)",
+      unitSizeKg: 18,
+      price: 380,
+      stock: 25,
+      crop: "OIL_PALM",
+      description: "Fresh red palm oil in sealed 20-litre gallons.",
+    },
+  ]);
+  const dealerItems = await ensureProducts(dealerShop, dealerUser.id, [
+    {
+      title: "NPK 15-15-15 (50 kg)",
+      category: "fertiliser",
+      unit: "bag",
+      price: 350,
+      stock: 60,
+      description: "Balanced fertiliser for rice and groundnut. Apply at planting.",
+    },
+    {
+      title: "Urea (50 kg)",
+      category: "fertiliser",
+      unit: "bag",
+      price: 320,
+      stock: 45,
+      description: "Top-dressing for rice at tillering.",
+    },
+    {
+      title: "NERICA rice seed (10 kg)",
+      category: "seed",
+      unit: "bag",
+      price: 120,
+      stock: 50,
+      description: "Certified upland NERICA rice seed.",
+    },
+    {
+      title: "Groundnut seed (5 kg)",
+      category: "seed",
+      unit: "bag",
+      price: 90,
+      stock: 35,
+      description: "Shelled groundnut seed for the main season.",
+    },
+    {
+      title: "Herbicide (1 L)",
+      category: "crop-protection",
+      unit: "bottle",
+      price: 75,
+      stock: 20,
+      description: "Follow the label. Wear gloves and a mask when spraying.",
+    },
+    {
+      title: "Cutlass",
+      category: "tools",
+      unit: "each",
+      price: 45,
+      stock: 40,
+      description: "Forged steel cutlass with a wooden handle.",
+    },
+    {
+      title: "Hoe",
+      category: "tools",
+      unit: "each",
+      price: 60,
+      stock: 25,
+      description: "Heavy hoe for land preparation.",
+    },
+  ]);
+
+  // Demo customer and some completed orders, so shop dashboards have history.
+  const customer = await ensureUser("+23276000060", "Hawa Conteh");
+  if (!(await prisma.marketOrder.count({ where: { customerId: customer.id } }))) {
+    const past: {
+      shop: typeof bomShop;
+      product: (typeof bom)[number];
+      qty: number;
+      daysAgo: number;
+    }[] = [
+      { shop: bomShop, product: bom[0]!, qty: 2, daysAgo: 2 },
+      { shop: dealerShop, product: dealerItems[0]!, qty: 3, daysAgo: 4 },
+      { shop: bomShop, product: bom[2]!, qty: 20, daysAgo: 9 },
+    ];
+    for (const o of past) {
+      const n = await nextSequenceValue(prisma, "market_order");
+      const g = await nextSequenceValue(prisma, "market_checkout");
+      const total = new Prisma.Decimal(o.product.priceLe).times(o.qty);
+      const at = new Date(Date.now() - o.daysAgo * 86_400_000);
+      await prisma.marketOrder.create({
+        data: {
+          ref: `MKT-${String(n).padStart(6, "0")}`,
+          groupRef: `CHK-${String(g).padStart(6, "0")}`,
+          sellerId: o.shop.id,
+          customerId: customer.id,
+          customerName: "Hawa Conteh",
+          customerPhone: customer.phone,
+          status: "COMPLETED",
+          fulfilment: "PICKUP",
+          payMethod: "CASH_ON_PICKUP",
+          subtotalLe: total,
+          totalLe: total,
+          pickupCodeHash: "seed",
+          idempotencyKey: `seed:${n}`,
+          createdAt: at,
+          paidAt: at,
+          completedAt: at,
+          items: {
+            create: {
+              productId: o.product.id,
+              title: o.product.title,
+              unit: o.product.unit,
+              priceLe: o.product.priceLe,
+              qty: o.qty,
+              totalLe: total,
+            },
+          },
+          events: {
+            create: [
+              { status: "PLACED", createdAt: at, note: "Cash on pickup" },
+              { status: "COMPLETED", createdAt: at },
+            ],
+          },
+        },
+      });
+    }
+  }
+  console.info(
+    `Market: ${await prisma.marketSeller.count()} shops, ${await prisma.marketProduct.count({ where: { status: "ACTIVE" } })} products, ${await prisma.marketOrder.count()} orders`,
+  );
 }
 
 async function main() {
   await seedReferenceData();
   if (process.env.NODE_ENV !== "production" || process.env.SEED_DEMO === "1") {
     await seedDemoData();
+    await seedMarket();
   }
 }
 

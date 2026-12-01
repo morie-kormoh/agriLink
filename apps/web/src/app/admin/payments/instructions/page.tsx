@@ -58,7 +58,11 @@ export default async function InstructionsPage() {
                       {t(`splitType.${r.split.type}`)}
                     </p>
                   </TableCell>
-                  <TableCell>{r.provider}</TableCell>
+                  <TableCell>
+                    {r.provider}
+                    {r.network ? ` · ${t(`providers.${r.network}`)}` : ""}
+                    {r.provider === "TENKIPAY" ? ` · ${r.environment}` : ""}
+                  </TableCell>
                   <TableCell className="font-mono text-xs">{r.toAccount}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatLe(r.amountLe.toString())}

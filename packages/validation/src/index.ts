@@ -7,3 +7,4 @@ export * from "./permissions";
 export * from "./trade";
 export * from "./records";
 export * from "./finance";
+export * from "./market";

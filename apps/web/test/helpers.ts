@@ -8,8 +8,9 @@ import { resetMemoryRateLimits } from "@/server/rate-limit";
 /** Wipe transactional tables (reference data is re-created by `ensureReference`). */
 export async function resetDb() {
   await prisma.$executeRawUnsafe(`
-    TRUNCATE TABLE "AuditLog", "LedgerEntry", "LedgerAccount", "ProviderInstruction", "PaymentSplit", "Payment",
-      "ProviderCallback", "ReconciliationRun", "SplitRule", "FarmRecord", "SeasonSummary", "Purchase", "PurchaseBatch",
+    TRUNCATE TABLE "MarketOrderEvent", "MarketOrderItem", "MarketOrder", "MarketCartItem", "MarketCart",
+      "MarketStockMove", "MarketPhoto", "MarketProduct", "MarketSeller", "AuditLog", "LedgerEntry", "LedgerAccount", "ProviderInstruction", "PaymentSplit", "Payment",
+      "Collection", "OrgPaymentAccount", "ProviderCallback", "ReconciliationRun", "SplitRule", "FarmRecord", "SeasonSummary", "Purchase", "PurchaseBatch",
       "PriceList", "CollectionPoint", "Cooperative", "Buyer", "RefreshToken",
       "VoucherRedemption", "InputVoucher", "DealerItem", "AgroDealer", "LoanRepayment", "Loan", "LoanProduct",
       "PassportAccessLog", "ConsentRequest", "CreditScore",

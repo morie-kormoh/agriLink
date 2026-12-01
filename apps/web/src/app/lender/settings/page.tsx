@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Card, CardContent } from "@agrilink/ui/components/card";
 import { PageHeader } from "@agrilink/ui/components/blocks";
 import { InstitutionForm } from "@/components/lender/lender-client";
+import { PaymentAccountSection } from "@/components/payments/payment-account";
 import { requirePortal } from "@/server/auth/actor";
 import { getInstitution } from "@/server/finance/common";
 
@@ -26,6 +27,9 @@ export default async function Page() {
           />
         </CardContent>
       </Card>
+      <div className="mt-6">
+        <PaymentAccountSection actor={actor} />
+      </div>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Role } from "@agrilink/db/enums";
 
-/** The five people in the demo story (docs/mvp/demo-script.md). Only these can use one-click sign-in. */
+/** The people in the demo story (docs/mvp/demo-script.md). Only these can use one-click sign-in. */
 export interface Persona {
   key: string;
   phone: string;
@@ -43,7 +43,14 @@ export const PERSONAS: Persona[] = [
     phone: "+23276000040",
     role: "AGRO_DEALER",
     name: "Makeni Agro Inputs",
-    description: "Redeems vouchers",
+    description: "Redeems vouchers, sells in the market",
+  },
+  {
+    key: "customer",
+    phone: "+23276000060",
+    role: "CUSTOMER",
+    name: "Hawa Conteh",
+    description: "Buys in AgriLink Market",
   },
 ];
 

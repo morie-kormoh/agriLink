@@ -23,6 +23,14 @@ const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^AgriLink reminder: /, "AgriLink rimayn: "],
   [/^AgriLink input voucher: /, "AgriLink input vawcha: "],
 
+  // TenkiPay pay link (module 04 collections)
+  [
+    re(String.raw`^AgriLink: pay ({M}) for (.+?) with TenkiPay: (\S+) Ref (\S+)$`),
+    "AgriLink: pe $1 fɔ $2 wit TenkiPay: $3 Ref $4",
+  ],
+  [/\bloan (LN-\d+) \(/, "lɔn $1 ("],
+  [/, period (\d+)\b/, ", pɛriɔd $1"],
+
   // Purchase and payment
   [
     re(
@@ -225,6 +233,82 @@ const RULES: [RegExp, string | ((...m: string[]) => string)][] = [
   [
     re(String.raw`({M}) settled to your mobile money for voucher redemption (\S+)\.`),
     "$1 dɔn go na yu mobayl mɔni fɔ vawcha $2.",
+  ],
+  // AgriLink Market (module 14)
+  [
+    re(
+      String.raw`^AgriLink Market: pay ({M}) for (\S+) with TenkiPay: (\S+) We hold your order for (\d+) minutes\.$`,
+    ),
+    "AgriLink Makit: pe $1 fɔ $2 wit TenkiPay: $3 Wi go ol yu ɔda fɔ $4 minit.",
+  ],
+  [
+    /^AgriLink Market: (\S+) confirmed\. Your pickup code is (\d{6})\. Show it at (.+?)\. Never share it before you receive your goods\.$/,
+    "AgriLink Makit: $1 dɔn kɔnfɔm. Yu pikɔp kod na $2. Sho am na $3. Nɔ gi ɛnibɔdi bifo yu gɛt yu tin dɛn.",
+  ],
+  [
+    /^AgriLink Market: (\S+) confirmed\. Your pickup code is (\d{6})\. Give it to the seller when your order is delivered\. Never share it before you receive your goods\.$/,
+    "AgriLink Makit: $1 dɔn kɔnfɔm. Yu pikɔp kod na $2. Gi di sɛla we yu ɔda rich. Nɔ gi ɛnibɔdi bifo yu gɛt yu tin dɛn.",
+  ],
+  [
+    re(
+      String.raw`^AgriLink Market: new order (\S+) from (.+?): (.+)\. Total ({M})\. Open AgriLink to prepare it\.$`,
+    ),
+    "AgriLink Makit: nyu ɔda $1 frɔm $2: $3. Tɔtal $4. Opin AgriLink fɔ rɛdi am.",
+  ],
+  [
+    re(
+      String.raw`^AgriLink Market: we received ({M}) for (\S+), but the goods were sold while you paid\. (.+) will refund you\.$`,
+    ),
+    "AgriLink Makit: wi gɛt $1 fɔ $2, bɔt dɛn sɛl di tin dɛn we yu de pe. $3 go gi yu yu mɔni bak.",
+  ],
+  [
+    re(
+      String.raw`^AgriLink Market: (\S+) was paid after its hold expired and the stock was gone\. Refund ({M}) to (.+) and mark it refunded in AgriLink\.$`,
+    ),
+    "AgriLink Makit: dɛn pe $1 afta di ol tɛm dɔn ɛn di stɔk nɔ de igen. Gi $3 $2 bak ɛn mak am na AgriLink.",
+  ],
+  [
+    /^AgriLink Market: (\S+) was cancelled because it was not paid in time\. You can order again\.$/,
+    "AgriLink Makit: $1 kansul bikɔs yu nɔ pe na tɛm. Yu kin ɔda bak.",
+  ],
+  [
+    /^AgriLink Market: (\S+) is on its way from (.+)\. Give your pickup code to the seller when you receive it\.$/,
+    "AgriLink Makit: $1 de kam frɔm $2. Gi di sɛla yu pikɔp kod we yu gɛt am.",
+  ],
+  [
+    /^AgriLink Market: (\S+) is ready at (.+)\. Bring your pickup code\.$/,
+    "AgriLink Makit: $1 rɛdi na $2. Bring yu pikɔp kod.",
+  ],
+  [
+    /^AgriLink Market: (\S+) completed\. Thank you for buying from (.+) on AgriLink Market\.$/,
+    "AgriLink Makit: $1 dɔn. Tɛnki fɔ bay frɔm $2 na AgriLink Makit.",
+  ],
+  [
+    re(
+      String.raw`^AgriLink Market: (\S+) was cancelled by the customer: (.+?)\.(?: Refund ({M}) to the customer\.)?$`,
+    ),
+    (_m, ref, reason, amount) =>
+      `AgriLink Makit: di kɔstɔma kansul ${ref}: ${reason}.${amount ? ` Gi di kɔstɔma ${amount} bak.` : ""}`,
+  ],
+  [
+    re(
+      String.raw`^AgriLink Market: (\S+) was cancelled by the AgriLink team: (.+?)\.(?: Refund ({M}) to the customer\.)?$`,
+    ),
+    (_m, ref, reason, amount) =>
+      `AgriLink Makit: AgriLink tim kansul ${ref}: ${reason}.${amount ? ` Gi di kɔstɔma ${amount} bak.` : ""}`,
+  ],
+  [
+    re(String.raw`^AgriLink Market: (\S+) was cancelled: (.+?)\.(?: (.+) will refund ({M})\.)?$`),
+    (_m, ref, reason, shop, amount) =>
+      `AgriLink Makit: ${ref} kansul: ${reason}.${shop ? ` ${shop} go gi yu ${amount} bak.` : ""}`,
+  ],
+  [
+    re(String.raw`^AgriLink Market: (.+) refunded ({M}) for (\S+)\.$`),
+    "AgriLink Makit: $1 gi yu $2 bak fɔ $3.",
+  ],
+  [
+    /^AgriLink Market: your shop (.+) is approved\. Customers can now see your published products\.$/,
+    "AgriLink Makit: dɛn dɔn apruv yu shɔp $1. Kɔstɔma dɛn kin si yu tin dɛn naw.",
   ],
 ];
 

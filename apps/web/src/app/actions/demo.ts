@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@agrilink/db";
 import { ROLE_HOME } from "@agrilink/validation/permissions";
@@ -7,6 +8,8 @@ import { audit } from "@/server/audit";
 import { getSessionUser, listContexts } from "@/server/auth/actor";
 import { createSession, setSessionContext } from "@/server/auth/session";
 import { isDemoMode } from "@/server/demo/flags";
+import { GUEST_CART_COOKIE } from "@/server/market/actor";
+import { mergeGuestCart } from "@/server/market/cart";
 import { personaByKey } from "@/server/demo/personas";
 import { resetDemo } from "@/server/demo/reset";
 import { type ActionResult, AppError, toActionError } from "@/server/errors";
@@ -19,7 +22,14 @@ export async function demoSignInAction(key: string): Promise<ActionResult<{ redi
       throw new AppError("FORBIDDEN", "Demo sign-in is only available on the demo site.");
     const persona = personaByKey(key);
     if (!persona) throw new AppError("NOT_FOUND", "Unknown demo persona.");
-    const user = await prisma.user.findUnique({ where: { phone: persona.phone } });
+    const user =
+      (await prisma.user.findUnique({ where: { phone: persona.phone } })) ??
+      // The market customer needs no seed: any phone number can shop.
+      (persona.role === "CUSTOMER"
+        ? await prisma.user.create({
+            data: { phone: persona.phone, name: persona.name, phoneVerified: true },
+          })
+        : null);
     if (!user || user.status === "SUSPENDED")
       throw new AppError("VALIDATION", "This demo user is missing — run the seed first.");
     const context = (await listContexts(user.id)).find((c) => c.role === persona.role);
@@ -32,6 +42,13 @@ export async function demoSignInAction(key: string): Promise<ActionResult<{ redi
     const session = await createSession(user.id, meta);
     await setSessionContext(session.id, context.orgId, context.role);
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    // Keep what a visitor put in the market cart before signing in.
+    const jar = await cookies();
+    const guest = jar.get(GUEST_CART_COOKIE)?.value;
+    if (guest) {
+      await mergeGuestCart(guest, user.id);
+      jar.delete(GUEST_CART_COOKIE);
+    }
     await audit(prisma, {
       actor: { userId: user.id, role: context.role, orgId: context.orgId },
       action: "auth.login_demo",

@@ -5,6 +5,9 @@ import { audit } from "../audit";
 import { setPin } from "../auth/pin";
 import { AppError } from "../errors";
 import { computeScore } from "../passport/service";
+import { ensurePlatformSandboxAccount } from "../payments/accounts";
+import { paymentMode } from "../payments/adapters";
+import { resetMarketDemo } from "../market/demo";
 import { SAVINGS_PRIORITY } from "../savings/service";
 import { approveBatch, submitBatch } from "../trade/batches";
 import { recordPurchase } from "../trade/purchases";
@@ -181,7 +184,14 @@ export async function resetDemo(by: Actor | null) {
     unitPriceLe: listPrice ? null : "4.00",
   });
   await submitBatch(staff, r.purchase.batchId);
+  // With real TenkiPay calls the demo co-op pays from the platform sandbox account, if configured.
+  if (paymentMode() === "tenkipay")
+    await ensurePlatformSandboxAccount(manager.orgId!, manager.userId);
   await approveBatch(manager, r.purchase.batchId);
+  // AgriLink Market: the co-op shop sells rice from this very batch (module 14).
+  await resetMarketDemo({ staff, manager, batchId: r.purchase.batchId }).catch((e) =>
+    console.error("[demo] market reset failed:", (e as Error).message),
+  );
   const score = await computeScore(fid, { notify: false });
 
   await clearDemoSms();

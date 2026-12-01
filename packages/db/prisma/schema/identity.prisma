@@ -12,6 +12,7 @@ enum Role {
   AGRO_DEALER
   PROGRAMME_OFFICER
   SUPER_ADMIN
+  CUSTOMER // AgriLink Market shopper, no organisation (module 14)
 }
 
 enum OrgType {
@@ -97,6 +98,8 @@ model Organization {
   loans                Loan[]                @relation("LenderLoans")
   agroDealer           AgroDealer?
 
+  paymentAccounts   OrgPaymentAccount[]
+  marketSeller      MarketSeller?
   @@index([type])
 }
 

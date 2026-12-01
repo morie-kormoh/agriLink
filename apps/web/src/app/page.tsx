@@ -40,6 +40,13 @@ export default async function LandingPage() {
               variant="ghost"
               className="text-white hover:bg-white/10 hover:text-white"
             >
+              <Link href="/market">{t("landing.market")}</Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              className="text-white hover:bg-white/10 hover:text-white"
+            >
               <Link href="/login">{t("landing.signIn")}</Link>
             </Button>
           </div>
@@ -54,6 +61,14 @@ export default async function LandingPage() {
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" variant="accent">
                 <Link href="/login">{t("landing.tryDemo")}</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                <Link href="/market">{t("landing.shopMarket")}</Link>
               </Button>
             </div>
           </div>
