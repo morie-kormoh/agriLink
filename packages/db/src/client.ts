@@ -38,4 +38,6 @@ export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
     const value = Reflect.get(client, prop, client);
     return typeof value === "function" ? value.bind(client) : value;
   },
+  // `"$transaction" in prisma` must be true: that is how callers tell the client from a transaction.
+  has: (_target, prop) => Reflect.has(getPrisma(), prop),
 });
