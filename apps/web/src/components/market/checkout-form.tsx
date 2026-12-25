@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loader2Icon, LockIcon, StoreIcon } from "lucide-react";
@@ -11,6 +11,7 @@ import { toast } from "@agrilink/ui/components/sonner";
 import { cn } from "@agrilink/ui/lib/utils";
 import { formatLe } from "@agrilink/validation";
 import { placeOrdersAction } from "@/app/actions/market";
+import { ProductPhoto } from "./product-card";
 
 export interface CheckoutSeller {
   id: string;
@@ -23,7 +24,15 @@ export interface CheckoutSeller {
   tenkipay: boolean;
   cash: boolean;
   simulated: boolean;
-  lines: { title: string; qty: string; unit: string; totalLe: string }[];
+  lines: {
+    productId: string;
+    photoCount: number;
+    icon: string;
+    title: string;
+    qty: string;
+    unit: string;
+    totalLe: string;
+  }[];
 }
 
 type Choice = {
@@ -117,18 +126,11 @@ export function CheckoutForm({
   const update = (id: string, patch: Partial<Choice>) =>
     setChoices((c) => ({ ...c, [id]: { ...c[id]!, ...patch } }));
 
-  const total = useMemo(
-    () =>
-      sellers.reduce((sum, s) => {
-        const c = choices[s.id]!;
-        return (
-          sum +
-          Number(s.subtotalLe) +
-          (c.fulfilment === "DELIVERY" ? Number(s.deliveryFeeLe ?? 0) : 0)
-        );
-      }, 0),
-    [sellers, choices],
+  const fees = sellers.reduce(
+    (sum, s) => sum + (choices[s.id]!.fulfilment === "DELIVERY" ? Number(s.deliveryFeeLe ?? 0) : 0),
+    0,
   );
+  const total = sellers.reduce((sum, s) => sum + Number(s.subtotalLe), fees);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,13 +229,23 @@ export function CheckoutForm({
                 </h2>
                 <span className="tabular-nums">{formatLe(s.subtotalLe)}</span>
               </div>
-              <ul className="text-slate space-y-1 text-sm">
-                {s.lines.map((l, j) => (
-                  <li key={j} className="flex justify-between gap-2">
-                    <span>
-                      {l.qty} × {l.title}
+              <ul className="space-y-3 text-sm">
+                {s.lines.map((l) => (
+                  <li key={l.productId} className="flex items-center gap-3">
+                    <ProductPhoto
+                      id={l.productId}
+                      photoCount={l.photoCount}
+                      icon={l.icon}
+                      title={l.title}
+                      className="w-14 shrink-0 rounded-lg"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-ink block font-semibold">{l.title}</span>
+                      <span className="text-slate">
+                        {l.qty} × {l.unit}
+                      </span>
                     </span>
-                    <span className="tabular-nums">{formatLe(l.totalLe)}</span>
+                    <span className="text-ink tabular-nums">{formatLe(l.totalLe)}</span>
                   </li>
                 ))}
               </ul>
@@ -318,9 +330,24 @@ export function CheckoutForm({
           );
         })}
       </div>
-      <aside className="bg-card h-fit space-y-4 rounded-xl border p-5 lg:sticky lg:top-40">
-        <div className="flex items-baseline justify-between">
-          <span className="text-slate">{t("total")}</span>
+      <aside className="bg-card h-fit space-y-4 rounded-xl border p-5 lg:sticky lg:top-34">
+        <h2 className="font-display text-ink text-xl font-semibold">{t("orderSummary")}</h2>
+        <dl className="text-slate space-y-1.5 text-sm">
+          {sellers.map((s) => (
+            <div key={s.id} className="flex justify-between gap-3">
+              <dt className="truncate">{s.displayName}</dt>
+              <dd className="text-ink tabular-nums">{formatLe(s.subtotalLe)}</dd>
+            </div>
+          ))}
+          {fees > 0 ? (
+            <div className="flex justify-between gap-3">
+              <dt>{t("deliveryFeeLabel")}</dt>
+              <dd className="text-ink tabular-nums">{formatLe(fees)}</dd>
+            </div>
+          ) : null}
+        </dl>
+        <div className="flex items-baseline justify-between border-t pt-4">
+          <span className="text-ink font-semibold">{t("total")}</span>
           <span className="font-display text-ink text-2xl font-bold tabular-nums">
             {formatLe(total)}
           </span>

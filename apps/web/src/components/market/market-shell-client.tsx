@@ -46,7 +46,7 @@ export function MarketSearch({
           name="category"
           defaultValue={current ?? ""}
           aria-label={t("searchIn")}
-          className="bg-secondary text-ink border-input max-w-40 rounded-l-xl border border-r-0 px-3 text-sm"
+          className="bg-secondary text-ink max-w-36 rounded-l-xl border-r px-3 text-sm"
         >
           <option value="">{t("allCategories")}</option>
           {categories.map((c) => (
@@ -66,16 +66,16 @@ export function MarketSearch({
         defaultValue={params.get("q") ?? ""}
         placeholder={t("searchPlaceholder")}
         className={cn(
-          "border-input bg-card focus-visible:ring-ring/40 min-h-12 w-full min-w-0 border px-4 text-base outline-none focus-visible:ring-[3px]",
+          "bg-card text-ink placeholder:text-slate focus-visible:ring-gold min-h-11 w-full min-w-0 px-4 text-base outline-none focus-visible:ring-[3px]",
           compact ? "rounded-l-xl" : "",
         )}
       />
       <button
         type="submit"
-        className="bg-primary text-primary-foreground focus-visible:ring-ring/50 inline-flex min-h-12 items-center gap-2 rounded-r-xl px-4 font-semibold outline-none focus-visible:ring-[3px]"
+        className="bg-gold text-ink inline-flex min-h-11 items-center gap-2 rounded-r-xl px-4 font-semibold transition-[filter] outline-none hover:brightness-95 focus-visible:ring-[3px] focus-visible:ring-white"
       >
         <SearchIcon className="size-5" aria-hidden />
-        <span className={compact ? "sr-only" : "hidden sm:inline"}>{t("search")}</span>
+        <span className="sr-only">{t("search")}</span>
       </button>
     </form>
   );
@@ -94,7 +94,7 @@ export function AccountMenu({
     return (
       <Link
         href={`/market/login?next=${encodeURIComponent(pathname ?? "/market")}`}
-        className="text-ink hover:bg-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold"
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl px-2.5 font-semibold hover:bg-white/10 sm:px-3"
       >
         <LogInIcon className="size-5" aria-hidden />
         <span className="hidden sm:inline">{t("signIn")}</span>
@@ -102,7 +102,7 @@ export function AccountMenu({
     );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="text-ink hover:bg-secondary focus-visible:ring-ring/50 inline-flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold outline-none focus-visible:ring-[3px]">
+      <DropdownMenuTrigger className="inline-flex min-h-12 items-center gap-2 rounded-xl px-2.5 font-semibold outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-white/60 sm:px-3">
         <UserIcon className="size-5" aria-hidden />
         <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
       </DropdownMenuTrigger>
@@ -135,6 +135,42 @@ export function AccountMenu({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** Categories with something on sale, in the bar under the search (desktop). */
+export function CategoryLinks({
+  items,
+  label,
+}: {
+  items: { slug: string; label: string }[];
+  label: string;
+}) {
+  const pathname = usePathname() ?? "";
+  return (
+    <nav aria-label={label} className="min-w-0 flex-1">
+      <ul className="flex [scrollbar-width:none] items-center overflow-x-auto text-sm">
+        {items.map((c) => {
+          const active = pathname === `/market/c/${c.slug}`;
+          return (
+            <li key={c.slug} className="shrink-0">
+              <Link
+                href={`/market/c/${c.slug}`}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "hover:text-ink inline-flex h-12 items-center border-b-2 px-2.5 whitespace-nowrap",
+                  active
+                    ? "border-primary text-ink font-semibold"
+                    : "text-slate border-transparent",
+                )}
+              >
+                {c.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 

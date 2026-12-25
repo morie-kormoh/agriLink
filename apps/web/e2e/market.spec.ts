@@ -127,3 +127,81 @@ test("desktop header and seller overview", async ({ browser }) => {
   await shot(page, "13-dealer-products-desktop");
   await ctx.close();
 });
+
+test("filters, quick add and buy now", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto("/market/search");
+  const products = page.getByRole("main").getByRole("article");
+  const all = await products.count();
+
+  // A filter applies at once, shows as a chip, and the chip takes it off again.
+  await page.getByRole("radio", { name: "Agro-dealer" }).check();
+  await expect(page).toHaveURL(/sellerKind=AGRO_DEALER/);
+  await expect(page.getByRole("heading", { name: /Urea/ })).toBeVisible();
+  await expect.poll(() => products.count()).toBeLessThan(all);
+  await page.getByRole("link", { name: "Remove filter: Agro-dealer" }).click();
+  await expect(page).toHaveURL(/\/market\/search$/);
+  await expect(page.getByRole("radio", { name: "Any seller" })).toBeChecked();
+
+  // A price range waits for the button; an old or broken link still opens.
+  await page.getByLabel("Up to").fill("50");
+  await page.getByRole("button", { name: "Show results" }).click();
+  await expect(page).toHaveURL(/maxPrice=50/);
+  await expect(page.getByRole("heading", { name: "Cutlass" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Urea/ })).toHaveCount(0);
+  await page.goto("/market/search?sort=nonsense&page=abc&minPrice=");
+  await expect.poll(() => products.count()).toBe(all);
+
+  await page.getByRole("button", { name: "Put Cutlass in the cart" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 items" })).toBeVisible();
+  await page.getByRole("link", { name: /^Urea/ }).click();
+  await page.getByRole("button", { name: "Buy now" }).click();
+  await page.waitForURL(/\/market\/cart/);
+  await expect(page.getByRole("link", { name: "Urea (50 kg)" })).toBeVisible();
+  await ctx.close();
+});
+
+test("the home page sells from the market; an admin hides a listing with a reason", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: "Fresh from the market" })).toBeVisible();
+  await main
+    .getByRole("button", { name: /^Put .* in the cart$/ })
+    .first()
+    .click();
+  await expect(page.getByText("Added to your cart")).toBeVisible();
+  await main.getByRole("link", { name: "Go to the market" }).click();
+  await expect(page).toHaveURL(/\/market$/);
+  await expect(page.getByRole("link", { name: "Cart, 1 items" })).toBeVisible();
+
+  // The home header also fits a small phone when someone is signed in.
+  await persona(page, /Platform admin/);
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "My workspace" })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/admin/market/products");
+  await page.getByLabel("Product or shop").fill("Cutlass");
+  await page.getByRole("button", { name: "Show results" }).click();
+  await expect(page).toHaveURL(/q=Cutlass/);
+  const row = page.getByRole("row", { name: /^Cutlass/ });
+  await row.getByRole("button", { name: "Hide" }).click();
+  const dialog = page.getByRole("dialog", { name: "Hide Cutlass?" });
+  await expect(dialog.getByRole("button", { name: "Hide" })).toBeDisabled();
+  await dialog.getByLabel("Reason").fill("Wrong photo");
+  await shot(page, "14-admin-hide-dialog");
+  await dialog.getByRole("button", { name: "Hide" }).click();
+  await expect(row.getByText("Hidden: Wrong photo")).toBeVisible();
+  await row.getByRole("button", { name: "Show again" }).click();
+  await expect(row.getByRole("button", { name: "Hide" })).toBeVisible();
+  await ctx.close();
+});

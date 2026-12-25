@@ -6,6 +6,16 @@ import type { FullOrder } from "@/server/market/orders";
 import { paymentMode } from "@/server/payments/adapters";
 import { CancelOrderButton, PayOrder, ResendCodeButton } from "./order-client";
 import { OrderStatusBadge } from "./order-status";
+import { Steps } from "./steps";
+
+/** How far the order is on the way to the customer (not shown for unpaid or cancelled orders). */
+const PROGRESS: Partial<Record<FullOrder["status"], number>> = {
+  PLACED: 0,
+  PAID: 0,
+  PREPARING: 1,
+  READY: 2,
+  COMPLETED: 3,
+};
 
 const DATE: Intl.DateTimeFormatOptions = {
   day: "numeric",
@@ -26,6 +36,7 @@ export async function OrderView({
 }) {
   const t = await getTranslations("market");
   const H = heading;
+  const progress = PROGRESS[o.status];
   const simulated = paymentMode() === "mock";
   const hasCode = ["PAID", "PLACED", "PREPARING", "READY"].includes(o.status);
   const canCancel = ["PENDING_PAYMENT", "PLACED", "PAID"].includes(o.status);
@@ -47,6 +58,18 @@ export async function OrderView({
       </header>
 
       <div className="space-y-5 p-5">
+        {progress != null ? (
+          <Steps
+            steps={[
+              t("trackOrdered"),
+              t("status.PREPARING"),
+              t("status.READY"),
+              t("status.COMPLETED"),
+            ]}
+            at={progress}
+            label={t("trackLabel")}
+          />
+        ) : null}
         {o.status === "PENDING_PAYMENT" ? (
           <div className="bg-gold/15 space-y-3 rounded-xl p-4">
             <p className="text-ink font-semibold">

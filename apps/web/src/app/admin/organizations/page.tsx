@@ -27,6 +27,7 @@ export default async function AdminOrganizationsPage() {
     <>
       <PageHeader
         title={t("nav.organizations")}
+        description={t("admin.orgsCount", { n: orgs.length })}
         actions={<NewOrganizationDialog districts={districts} />}
       />
       <div className="bg-card overflow-hidden rounded-xl border">
@@ -47,7 +48,7 @@ export default async function AdminOrganizationsPage() {
               <TableRow key={o.id}>
                 <TableCell className="font-medium">{o.name}</TableCell>
                 <TableCell>
-                  <Badge variant="outline">{o.type}</Badge>
+                  <Badge variant="outline">{t(`orgTypes.${o.type}`)}</Badge>
                 </TableCell>
                 <TableCell>{o.district?.name ?? "—"}</TableCell>
                 <TableCell className="text-right tabular-nums">{o._count.memberships}</TableCell>

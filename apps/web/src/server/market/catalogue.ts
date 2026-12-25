@@ -50,6 +50,7 @@ export const cardSelect = {
   unit: true,
   priceLe: true,
   minOrderQty: true,
+  stepQty: true,
   stockQty: true,
   photoCount: true,
   kind: true,
@@ -115,12 +116,20 @@ export async function searchProducts(input: ProductSearch) {
   } else if (f.delivery) {
     and.push({ seller: { NOT: { deliversTo: { isEmpty: true } } } });
   }
-  const orderBy: Prisma.MarketProductOrderByWithRelationInput[] =
+  if (f.inStock) and.push({ stockQty: { gt: 0 } });
+  if (f.minPrice != null || f.maxPrice != null)
+    and.push({ priceLe: { gte: f.minPrice, lte: f.maxPrice } });
+  // The id last, so products with the same price or date never repeat across pages.
+  const orderBy: Prisma.MarketProductOrderByWithRelationInput[] = [
     f.sort === "price_asc"
-      ? [{ priceLe: "asc" }]
+      ? { priceLe: "asc" }
       : f.sort === "price_desc"
-        ? [{ priceLe: "desc" }]
-        : [{ createdAt: "desc" }];
+        ? { priceLe: "desc" }
+        : f.sort === "popular"
+          ? { orderItems: { _count: "desc" } }
+          : { createdAt: "desc" },
+    { id: "asc" },
+  ];
   const where = { AND: and };
   const [items, total] = await Promise.all([
     prisma.marketProduct.findMany({
@@ -141,8 +150,68 @@ export async function searchProducts(input: ProductSearch) {
   };
 }
 
+/** Orders that went through: paid, or placed for cash. Unpaid and cancelled ones don't count. */
+const REAL_ORDER: Prisma.MarketOrderWhereInput = {
+  status: { in: ["PLACED", "PAID", "PREPARING", "READY", "COMPLETED"] },
+};
+
+/** What people really order most, from the orders themselves. */
+async function popularProducts(take: number) {
+  const top = await prisma.marketOrderItem.groupBy({
+    by: ["productId"],
+    where: { order: REAL_ORDER, product: { ...visibleProduct, stockQty: { gt: 0 } } },
+    _count: { _all: true },
+    orderBy: [{ _count: { productId: "desc" } }, { productId: "asc" }],
+    take,
+  });
+  const items = await prisma.marketProduct.findMany({
+    where: { id: { in: top.map((x) => x.productId) } },
+    select: cardSelect,
+  });
+  const byId = new Map(items.map((p) => [p.id, p]));
+  return top.flatMap((x) => byId.get(x.productId) ?? []);
+}
+
+/** For the site's home page: what sells most, then the newest, so the row is full from day one. */
+export async function marketPreview(take = 10) {
+  const [popular, newest, categories] = await Promise.all([
+    popularProducts(take),
+    prisma.marketProduct.findMany({
+      where: { ...visibleProduct, stockQty: { gt: 0 } },
+      select: cardSelect,
+      orderBy: { createdAt: "desc" },
+      take,
+    }),
+    listCategories(),
+  ]);
+  const seen = new Set(popular.map((p) => p.id));
+  return {
+    items: [...popular, ...newest.filter((p) => !seen.has(p.id))].slice(0, take),
+    categories: categories.filter((c) => c.count > 0),
+  };
+}
+
+/** Open shops with something for sale, the fullest first. */
+async function listShops(take: number) {
+  const shops = await prisma.marketSeller.findMany({
+    where: { status: "ACTIVE", products: { some: visibleProduct } },
+    select: {
+      id: true,
+      slug: true,
+      displayName: true,
+      kind: true,
+      deliversTo: true,
+      district: { select: { name: true } },
+      _count: { select: { products: { where: visibleProduct } } },
+    },
+    orderBy: [{ products: { _count: "desc" } }, { displayName: "asc" }],
+    take,
+  });
+  return shops.map(({ _count, ...s }) => ({ ...s, products: _count.products }));
+}
+
 export async function marketHome(opts: { districtId?: string | null } = {}) {
-  const [inputs, produce, near, categories, districts] = await Promise.all([
+  const [inputs, produce, near, categories, districts, popular, shops] = await Promise.all([
     prisma.marketProduct.findMany({
       where: { ...visibleProduct, kind: "INPUT", stockQty: { gt: 0 } },
       select: cardSelect,
@@ -171,10 +240,11 @@ export async function marketHome(opts: { districtId?: string | null } = {}) {
         })
       : Promise.resolve([]),
     listCategories(),
-    prisma.district.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listDistricts(),
+    popularProducts(10),
+    listShops(6),
   ]);
-  const sellers = await prisma.marketSeller.count({ where: { status: "ACTIVE" } });
-  return { inputs, produce, near, categories, districts, sellers };
+  return { inputs, produce, near, categories, districts, popular, shops };
 }
 
 export async function getProduct(slug: string) {
@@ -189,13 +259,20 @@ export async function getProduct(slug: string) {
     },
   });
   if (!p) throw notFound("Product");
-  const [more, deliveryDistricts] = await Promise.all([
+  const [more, similar, orders, deliveryDistricts] = await Promise.all([
     prisma.marketProduct.findMany({
       where: { ...visibleProduct, sellerId: p.sellerId, id: { not: p.id } },
       select: cardSelect,
-      take: 4,
+      take: 8,
       orderBy: { updatedAt: "desc" },
     }),
+    prisma.marketProduct.findMany({
+      where: { ...visibleProduct, categoryId: p.categoryId, sellerId: { not: p.sellerId } },
+      select: cardSelect,
+      take: 8,
+      orderBy: { priceLe: "asc" },
+    }),
+    prisma.marketOrder.count({ where: { ...REAL_ORDER, items: { some: { productId: p.id } } } }),
     p.seller.deliversTo.length
       ? prisma.district.findMany({
           where: { id: { in: p.seller.deliversTo } },
@@ -204,7 +281,13 @@ export async function getProduct(slug: string) {
         })
       : Promise.resolve([]),
   ]);
-  return { product: p, more, deliveryDistricts: deliveryDistricts.map((d) => d.name) };
+  return {
+    product: p,
+    more,
+    similar,
+    orders,
+    deliveryDistricts: deliveryDistricts.map((d) => d.name),
+  };
 }
 
 export async function getShop(slug: string) {

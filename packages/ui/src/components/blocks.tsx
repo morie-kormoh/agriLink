@@ -26,7 +26,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        "mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
@@ -160,11 +160,11 @@ export function StatStrip({
       )}
     >
       {items.map((it, i) => (
-        <div key={i} className="min-w-0 flex-1 border-b p-4 sm:border-b-0 sm:px-5">
+        <div key={i} className="min-w-0 flex-auto border-b p-4 sm:border-b-0 sm:px-5">
           <dt className="text-muted-foreground text-sm text-balance">{it.label}</dt>
           <dd
             className={cn(
-              "font-display mt-1 text-2xl font-bold tabular-nums",
+              "font-display mt-1 text-xl font-bold tabular-nums sm:text-2xl lg:whitespace-nowrap",
               it.tone === "danger" && "text-kola",
               it.tone === "good" && "text-primary",
             )}

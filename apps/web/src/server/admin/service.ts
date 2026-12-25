@@ -207,14 +207,31 @@ export async function listTeam(actor: Actor) {
   return { org, members, invitations };
 }
 
+const AUDIT_PAGE = 50;
+
 export async function listAudit(
   actor: Actor,
-  opts: { entity?: string; entityId?: string; take?: number } = {},
+  opts: { entity?: string; entityId?: string; action?: string; page?: number } = {},
 ) {
   if (!can(actor, "audit.read")) throw forbidden();
-  return prisma.auditLog.findMany({
-    where: { entity: opts.entity || undefined, entityId: opts.entityId || undefined },
+  const where: Prisma.AuditLogWhereInput = {
+    entity: opts.entity || undefined,
+    entityId: opts.entityId || undefined,
+    ...(opts.action?.trim()
+      ? { action: { contains: opts.action.trim(), mode: "insensitive" } }
+      : {}),
+  };
+  const [total, entities] = await Promise.all([
+    prisma.auditLog.count({ where }),
+    prisma.auditLog.groupBy({ by: ["entity"], orderBy: { entity: "asc" } }),
+  ]);
+  const pages = Math.max(1, Math.ceil(total / AUDIT_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.trunc(opts.page ?? 1)));
+  const rows = await prisma.auditLog.findMany({
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: opts.take ?? 100,
+    skip: (page - 1) * AUDIT_PAGE,
+    take: AUDIT_PAGE,
   });
+  return { rows, total, page, pages, entities: entities.map((e) => e.entity) };
 }

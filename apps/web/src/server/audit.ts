@@ -65,11 +65,12 @@ async function insert(tx: Tx, entry: AuditEntry) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('agripay_audit_chain'))`;
   const last = await tx.auditLog.findFirst({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { hash: true },
+    select: { hash: true, createdAt: true },
   });
   const before = maskForAudit(entry.before);
   const after = maskForAudit(entry.after);
-  const createdAt = new Date();
+  // Always later than the entry before it, so the order of the chain is never in doubt.
+  const createdAt = new Date(Math.max(Date.now(), (last?.createdAt.getTime() ?? 0) + 1));
   const payload = canonicalJson({
     actorUserId: entry.actor?.userId ?? null,
     action: entry.action,

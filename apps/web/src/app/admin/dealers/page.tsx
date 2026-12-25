@@ -47,7 +47,7 @@ export default async function Page() {
                     {d.verified ? t("dealer.verified") : t("dealer.notVerified")}
                   </StatusBadge>
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-right">
                   <VerifyDealerButton id={d.id} verified={d.verified} />
                 </TableCell>
               </TableRow>

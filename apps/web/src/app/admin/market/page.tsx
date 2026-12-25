@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
 import { SellerStatusControls } from "@/components/market/admin-client";
+import { MarketTabs } from "@/components/market/admin-tabs";
 import { requirePortal } from "@/server/auth/actor";
 import { adminListOrders } from "@/server/market/orders";
 import { listSellersForAdmin } from "@/server/market/sellers";
@@ -17,24 +18,14 @@ export default async function AdminMarketPage() {
   ]);
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("subtitle")}
-        actions={
-          <span className="flex gap-4">
-            <Link href="/admin/market/products" className="text-primary font-semibold">
-              {t("listings")}
-            </Link>
-            <Link href="/admin/market/orders" className="text-primary font-semibold">
-              {t("allOrders")}
-            </Link>
-          </span>
-        }
-      />
+      <PageHeader title={t("title")} description={t("subtitle")} />
+      <MarketTabs current="shops" />
       <div className="space-y-6">
         {orders.flaggedCount ? (
           <section className="bg-kola/10 space-y-2 rounded-xl p-4">
-            <h2 className="font-semibold">{t("flagged", { count: orders.flaggedCount })}</h2>
+            <h2 className="font-sans font-semibold">
+              {t("flagged", { count: orders.flaggedCount })}
+            </h2>
             <ul className="space-y-1 text-sm">
               {orders.orders.map((o) => (
                 <li key={o.id}>
@@ -45,7 +36,7 @@ export default async function AdminMarketPage() {
             </ul>
           </section>
         ) : null}
-        <div className="bg-card overflow-x-auto rounded-xl border">
+        <div className="bg-card relative overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead className="text-slate border-b text-left">
               <tr>
@@ -64,7 +55,7 @@ export default async function AdminMarketPage() {
               {sellers.length ? (
                 sellers.map((s) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3">
+                    <td className="min-w-44 px-4 py-3">
                       <Link
                         href={`/admin/market/sellers/${s.id}`}
                         className="font-semibold hover:underline"
@@ -73,7 +64,7 @@ export default async function AdminMarketPage() {
                       </Link>
                       <span className="text-slate block text-xs">{s.org.name}</span>
                     </td>
-                    <td className="px-4 py-3">{tm(`kind.${s.kind}`)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{tm(`kind.${s.kind}`)}</td>
                     <td className="px-4 py-3">{s.district.name}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{s._count.products}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{s._count.orders}</td>
@@ -91,7 +82,7 @@ export default async function AdminMarketPage() {
                       </StatusBadge>
                     </td>
                     <td className="px-4 py-3">
-                      <SellerStatusControls id={s.id} status={s.status} />
+                      <SellerStatusControls id={s.id} name={s.displayName} status={s.status} />
                     </td>
                   </tr>
                 ))

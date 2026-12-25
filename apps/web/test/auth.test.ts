@@ -237,6 +237,15 @@ describe("audit log", () => {
     expect(await verifyAuditChain()).toMatchObject({ ok: true, checked: 5 });
   });
 
+  it("keeps the chain linear when many people act at the same moment", async () => {
+    await Promise.all(
+      Array.from({ length: 12 }, (_, i) =>
+        audit(prisma, { action: "test.event", entity: "Test", entityId: String(i) }),
+      ),
+    );
+    expect(await verifyAuditChain()).toMatchObject({ ok: true, checked: 12 });
+  });
+
   it("is append-only at the database level", async () => {
     await audit(prisma, { action: "test.event", entity: "Test", entityId: "x" });
     await expect(prisma.auditLog.updateMany({ data: { action: "tampered" } })).rejects.toThrow(

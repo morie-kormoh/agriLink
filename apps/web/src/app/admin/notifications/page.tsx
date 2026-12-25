@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { MessageSquareTextIcon } from "lucide-react";
-import { EmptyState, PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
-import { Input } from "@agrilink/ui/components/input";
+import { EmptyState, PageHeader, StatStrip, StatusBadge } from "@agrilink/ui/components/blocks";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { formatSlPhone } from "@agrilink/validation";
 import { ResendButton } from "@/components/notifications/admin-client";
+import { FilterBar, FilterField, SearchInput } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/lib/format";
 import { requirePortal } from "@/server/auth/actor";
@@ -34,40 +35,38 @@ export default async function NotificationLogPage({
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <p className="text-slate mb-4 text-sm">
-        {t("week")}:{" "}
-        {NOTIFICATION_STATUSES.map((s) => `${t(`s_${s}`)} ${r.week[s] ?? 0}`).join(" · ")} ·{" "}
-        {t("parts", { count: r.weekSegments })}
+      <StatStrip
+        className="mb-2"
+        items={NOTIFICATION_STATUSES.map((s) => ({
+          label: t(`s_${s}`),
+          value: (r.week[s] ?? 0).toLocaleString("en"),
+          tone: s === "FAILED" && r.week[s] ? "danger" : undefined,
+        }))}
+      />
+      <p className="text-slate mb-5 text-sm">
+        {t("week")} · {t("parts", { count: r.weekSegments })}
       </p>
-      <form className="mb-4 flex flex-wrap items-end gap-3 text-sm">
-        <div className="space-y-1">
-          <label htmlFor="phone">{t("phone")}</label>
-          <Input id="phone" name="phone" inputMode="tel" defaultValue={sp.phone ?? ""} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="status" className="block">
-            {t("status")}
-          </label>
-          <select
-            id="status"
-            name="status"
-            defaultValue={sp.status ?? ""}
-            className="border-input bg-card min-h-10 rounded-lg border px-2"
-          >
+      <FilterBar
+        basePath="/admin/notifications"
+        active={!!(sp.phone || sp.status)}
+        submit={t("search")}
+      >
+        <FilterField id="phone" label={t("phone")} wide className="sm:max-w-xs">
+          <SearchInput id="phone" name="phone" inputMode="tel" defaultValue={sp.phone ?? ""} />
+        </FilterField>
+        <FilterField id="status" label={t("status")} className="col-span-2 sm:w-40">
+          <NativeSelect id="status" name="status" defaultValue={sp.status ?? ""}>
             <option value="">{t("any")}</option>
             {NOTIFICATION_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {t(`s_${s}`)}
               </option>
             ))}
-          </select>
-        </div>
-        <button className="bg-primary text-primary-foreground min-h-10 rounded-lg px-4 font-semibold">
-          {t("search")}
-        </button>
-      </form>
+          </NativeSelect>
+        </FilterField>
+      </FilterBar>
       {r.rows.length ? (
-        <div className="bg-card overflow-x-auto rounded-xl border">
+        <div className="bg-card relative overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead className="text-slate border-b text-left">
               <tr>

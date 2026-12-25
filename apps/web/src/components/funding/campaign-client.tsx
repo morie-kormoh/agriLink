@@ -7,6 +7,7 @@ import { CheckIcon, Loader2Icon, SaveIcon, SendIcon, Undo2Icon } from "lucide-re
 import { Button } from "@agrilink/ui/components/button";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { toast } from "@agrilink/ui/components/sonner";
 import { Textarea } from "@agrilink/ui/components/textarea";
 import {
@@ -71,7 +72,6 @@ export function CampaignForm({
       {hint ? <span className="text-muted-foreground font-normal">{hint}</span> : null}
     </Label>
   );
-  const select = "border-input bg-card min-h-10 w-full rounded-lg border px-2 text-sm";
   return (
     <form
       className="space-y-4"
@@ -106,25 +106,25 @@ export function CampaignForm({
         </div>
         <div className="space-y-1">
           {label("partnerOrgId")}
-          <select required className={select} {...bind("partnerOrgId")}>
+          <NativeSelect required {...bind("partnerOrgId")}>
             <option value="">{t("choose")}</option>
             {partners.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1">
           {label("loanProductId")}
-          <select required className={select} {...bind("loanProductId")}>
+          <NativeSelect required {...bind("loanProductId")}>
             <option value="">{t("choose")}</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1">
           {label("opensAt")}

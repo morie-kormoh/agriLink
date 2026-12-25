@@ -103,11 +103,15 @@ export function AddToCart({
 
   if (out) return <SoldOut productId={productId} signInHref={signInHref} alertSet={alertSet} />;
 
-  const add = () =>
+  const add = (thenBuy = false) =>
     start(async () => {
       const r = await addToCartAction({ productId, qty });
       if (!r.ok) {
         toast.error(r.error);
+        return;
+      }
+      if (thenBuy) {
+        router.push("/market/cart");
         return;
       }
       setAdded(true);
@@ -118,10 +122,11 @@ export function AddToCart({
     });
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <span id="qty-label" className="text-slate text-sm">
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <span id="qty-label" className="text-ink text-sm font-semibold">
           {t("quantity")}
+          <span className="text-slate block font-normal">{unit}</span>
         </span>
         <div
           className="flex items-center rounded-xl border"
@@ -130,7 +135,7 @@ export function AddToCart({
         >
           <button
             type="button"
-            className="hover:bg-secondary grid size-12 place-items-center rounded-l-xl disabled:opacity-40"
+            className="hover:bg-secondary grid size-11 place-items-center rounded-l-xl disabled:opacity-40"
             onClick={() => setQty((q) => Math.max(minOrderQty, round(q - stepQty)))}
             disabled={qty <= minOrderQty}
             aria-label={t("less")}
@@ -138,14 +143,14 @@ export function AddToCart({
             <MinusIcon className="size-5" />
           </button>
           <output
-            className="min-w-16 text-center text-lg font-bold tabular-nums"
+            className="min-w-12 text-center text-lg font-bold tabular-nums"
             aria-live="polite"
           >
             {qty}
           </output>
           <button
             type="button"
-            className="hover:bg-secondary grid size-12 place-items-center rounded-r-xl disabled:opacity-40"
+            className="hover:bg-secondary grid size-11 place-items-center rounded-r-xl disabled:opacity-40"
             onClick={() => setQty((q) => Math.min(max, round(q + stepQty)))}
             disabled={round(qty + stepQty) > max}
             aria-label={t("more")}
@@ -153,18 +158,21 @@ export function AddToCart({
             <PlusIcon className="size-5" />
           </button>
         </div>
-        <span className="text-slate text-sm">{unit}</span>
       </div>
-      <p className="text-slate text-sm">
-        {t("lineTotal")}{" "}
-        <span className="text-ink font-semibold tabular-nums">
+      <p className="text-slate flex items-baseline justify-between border-t pt-3 text-sm">
+        {t("lineTotal")}
+        <span className="font-display text-ink text-xl font-bold tabular-nums">
           {formatLe(Number(priceLe) * qty)}
         </span>
-        {" · "}
-        {t("inStock", { qty: stockQty, unit })}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button size="lg" className="min-h-12 flex-1 sm:flex-none" onClick={add} disabled={pending}>
+      {/* On phones the buttons stay above the tabs until the shopper scrolls past them. */}
+      <div className="bg-card flex gap-2 max-lg:sticky max-lg:bottom-14 max-lg:z-20 max-lg:-mx-4 max-lg:border-t max-lg:px-4 max-lg:py-3 lg:flex-col">
+        <Button
+          size="lg"
+          className="h-12 flex-1 px-3 lg:flex-none"
+          onClick={() => add()}
+          disabled={pending}
+        >
           {pending ? (
             <Loader2Icon className="animate-spin" />
           ) : added ? (
@@ -174,12 +182,16 @@ export function AddToCart({
           )}
           {t("addToCart")}
         </Button>
-        {added ? (
-          <Button size="lg" variant="outline" className="min-h-12" asChild>
-            <Link href="/market/cart">{t("viewCart")}</Link>
-          </Button>
-        ) : null}
+        <Button
+          size="lg"
+          variant="accent"
+          className="h-12 flex-1 px-3 lg:flex-none"
+          onClick={() => add(true)}
+          disabled={pending}
+        >
+          {t("buyNow")}
+        </Button>
       </div>
-    </div>
+    </>
   );
 }

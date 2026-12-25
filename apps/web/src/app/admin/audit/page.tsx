@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { ShieldAlertIcon, ShieldCheckIcon } from "lucide-react";
 import { Badge } from "@agrilink/ui/components/badge";
 import { PageHeader } from "@agrilink/ui/components/blocks";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import {
   Table,
   TableBody,
@@ -10,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@agrilink/ui/components/table";
+import { FilterBar, FilterField, SearchInput } from "@/components/filter-bar";
+import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/lib/format";
 import { listAudit } from "@/server/admin/service";
 import { verifyAuditChain } from "@/server/audit";
@@ -19,13 +22,13 @@ import { requirePortal } from "@/server/auth/actor";
 export default async function AuditPage({
   searchParams,
 }: {
-  searchParams: Promise<{ entity?: string; entityId?: string }>;
+  searchParams: Promise<{ entity?: string; entityId?: string; action?: string; page?: string }>;
 }) {
   const { actor } = await requirePortal("/admin");
   const t = await getTranslations();
   const sp = await searchParams;
-  const [rows, chain] = await Promise.all([
-    listAudit(actor, { entity: sp.entity, entityId: sp.entityId, take: 200 }),
+  const [{ rows, total, page, pages, entities }, chain] = await Promise.all([
+    listAudit(actor, { ...sp, page: Number(sp.page) || 1 }),
     verifyAuditChain(),
   ]);
 
@@ -33,18 +36,43 @@ export default async function AuditPage({
     <>
       <PageHeader
         title={t("nav.audit")}
+        description={t("audit.subtitle")}
         actions={
           chain.ok ? (
             <Badge variant="success">
-              <ShieldCheckIcon /> Hash chain OK · {chain.checked}
+              <ShieldCheckIcon /> {t("audit.chainOk", { n: chain.checked })}
             </Badge>
           ) : (
             <Badge variant="destructive">
-              <ShieldAlertIcon /> Chain broken at {chain.brokenAt}
+              <ShieldAlertIcon /> {t("audit.chainBroken", { id: String(chain.brokenAt) })}
             </Badge>
           )
         }
       />
+      <FilterBar
+        basePath="/admin/audit"
+        active={!!(sp.action || sp.entity || sp.entityId)}
+        submit={t("common.search")}
+      >
+        <FilterField id="action" label={t("audit.action")} wide className="sm:max-w-sm">
+          <SearchInput
+            id="action"
+            name="action"
+            defaultValue={sp.action ?? ""}
+            placeholder={t("audit.actionHint")}
+          />
+        </FilterField>
+        <FilterField id="entity" label={t("audit.entity")} className="col-span-2 sm:w-52">
+          <NativeSelect id="entity" name="entity" defaultValue={sp.entity ?? ""}>
+            <option value="">{t("common.all")}</option>
+            {entities.map((e) => (
+              <option key={e} value={e}>
+                {e}
+              </option>
+            ))}
+          </NativeSelect>
+        </FilterField>
+      </FilterBar>
       <div className="bg-card overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>
@@ -58,7 +86,7 @@ export default async function AuditPage({
           </TableHeader>
           <TableBody>
             {rows.map((r) => (
-              <TableRow key={r.id}>
+              <TableRow key={r.id} className="align-top">
                 <TableCell className="text-xs">{formatDateTime(r.createdAt)}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{r.action}</Badge>
@@ -69,14 +97,37 @@ export default async function AuditPage({
                 <TableCell className="text-xs">
                   {r.actorRole ?? "—"} {r.actorUserId ? `· ${r.actorUserId.slice(0, 8)}` : ""}
                 </TableCell>
-                <TableCell className="text-muted-foreground max-w-md truncate font-mono text-xs">
-                  {r.after ? JSON.stringify(r.after) : ""}
+                <TableCell className="text-muted-foreground w-full max-w-0 min-w-56 font-mono text-xs">
+                  {r.after ? (
+                    <details>
+                      <summary className="cursor-pointer truncate">
+                        {JSON.stringify(r.after)}
+                      </summary>
+                      <pre className="bg-muted mt-2 rounded-lg p-3 break-words whitespace-pre-wrap">
+                        {JSON.stringify(r.after, null, 2)}
+                      </pre>
+                    </details>
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))}
+            {rows.length ? null : (
+              <TableRow>
+                <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
+                  {t("common.noResults")}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
+      <Pagination
+        page={page}
+        pages={pages}
+        total={total}
+        searchParams={sp}
+        basePath="/admin/audit"
+      />
     </>
   );
 }

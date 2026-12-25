@@ -4,9 +4,11 @@ import { DownloadIcon } from "lucide-react";
 import { PledgeStatus } from "@agrilink/db/enums";
 import { PageHeader, StatStrip, StatusBadge } from "@agrilink/ui/components/blocks";
 import { Button } from "@agrilink/ui/components/button";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { formatLe } from "@agrilink/validation";
 import type { Actor } from "@agrilink/validation/permissions";
 import { DataList } from "@/components/data-list";
+import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import { formatDate } from "@/lib/format";
 import { searchPledges } from "@/server/funding/pledges";
@@ -16,47 +18,46 @@ import { pledgeTone } from "./tones";
 /** Crowdfunding has two money lists: what backers put in (pledges) and what farmers pay back. */
 export type MoneySearch = { campaign?: string; status?: string; month?: string; page?: string };
 
-const selectClass = "bg-card border-input h-12 min-w-0 max-w-full rounded-xl border px-3 text-sm";
-
 function Filters({
+  basePath,
   search,
   campaigns,
   labels,
   other,
 }: {
+  basePath: string;
   search: MoneySearch;
   campaigns: { id: string; ref: string; title: string }[];
   labels: { campaign: string; all: string; show: string };
   other: { name: "status" | "month"; label: string; options: [string, string][] };
 }) {
   return (
-    <form className="my-4 flex flex-wrap items-end gap-3">
-      <label className="grid min-w-0 gap-1 text-sm">
-        <span className="text-muted-foreground">{labels.campaign}</span>
-        <select name="campaign" defaultValue={search.campaign ?? ""} className={selectClass}>
+    <FilterBar
+      basePath={basePath}
+      active={!!(search.campaign || search[other.name])}
+      submit={labels.show}
+    >
+      <FilterField id="campaign" label={labels.campaign} wide className="sm:max-w-sm">
+        <NativeSelect id="campaign" name="campaign" defaultValue={search.campaign ?? ""}>
           <option value="">{labels.all}</option>
           {campaigns.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
             </option>
           ))}
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span className="text-muted-foreground">{other.label}</span>
-        <select name={other.name} defaultValue={search[other.name] ?? ""} className={selectClass}>
+        </NativeSelect>
+      </FilterField>
+      <FilterField id={other.name} label={other.label} className="col-span-2 sm:w-48">
+        <NativeSelect id={other.name} name={other.name} defaultValue={search[other.name] ?? ""}>
           <option value="">{labels.all}</option>
           {other.options.map(([v, label]) => (
             <option key={v} value={v}>
               {label}
             </option>
           ))}
-        </select>
-      </label>
-      <Button type="submit" variant="outline">
-        {labels.show}
-      </Button>
-    </form>
+        </NativeSelect>
+      </FilterField>
+    </FilterBar>
   );
 }
 
@@ -103,6 +104,7 @@ export async function PledgesPage({
         actions={<Csv path="/api/campaigns/pledges.csv" search={search} />}
       />
       <StatStrip
+        className="mb-5"
         items={[
           { label: t("paidIn"), value: formatLe(r.totals.paidLe) },
           { label: t("pledgeStatus.PLEDGED"), value: formatLe(r.totals.waitingLe) },
@@ -111,6 +113,7 @@ export async function PledgesPage({
         ]}
       />
       <Filters
+        basePath={`${portal}/pledges`}
         search={search}
         campaigns={r.campaigns}
         labels={{ campaign: t("campaign"), all: t("all"), show: t("show") }}
@@ -186,6 +189,7 @@ export async function RepaymentsPage({
       />
       {r.totals ? (
         <StatStrip
+          className="mb-5"
           items={[
             { label: t("lent"), value: formatLe(r.totals.lentLe) },
             {
@@ -199,9 +203,10 @@ export async function RepaymentsPage({
           ]}
         />
       ) : (
-        <p className="bg-card rounded-xl border p-4 text-sm">{t("fewFarmersHidden")}</p>
+        <p className="bg-card mb-5 rounded-xl border p-4 text-sm">{t("fewFarmersHidden")}</p>
       )}
       <Filters
+        basePath={`${portal}/repayments`}
         search={search}
         campaigns={r.campaigns}
         labels={{ campaign: t("campaign"), all: t("all"), show: t("show") }}

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@agrilink/db";
 import { formatSlPhone } from "@agrilink/validation";
 import { type CheckoutSeller, CheckoutForm } from "@/components/market/checkout-form";
+import { CheckoutSteps } from "@/components/market/steps";
 import { getMarketUser } from "@/server/market/actor";
 import { getAddress } from "@/server/market/address";
 import { getCart } from "@/server/market/cart";
@@ -43,6 +44,9 @@ export default async function CheckoutPage() {
         .filter((d): d is { id: string; name: string } => !!d),
       ...pay,
       lines: g.lines.map((l) => ({
+        productId: l.productId,
+        photoCount: l.photoCount,
+        icon: l.icon,
         title: l.title,
         qty: l.qty.toString(),
         unit: l.unit,
@@ -52,6 +56,7 @@ export default async function CheckoutPage() {
   }
   return (
     <>
+      <CheckoutSteps at={1} />
       <h1 className="font-display text-ink mb-6 text-3xl font-bold">{t("checkout")}</h1>
       <CheckoutForm
         sellers={sellers}

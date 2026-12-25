@@ -53,7 +53,7 @@ export async function AnalyticsPage({
   };
   const tab = (on: boolean) =>
     cn(
-      "flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap",
+      "flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap lg:px-2.5",
       on
         ? "bg-indigo text-white dark:bg-primary dark:text-primary-foreground"
         : "hover:bg-secondary",

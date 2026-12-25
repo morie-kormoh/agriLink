@@ -47,7 +47,9 @@
     "active": "Active",
     "unknownDevice": "Unknown device",
     "last7Days": "Last 7 days",
-    "due": "Due"
+    "due": "Due",
+    "applyFilters": "Show results",
+    "clear": "Clear"
   },
   "roles": {
     "FARMER": "Farmer",
@@ -124,7 +126,14 @@
     "demoBody": "Pick a person from the story. One click signs you in — no phone or code needed. Follow them in order, 1 to 5.",
     "market": "Market",
     "shopMarket": "Shop in AgriLink Market",
-    "fund": "Back a co-op"
+    "fund": "Back a co-op",
+    "marketTitle": "Fresh from the market",
+    "marketBody": "Crops from co-op farmers, and seed, fertiliser and tools from checked agro-dealers.",
+    "marketAll": "Go to the market",
+    "marketCategories": "Shop by category",
+    "howLead": "From the scale to the farmer’s phone, in one payment.",
+    "ctaTitle": "See it work with demo people",
+    "ctaBody": "Sign in as a farmer, a co-op or a lender with one click."
   },
   "auth": {
     "loginTitle": "Sign in to AgriLink",
@@ -408,7 +417,16 @@
     "needsAttention": "Needs attention",
     "paidOut": "Paid out",
     "pinLocked": "PIN locked",
-    "nothingPending": "Nothing pending or failed."
+    "nothingPending": "Nothing pending or failed.",
+    "usersCount": "{n, plural, one {# user} other {# users}}",
+    "orgsCount": "{n, plural, one {# organisation} other {# organisations}}",
+    "userSearch": "Name or phone number",
+    "userStatus": {
+      "INVITED": "Invited",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "LOCKED": "Locked"
+    }
   },
   "validation": {
     "phone": "Enter a valid Sierra Leone phone number"
@@ -570,7 +588,22 @@
     "matched": "Matched",
     "mismatched": "Mismatched",
     "missing": "Missing in statement",
-    "unknown": "Not in AgriLink"
+    "unknown": "Not in AgriLink",
+    "count": "{n, plural, one {# payment} other {# payments}}",
+    "instructionsHint": "Transfers to mobile money that failed, are being tried again or are on their way.",
+    "reconcile": "Compare",
+    "reconFile": "Statement (CSV)",
+    "reconRows": "{n, plural, one {# line} other {# lines}} read from the file",
+    "reconNone": "No statement compared yet.",
+    "reconProvider": {
+      "MOCK": "Demo provider",
+      "TENKIPAY": "TenkiPay",
+      "ORANGE_MONEY": "Orange Money",
+      "AFRIMONEY": "Afrimoney",
+      "QMONEY": "QMoney",
+      "SAPS": "SAPS",
+      "BANK": "Bank"
+    }
   },
   "records": {
     "title": "Farm records",
@@ -1054,7 +1087,11 @@
   "audit": {
     "action": "Action",
     "entity": "Entity",
-    "actor": "Actor"
+    "actor": "Actor",
+    "subtitle": "Every change, who made it and when. Entries cannot be edited.",
+    "actionHint": "e.g. payment.created",
+    "chainOk": "Records intact · {n}",
+    "chainBroken": "Records changed at {id}"
   },
   "units": {
     "kg": "kg",
@@ -1551,7 +1588,23 @@
       "from": "From",
       "to": "To",
       "seller": "Shop",
-      "noOrders": "No orders match"
+      "noOrders": "No orders match",
+      "sections": "Market pages",
+      "shops": "Shops",
+      "ordersHint": "Every order from every shop. Cancel one only when the shop and customer cannot.",
+      "order": "Order",
+      "customer": "Customer",
+      "amount": "Total",
+      "placed": "Placed",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "The shop and its products leave the market. The seller sees your reason.",
+      "hideTitle": "Hide {name}?",
+      "hideBody": "Customers no longer see it. The seller sees your reason.",
+      "hiddenDone": "Listing hidden",
+      "cancelTitle": "Cancel order {ref}?",
+      "cancelBody": "The stock goes back on sale. The customer and the shop get your reason by SMS.",
+      "cancelConfirm": "Cancel order",
+      "cancelled": "Order cancelled"
     },
     "notifyMe": "Tell me when it's back",
     "notifySet": "We will send you an SMS when it's back.",
@@ -1566,7 +1619,49 @@
     "resaleAdded": "Added to your shop",
     "resaleOpen": "Check and publish the listing",
     "offlineCart": "You are offline. This is the last copy of your cart; you can change it or pay when you are back online.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "quickAdd": "Put {title} in the cart",
+    "onlyLeft": "Only {qty} left",
+    "delivers": "Delivers",
+    "scrollPrev": "Previous products",
+    "scrollNext": "Next products",
+    "shopProduce": "Shop produce",
+    "shopInputs": "Shop farm inputs",
+    "trustPay": "Pay your way",
+    "trustPayBody": "Orange Money, Africell Money or Qcell Money. Many shops take cash too.",
+    "trustCode": "Collect with a code",
+    "trustCodeBody": "Give the code from your SMS only when you have your goods.",
+    "trustOrigin": "Know the farmers",
+    "trustOriginBody": "Co-op produce can show how many farmers it came from, and where.",
+    "trustShops": "Approved shops",
+    "trustShopsBody": "AgriLink approves every shop before it can sell.",
+    "popular": "Most ordered",
+    "popularBody": "What customers order most on AgriLink Market.",
+    "shops": "Shops",
+    "shopChecked": "approved by AgriLink",
+    "sellBanner": "Do you run a co-op or an agro-dealer shop?",
+    "sellBannerBody": "Open your shop here and get paid straight to your own account.",
+    "sortPopular": "Most ordered",
+    "priceLe": "Price (Le)",
+    "priceFrom": "From",
+    "priceTo": "Up to",
+    "inStockOnly": "In stock only",
+    "deliversAny": "Shops that deliver",
+    "showing": "{from}–{to} of {total} products",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove filter: {name}",
+    "buyNow": "Buy now",
+    "soldBy": "Sold by",
+    "orderedTimes": "{count, plural, one {ordered once} other {ordered # times}}",
+    "details": "Product details",
+    "categoryLabel": "Category",
+    "soldPer": "Sold per",
+    "similar": "Similar products from other shops",
+    "orderSummary": "Order summary",
+    "stepDetails": "Details and payment",
+    "stepDone": "Order placed",
+    "trackLabel": "Order progress",
+    "trackOrdered": "Ordered"
   },
   "notifications": {
     "title": "Messages",
@@ -1620,7 +1715,9 @@
       "p_SYNTAX": "The text has a mistake in its curly brackets.",
       "p_TOO_LONG": "Longer than 2 SMS. Make it shorter.",
       "p_UNKNOWN_VALUE": "“{name}” is not a value of this message.",
-      "p_MISSING_VALUE": "The text must contain the value “{name}”."
+      "p_MISSING_VALUE": "The text must contain the value “{name}”.",
+      "find": "Name or text",
+      "reminderShort": "Reminder"
     }
   },
   "simulator": {
@@ -1668,7 +1765,13 @@
   },
   "orgTypes": {
     "INSURER": "Insurance company",
-    "CROWDFUND_PARTNER": "Crowdfunding platform"
+    "CROWDFUND_PARTNER": "Crowdfunding platform",
+    "COOPERATIVE": "Co-operative",
+    "BUYER": "Buyer",
+    "LENDER": "Lender",
+    "AGRO_DEALER": "Agro-dealer",
+    "PROGRAMME": "Programme",
+    "PLATFORM": "AgriLink"
   },
   "insurance": {
     "title": "Insurance",
@@ -1798,7 +1901,16 @@
     "rules": {
       "FIXED": "Fixed amount",
       "LOAN_AMOUNT": "Same as the loan"
-    }
+    },
+    "s_product": "Product",
+    "s_productHint": "Who carries the risk, and the name farmers choose.",
+    "s_price": "Price",
+    "s_priceHint": "What is insured and what it costs.",
+    "s_dates": "Dates",
+    "s_triggerHint": "Each step pays its share of the insured amount.",
+    "s_who": "Who can buy it",
+    "s_whoHint": "Leave a list empty to offer it to everyone.",
+    "s_notesHint": "Only AgriLink admins see this."
   },
   "partners": {
     "title": "Licensed partners",

@@ -10,12 +10,12 @@ import {
   TableRow,
 } from "@agrilink/ui/components/table";
 import { formatSlPhone } from "@agrilink/validation";
+import { FilterBar, FilterField, SearchInput } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/lib/format";
 import { listUsers } from "@/server/admin/service";
 import { requirePortal } from "@/server/auth/actor";
 import { UserActions } from "./user-actions";
-import { UserSearch } from "./user-search";
 
 export default async function AdminUsersPage({
   searchParams,
@@ -31,8 +31,12 @@ export default async function AdminUsersPage({
 
   return (
     <>
-      <PageHeader title={t("nav.users")} description={`${total.toLocaleString("en")}`} />
-      <UserSearch initial={q ?? ""} />
+      <PageHeader title={t("nav.users")} description={t("admin.usersCount", { n: total })} />
+      <FilterBar basePath="/admin/users" active={!!q} submit={t("common.search")}>
+        <FilterField id="q" label={t("admin.userSearch")} wide className="sm:max-w-md">
+          <SearchInput id="q" name="q" defaultValue={q ?? ""} />
+        </FilterField>
+      </FilterBar>
       <div className="bg-card overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>
@@ -77,7 +81,7 @@ export default async function AdminUsersPage({
                               : "muted"
                         }
                       >
-                        {u.status}
+                        {t(`admin.userStatus.${u.status}`)}
                       </Badge>
                       {locked ? <Badge variant="warning">{t("admin.pinLocked")}</Badge> : null}
                     </div>
@@ -91,6 +95,13 @@ export default async function AdminUsersPage({
                 </TableRow>
               );
             })}
+            {items.length ? null : (
+              <TableRow>
+                <TableCell colSpan={6} className="text-muted-foreground py-8 text-center">
+                  {t("common.noResults")}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

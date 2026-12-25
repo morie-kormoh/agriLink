@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@agrilink/ui/components/table";
+import { PaymentTabs } from "@/components/payments/admin-tabs";
 import { formatDateTime } from "@/lib/format";
 import { requirePortal } from "@/server/auth/actor";
 import { ReconcileForm } from "./reconcile-form";
@@ -24,8 +25,9 @@ export default async function ReconciliationPage() {
   return (
     <>
       <PageHeader title={t("reconTitle")} description={t("reconSubtitle")} />
+      <PaymentTabs current="reconciliation" />
       <ReconcileForm />
-      <h2 className="mt-8 mb-3 font-semibold">{tg("common.history")}</h2>
+      <h2 className="mt-8 mb-3 text-xl font-bold">{tg("common.history")}</h2>
       <div className="bg-card overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>
@@ -42,7 +44,7 @@ export default async function ReconciliationPage() {
             {runs.map((r) => (
               <TableRow key={r.id}>
                 <TableCell className="text-xs">{formatDateTime(r.createdAt)}</TableCell>
-                <TableCell>{r.provider}</TableCell>
+                <TableCell>{t(`reconProvider.${r.provider}`)}</TableCell>
                 <TableCell className="text-xs">
                   {r.periodFrom.toISOString().slice(0, 10)} →{" "}
                   {r.periodTo.toISOString().slice(0, 10)}
@@ -52,6 +54,13 @@ export default async function ReconciliationPage() {
                 <TableCell className="text-right">{r.missing}</TableCell>
               </TableRow>
             ))}
+            {runs.length ? null : (
+              <TableRow>
+                <TableCell colSpan={6} className="text-muted-foreground py-8 text-center">
+                  {t("reconNone")}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

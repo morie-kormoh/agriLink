@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@agrilink/ui/components/table";
+import { PaymentTabs } from "@/components/payments/admin-tabs";
 import { formatDateTime, formatLe } from "@/lib/format";
 import { requirePortal } from "@/server/auth/actor";
 import { listInstructions } from "@/server/payments/service";
@@ -24,8 +25,9 @@ export default async function InstructionsPage() {
     <>
       <PageHeader
         title={t("payments.instructionsTitle")}
-        description="Failed, retrying and in-flight transfers to mobile money providers."
+        description={t("payments.instructionsHint")}
       />
+      <PaymentTabs current="instructions" />
       {rows.length === 0 ? (
         <EmptyState icon={CheckCircle2Icon} title={t("admin.nothingPending")} />
       ) : (
@@ -35,7 +37,6 @@ export default async function InstructionsPage() {
               <TableRow>
                 <TableHead>{t("payments.ref")}</TableHead>
                 <TableHead>{t("common.provider")}</TableHead>
-                <TableHead>To</TableHead>
                 <TableHead className="text-right">{t("payments.amount")}</TableHead>
                 <TableHead>{t("payments.status")}</TableHead>
                 <TableHead className="text-right">{t("payments.attempts")}</TableHead>
@@ -59,21 +60,24 @@ export default async function InstructionsPage() {
                     </p>
                   </TableCell>
                   <TableCell>
-                    {r.provider}
-                    {r.network ? ` · ${t(`providers.${r.network}`)}` : ""}
+                    <span className="block">
+                      {r.network
+                        ? t(`providers.${r.network}`)
+                        : t(`payments.reconProvider.${r.provider}`)}
+                    </span>
+                    <span className="text-muted-foreground font-mono text-xs">{r.toAccount}</span>
                     {r.provider === "TENKIPAY" ? ` · ${r.environment}` : ""}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{r.toAccount}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatLe(r.amountLe.toString())}
                   </TableCell>
                   <TableCell>
                     <Badge variant={r.status === "FAILED" ? "destructive" : "warning"}>
-                      {r.status}
+                      {t(`paymentStatus.${r.status}`)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">{r.attempts}</TableCell>
-                  <TableCell className="text-destructive max-w-56 truncate text-xs">
+                  <TableCell className="text-destructive min-w-48 text-xs whitespace-normal">
                     {r.lastError ?? ""}
                   </TableCell>
                   <TableCell className="text-xs">
