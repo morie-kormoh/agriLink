@@ -131,7 +131,7 @@ export function PhoneSimulator({
 
       <section
         aria-label={t("title")}
-        className="mx-auto w-full max-w-80 rounded-[2.5rem] bg-neutral-900 p-5 text-white shadow-xl"
+        className="mx-auto w-full max-w-80 self-start rounded-[2.5rem] bg-neutral-900 p-5 text-white shadow-xl"
       >
         <form
           onSubmit={(e) => {
@@ -139,8 +139,11 @@ export function PhoneSimulator({
             void press();
           }}
         >
-          <div className="flex min-h-72 flex-col rounded-xl bg-[#cfe3c0] p-3 font-mono text-sm text-neutral-900">
-            <p aria-live="polite" className="flex-1 break-words whitespace-pre-wrap">
+          <div className="flex h-72 flex-col rounded-xl bg-[#cfe3c0] p-3 font-mono text-sm text-neutral-900">
+            <p
+              aria-live="polite"
+              className="min-h-0 flex-1 overflow-y-auto break-words whitespace-pre-wrap"
+            >
               {busy ? t("wait") : (screen ?? t("dial", { code }))}
             </p>
             <input
@@ -214,7 +217,11 @@ export function PhoneSimulator({
           </Button>
         </form>
         {inbox.length ? (
-          <ul className="space-y-2">
+          <ul
+            tabIndex={0}
+            aria-label={t("inbox")}
+            className="max-h-[32rem] space-y-2 overflow-y-auto overscroll-contain pr-1"
+          >
             {inbox.map((m) => (
               <li key={m.at + m.body} className="bg-card rounded-xl border p-3 text-sm">
                 <span className="text-slate block text-xs">
