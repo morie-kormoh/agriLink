@@ -194,6 +194,23 @@
     "wrongPhone": "Dis invayt na fɔ ɔda fon nɔmba.",
     "expired": "Dis invayt dɔn ɛkspay ɔ dɛn dɔn yuz am."
   },
+  "navGroups": {
+    "people": "Pipul dɛn",
+    "trade": "Tred",
+    "payments": "Mɔni",
+    "farm": "Mi fam",
+    "vouchers": "Vawcha dɛn",
+    "shop": "Shɔp",
+    "finance": "Lɔn ɛn inshɔrans",
+    "loans": "Lɔn ɛn sev mɔni",
+    "insurance": "Inshɔrans",
+    "crowdfunding": "Kraudfɔndin",
+    "partners": "Inshɔrans ɛn patna dɛn",
+    "messages": "Mɛsej ɛn wɛbsayt",
+    "settings": "Sɛtin dɛn",
+    "system": "Sistɛm",
+    "help": "Ɛp"
+  },
   "nav": {
     "dashboard": "Dashbɔd",
     "farmers": "Fama dɛn",
@@ -252,7 +269,7 @@
     "insurance": "Inshɔrans",
     "readings": "Put di nɔmba dɛn",
     "policies": "Pɔlisi dɛn",
-    "campaigns": "Kraudfɔndin",
+    "campaigns": "Kampen dɛn",
     "partners": "Patna dɛn we gɛt laysɛns",
     "payoutAccount": "Pemɛnt akawnt",
     "analytics": "Nɔmba ɛn chat",
@@ -1561,6 +1578,9 @@
     "markAll": "Mak ɔl se yu dɔn rid",
     "unread": "Nyu",
     "open": "Opin",
+    "seeAll": "Si ɔl mɛsej",
+    "loading": "Mɛsej dɛn de kam",
+    "loadFailed": "Wi nɔ ebul fɔ opin yu mɛsej dɛn. Chɛk yu nɛtwɔk.",
     "log": {
       "title": "SMS lɔg",
       "subtitle": "Ɛni SMS we AgriLink dɔn sɛn. Kod dɛn ayd.",

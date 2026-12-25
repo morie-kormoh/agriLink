@@ -11,16 +11,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@agrilink/ui/components/sheet";
-import { NavLink } from "./nav-link";
+import { type NavGroup, NavList } from "./nav-list";
 
-export interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  exact?: boolean;
-}
-
-export function MobileNav({ items, title }: { items: NavItem[]; title: string }) {
+export function MobileNav({ groups, title }: { groups: NavGroup[]; title: string }) {
   const t = useTranslations("common");
   const [open, setOpen] = useState(false);
   return (
@@ -37,10 +30,8 @@ export function MobileNav({ items, title }: { items: NavItem[]; title: string })
         <SheetHeader className="border-sidebar-border border-b">
           <SheetTitle className="text-sidebar-foreground">{title}</SheetTitle>
         </SheetHeader>
-        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
-          {items.map((item) => (
-            <NavLink key={item.href} {...item} onNavigate={() => setOpen(false)} />
-          ))}
+        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+          <NavList groups={groups} onNavigate={() => setOpen(false)} />
         </nav>
       </SheetContent>
     </Sheet>

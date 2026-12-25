@@ -15,7 +15,7 @@ export async function PortalLayout({
   children: React.ReactNode;
 }) {
   const current = await requirePortal(prefix);
-  const { title, items } = await navFor(current.actor.role);
+  const { title, groups } = await navFor(current.actor.role);
   const withSync =
     current.actor.role === "AGENT" ||
     current.actor.role === "COOP_ADMIN" ||
@@ -23,7 +23,7 @@ export async function PortalLayout({
   const shell = (
     <AppShell
       current={current}
-      items={items}
+      groups={groups}
       title={title}
       topbarExtra={withSync ? <SyncIndicator /> : undefined}
     >

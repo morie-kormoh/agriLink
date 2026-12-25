@@ -50,7 +50,8 @@ import {
 import type { Role } from "@agrilink/db/enums";
 import { ROLE_HOME } from "@agrilink/validation/permissions";
 import { isMvpMode } from "@/server/demo/flags";
-import type { NavItem } from "./mobile-nav";
+import { groupNav } from "./nav-groups";
+import type { NavGroup, NavItem } from "./nav-list";
 
 /**
  * MVP_MODE: only the screens in the demo story (docs/mvp/scope.md). Other pages still work by URL.
@@ -78,16 +79,23 @@ const MVP_MENU: Partial<Record<Role, string[]>> = {
   AGRO_DEALER: ["/dealer", "/dealer/redeem", "/dealer/settlements", "/dealer/market"],
 };
 
-/** Navigation per role (portal). */
-export async function navFor(role: Role): Promise<{ title: string; items: NavItem[] }> {
+/** Navigation per role (portal), grouped by feature. */
+export async function navFor(role: Role): Promise<{ title: string; groups: NavGroup[] }> {
+  const t = await getTranslations();
   const full = await fullNavFor(role);
   // Everyone can write to the AgriLink team; admins have the inbox in their own list.
   if (role !== "SUPER_ADMIN") {
-    const t = await getTranslations("nav");
-    full.items.push({ href: "/messages", label: t("messages"), icon: <MessageCircleIcon /> });
+    full.items.push({ href: "/messages", label: t("nav.messages"), icon: <MessageCircleIcon /> });
   }
   const allow = isMvpMode() ? MVP_MENU[role] : undefined;
-  return allow ? { ...full, items: full.items.filter((i) => allow.includes(i.href)) } : full;
+  const items = allow ? full.items.filter((i) => allow.includes(i.href)) : full.items;
+  return {
+    title: full.title,
+    groups: groupNav(ROLE_HOME[role], items).map((g) => ({
+      label: g.key ? t(`navGroups.${g.key}`) : null,
+      items: g.items,
+    })),
+  };
 }
 
 async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[] }> {
