@@ -155,6 +155,10 @@ test("analytics: totals for the programme, own numbers for a co-op", async ({ pa
     ["Pledges", /\/coop\/pledges/],
     ["Farmer repayments", /\/coop\/repayments/],
   ] as const) {
+    // A long menu starts with its groups closed; the group of the current page is open.
+    if (link === "Pledges") {
+      await page.getByRole("button", { name: "Crowdfunding", exact: true }).click();
+    }
     await page.getByRole("link", { name: link, exact: true }).click();
     await expect(page).toHaveURL(url);
     await expect(page.getByRole("heading", { name: link, exact: true })).toBeVisible();

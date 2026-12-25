@@ -92,6 +92,7 @@ export async function navFor(role: Role): Promise<{ title: string; groups: NavGr
   return {
     title: full.title,
     groups: groupNav(ROLE_HOME[role], items).map((g) => ({
+      key: g.key,
       label: g.key ? t(`navGroups.${g.key}`) : null,
       items: g.items,
     })),

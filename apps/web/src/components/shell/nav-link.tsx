@@ -4,6 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@agrilink/ui/lib/utils";
 
+export function isActivePage(pathname: string, { href, exact }: { href: string; exact?: boolean }) {
+  return pathname === href || (!exact && pathname.startsWith(`${href}/`));
+}
+
 export function NavLink({
   href,
   icon,
@@ -18,7 +22,7 @@ export function NavLink({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const active = isActivePage(pathname, { href, exact });
   return (
     <Link
       href={href}

@@ -62,6 +62,7 @@ test("a visitor writes, the admin answers, the visitor reads it", async ({ page,
   await admin.setViewportSize({ width: 1280, height: 800 });
   await admin.goto("/admin");
 
+  await admin.getByRole("button", { name: "Messages and website" }).click();
   await admin.getByRole("link", { name: "Messages" }).first().click();
   await admin.getByRole("link", { name: /Visitor Test/ }).click();
   await admin.getByLabel("Message", { exact: true }).fill("Ask your nearest co-op.");
@@ -163,30 +164,50 @@ for (const [name, width] of [
 test("the sidebar groups pages by feature", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1300 });
   await persona(page, /Platform admin/);
-  const crowdfunding = page.getByRole("group", { name: "Crowdfunding" });
+  const group = (name: string) => page.getByRole("group", { name, exact: true });
+  const heading = (name: string) => page.getByRole("button", { name, exact: true });
+  const crowdfunding = group("Crowdfunding");
+  // A long menu starts closed; a heading opens its group.
+  await expect(heading("Crowdfunding")).toHaveAttribute("aria-expanded", "false");
+  await expect(crowdfunding.getByRole("link")).toHaveCount(0);
+  await shot(page, "nav-admin", false);
+  await heading("Crowdfunding").click();
   await expect(crowdfunding.getByRole("link")).toHaveText([
     "Campaigns",
     "Pledges",
     "Farmer repayments",
   ]);
-  await expect(page.getByRole("group", { name: "Money" }).getByRole("link")).toHaveCount(2);
-  await shot(page, "nav-admin", false);
+  // Remembered after a reload; closing works too.
+  await page.reload();
+  await expect(crowdfunding.getByRole("link")).toHaveCount(3);
+  await heading("Crowdfunding").click();
+  await expect(crowdfunding.getByRole("link")).toHaveCount(0);
+  // The group of the current page is open, also when it was closed before.
+  await page.goto("/admin/pledges");
+  await expect(crowdfunding.getByRole("link", { name: "Pledges" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(group("Money").getByRole("link")).toHaveCount(0);
+  await shot(page, "nav-admin-open", false);
   // Same groups in the menu on phones.
   await page.setViewportSize({ width: 360, height: 700 });
   await page.getByRole("button", { name: "Open menu" }).click();
-  await crowdfunding.getByRole("link", { name: "Pledges" }).click();
-  await expect(page).toHaveURL(/\/admin\/pledges$/);
+  await heading("Money").click();
+  await shot(page, "nav-phone", false);
+  await group("Money").getByRole("link", { name: "Payments" }).click();
+  await expect(page).toHaveURL(/\/admin\/payments$/);
   await page.setViewportSize({ width: 1280, height: 1300 });
-  for (const [name, group] of [
-    [/Co-op manager/, "Trade"],
-    [/Aminata Sesay/, "My farm"],
-    [/Rokel Community Bank/, "Loans and savings"],
-    [/Makeni Agro Inputs/, "Vouchers"],
+  for (const [name, label, open] of [
+    [/Co-op manager/, "Trade", "false"],
+    [/Aminata Sesay/, "My farm", "true"],
+    [/Rokel Community Bank/, "Loans and savings", "false"],
+    [/Makeni Agro Inputs/, "Vouchers", "true"],
   ] as const) {
     await page.context().clearCookies();
     await persona(page, name);
-    await expect(page.getByRole("group", { name: group, exact: true })).toBeVisible();
-    await expect(page.getByRole("group", { name: "Help" }).getByRole("link")).toHaveCount(1);
-    await shot(page, `nav-${group.replace(/ /g, "-")}`, false);
+    // Short menus fit on the screen and start open.
+    await expect(heading(label)).toHaveAttribute("aria-expanded", open);
+    await expect(group("Help")).toBeVisible();
   }
 });
