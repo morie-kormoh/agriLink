@@ -9,8 +9,8 @@ import { listContexts } from "@/server/auth/actor";
 import { BottomTabs } from "./bottom-tabs";
 import { BrandMark } from "./brand-mark";
 import { LanguageSwitcher } from "./language-switcher";
-import { MobileNav, type NavItem } from "./mobile-nav";
-import { NavLink } from "./nav-link";
+import { MobileNav } from "./mobile-nav";
+import { type NavGroup, NavList } from "./nav-list";
 import { OnlineBadge } from "./online-badge";
 import { unreadCount } from "@/server/notify/service";
 import { NotificationBell } from "@/components/notifications/bell";
@@ -19,13 +19,13 @@ import { UserMenu } from "./user-menu";
 /** Portal chrome: sidebar (desktop), sheet menu (mobile), top bar with language + user menu. */
 export async function AppShell({
   current,
-  items,
+  groups,
   title,
   children,
   topbarExtra,
 }: {
   current: CurrentUser;
-  items: NavItem[];
+  groups: NavGroup[];
   title: string;
   children: React.ReactNode;
   topbarExtra?: React.ReactNode;
@@ -66,10 +66,8 @@ export async function AppShell({
         <div className="text-sidebar-foreground/70 px-5 pt-4 pb-2 text-sm font-semibold">
           {title}
         </div>
-        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
-          {items.map((item) => (
-            <NavLink key={item.href} {...item} />
-          ))}
+        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
+          <NavList groups={groups} />
         </nav>
         <div className="border-sidebar-border text-sidebar-foreground/70 border-t p-4 text-xs">
           <p className="text-sidebar-foreground truncate font-medium">
@@ -81,7 +79,7 @@ export async function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print bg-background/95 sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-3 backdrop-blur sm:px-6">
-          <MobileNav items={items} title={title} />
+          <MobileNav groups={groups} title={title} />
           <span className="font-display flex items-center gap-2 truncate font-bold md:hidden">
             <BrandMark className="size-7" />
             AgriLink

@@ -193,6 +193,23 @@
     "wrongPhone": "This invitation is for a different phone number.",
     "expired": "This invitation has expired or was already used."
   },
+  "navGroups": {
+    "people": "People",
+    "trade": "Trade",
+    "payments": "Money",
+    "farm": "My farm",
+    "vouchers": "Vouchers",
+    "shop": "Shop",
+    "finance": "Loans and insurance",
+    "loans": "Loans and savings",
+    "insurance": "Insurance",
+    "crowdfunding": "Crowdfunding",
+    "partners": "Insurance and partners",
+    "messages": "Messages and website",
+    "settings": "Settings",
+    "system": "System",
+    "help": "Help"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "farmers": "Farmers",
@@ -251,7 +268,7 @@
     "insurance": "Insurance",
     "readings": "Enter readings",
     "policies": "Policies",
-    "campaigns": "Crowdfunding",
+    "campaigns": "Campaigns",
     "partners": "Licensed partners",
     "payoutAccount": "Payment account",
     "analytics": "Analytics",
@@ -1560,6 +1577,9 @@
     "markAll": "Mark all as read",
     "unread": "New",
     "open": "Open",
+    "seeAll": "See all messages",
+    "loading": "Loading messages",
+    "loadFailed": "Could not load your messages. Check your connection.",
     "log": {
       "title": "SMS log",
       "subtitle": "Every SMS AgriLink sent. Codes are hidden.",

@@ -37,6 +37,31 @@ test("a visitor writes, the admin answers, the visitor reads it", async ({ page,
   await expect(admin.getByText("How do I join?")).toHaveCount(0);
   await persona(admin, /Platform admin/);
   await admin.waitForURL(/\/admin/);
+
+  // The bell opens a window under the header instead of leaving the page.
+  const bell = admin.getByRole("button", { name: /^Messages, \d+ unread$/ });
+  await bell.click();
+  const panel = admin.getByRole("dialog", { name: "Messages" });
+  await expect(panel.getByRole("listitem").first()).toContainText("New");
+  await expect(admin).toHaveURL(/\/admin$/);
+  await shot(admin, "bell-open", false);
+  await panel.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(panel.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
+  await expect(panel.getByText("New", { exact: true })).toHaveCount(0);
+  await admin.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await admin.getByRole("button", { name: "Messages", exact: true }).click();
+  await panel.getByRole("link", { name: "See all messages" }).click();
+  await expect(admin).toHaveURL(/\/notifications$/);
+  await expect(panel).toHaveCount(0);
+  await admin.setViewportSize({ width: 360, height: 700 });
+  await admin.getByRole("button", { name: "Messages", exact: true }).click();
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await shot(admin, "bell-phone", false);
+  await admin.keyboard.press("Escape");
+  await admin.setViewportSize({ width: 1280, height: 800 });
+  await admin.goto("/admin");
+
   await admin.getByRole("link", { name: "Messages" }).first().click();
   await admin.getByRole("link", { name: /Visitor Test/ }).click();
   await admin.getByLabel("Message", { exact: true }).fill("Ask your nearest co-op.");
@@ -91,7 +116,9 @@ test("staff write from their workspace; shoppers and visitors are sent to the ri
   await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
   await page.getByLabel("Message", { exact: true }).fill("Hello from the co-op");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Hello from the co-op")).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Conversation" }).getByText("Hello from the co-op"),
+  ).toBeVisible();
   await shot(page, "messages-phone");
   await page.context().clearCookies();
   await persona(page, /Hawa Conteh/);
@@ -132,3 +159,34 @@ for (const [name, width] of [
     );
   });
 }
+
+test("the sidebar groups pages by feature", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1300 });
+  await persona(page, /Platform admin/);
+  const crowdfunding = page.getByRole("group", { name: "Crowdfunding" });
+  await expect(crowdfunding.getByRole("link")).toHaveText([
+    "Campaigns",
+    "Pledges",
+    "Farmer repayments",
+  ]);
+  await expect(page.getByRole("group", { name: "Money" }).getByRole("link")).toHaveCount(2);
+  await shot(page, "nav-admin", false);
+  // Same groups in the menu on phones.
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await crowdfunding.getByRole("link", { name: "Pledges" }).click();
+  await expect(page).toHaveURL(/\/admin\/pledges$/);
+  await page.setViewportSize({ width: 1280, height: 1300 });
+  for (const [name, group] of [
+    [/Co-op manager/, "Trade"],
+    [/Aminata Sesay/, "My farm"],
+    [/Rokel Community Bank/, "Loans and savings"],
+    [/Makeni Agro Inputs/, "Vouchers"],
+  ] as const) {
+    await page.context().clearCookies();
+    await persona(page, name);
+    await expect(page.getByRole("group", { name: group, exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Help" }).getByRole("link")).toHaveCount(1);
+    await shot(page, `nav-${group.replace(/ /g, "-")}`, false);
+  }
+});

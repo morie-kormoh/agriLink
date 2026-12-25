@@ -37,12 +37,15 @@ export function MessageRow({
   time,
   href,
   unread,
+  onOpened,
 }: {
   id: string;
   body: string;
   time: string;
   href: string | null;
   unread: boolean;
+  /** Called after the message was opened (the bell window closes itself and counts again). */
+  onOpened?: () => void;
 }) {
   const t = useTranslations("notifications");
   const router = useRouter();
@@ -54,6 +57,7 @@ export function MessageRow({
       onClick={() =>
         start(async () => {
           if (unread) await markReadAction(id);
+          onOpened?.();
           if (href) router.push(href);
           else router.refresh();
         })
