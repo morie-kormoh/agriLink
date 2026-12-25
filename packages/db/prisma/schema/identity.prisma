@@ -12,6 +12,8 @@ enum Role {
   AGRO_DEALER
   PROGRAMME_OFFICER
   SUPER_ADMIN
+  INSURER // licensed insurer (module 12)
+  FUNDING_PARTNER // licensed crowdfunding partner (module 12)
   CUSTOMER // AgriLink Market shopper, no organisation (module 14)
 }
 
@@ -21,6 +23,8 @@ enum OrgType {
   LENDER
   AGRO_DEALER
   PROGRAMME
+  INSURER
+  CROWDFUND_PARTNER
   PLATFORM
 }
 
@@ -61,9 +65,13 @@ model User {
 
   memberships       Membership[]
   sessions          Session[]
-  farmer            Farmer?      @relation("FarmerUser")
-  registeredFarmers Farmer[]     @relation("RegisteredBy")
-  invitationsSent   Invitation[] @relation("InvitedBy")
+  farmer            Farmer?            @relation("FarmerUser")
+  registeredFarmers Farmer[]           @relation("RegisteredBy")
+  invitationsSent   Invitation[]       @relation("InvitedBy")
+  notifications     Notification[]
+  marketAddress     MarketAddress?
+  marketStockAlerts MarketStockAlert[]
+  supportThread     SupportThread?
 }
 
 model Organization {
@@ -98,8 +106,14 @@ model Organization {
   loans                Loan[]                @relation("LenderLoans")
   agroDealer           AgroDealer?
 
-  paymentAccounts   OrgPaymentAccount[]
-  marketSeller      MarketSeller?
+  paymentAccounts OrgPaymentAccount[]
+  marketSeller    MarketSeller?
+
+  partnerProfile    PartnerProfile?
+  insuranceProducts InsuranceProduct[] @relation("InsurerProducts")
+  coopCampaigns     Campaign[]         @relation("CoopCampaigns")
+  partnerCampaigns  Campaign[]         @relation("PartnerCampaigns")
+
   @@index([type])
 }
 

@@ -11,6 +11,7 @@ import {
   SproutIcon,
   StoreIcon,
   TractorIcon,
+  UmbrellaIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { toast } from "@agrilink/ui/components/sonner";
@@ -28,6 +29,8 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   LENDER_OFFICER: HandCoinsIcon,
   AGRO_DEALER: StoreIcon,
   PROGRAMME_OFFICER: UserRoundIcon,
+  INSURER: UmbrellaIcon,
+  FUNDING_PARTNER: SproutIcon,
   SUPER_ADMIN: ShieldIcon,
 };
 

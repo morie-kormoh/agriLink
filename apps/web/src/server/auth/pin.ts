@@ -4,7 +4,7 @@ import { prisma } from "@agrilink/db";
 import { pinSchema } from "@agrilink/validation";
 import { audit } from "../audit";
 import { AppError } from "../errors";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 export const PIN_MAX_ATTEMPTS = 3;
 export const PIN_LOCK_MS = 30 * 60 * 1000;
@@ -24,10 +24,12 @@ export async function setPin(
   userId: string,
   newPin: string,
   currentPin?: string | null,
+  /** The current PIN was checked moments ago (USSD asks for it on an earlier screen). */
+  opts: { currentVerified?: boolean } = {},
 ): Promise<void> {
   pinSchema.parse(newPin);
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-  if (user.pinHash) {
+  if (user.pinHash && !opts.currentVerified) {
     if (!currentPin) throw new AppError("VALIDATION", "Enter your current PIN.");
     const ok = await verifyPinForUser(userId, currentPin);
     if (!ok.ok) {
@@ -51,11 +53,7 @@ export async function setPin(
     });
   });
   if (user.pinHash) {
-    await sendSms(
-      user.phone,
-      "AgriLink: your PIN was changed. If this wasn't you, contact your cooperative or AgriLink support now.",
-      "security",
-    );
+    await notify({ phone: user.phone, template: "account.pinChanged", vars: {} });
   }
 }
 
@@ -106,11 +104,7 @@ export async function verifyPinForUser(
     }
   });
   if (lock) {
-    await sendSms(
-      user.phone,
-      "AgriLink: your PIN is locked for 30 minutes after 3 wrong attempts. If this wasn't you, contact your cooperative.",
-      "security",
-    );
+    await notify({ phone: user.phone, template: "account.pinLocked", vars: {} });
   }
   return lock
     ? { ok: false, locked: true, remaining: 0, lockedUntil: lockedUntil ?? undefined }

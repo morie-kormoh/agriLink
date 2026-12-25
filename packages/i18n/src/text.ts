@@ -35,6 +35,13 @@ const KRI_PATTERNS: [RegExp, string][] = [
   [/^(\d+) defaulted loan\(s\)$/, "$1 lɔn we nɔ pe"],
   [/^(\d+) repaid on time, (\d+) late$/, "$1 pe bak na tɛm, $2 let"],
   [/^Sold to the same buyer in (\d+) seasons$/, "Sɛl to di sem baya fɔ $1 sizin"],
+  // Insurance and crowdfunding (module 12)
+  [/^Pay the full (.+) that is left\.$/, "Pe ɔl di $1 we lɛf."],
+  [/^Only (.+) is still needed\.$/, "Na $1 nɔmɔ lɛf fɔ rich."],
+  [/^Unknown district: (.+)$/, "Wi nɔ no dis distrikt: $1"],
+  [/^(\d{4}-\d{2}) is not over yet\.$/, "$1 nɔ dɔn yet."],
+  [/^(\S+) is outside the cover of (.+)\.$/, "$1 nɔ de insay di kɔva fɔ $2."],
+  [/^(.+) is not sold in (.+)\.$/, "Dɛn nɔ de sɛl $1 na $2."],
   // AgriLink Market (module 14)
   [/^The minimum order is (.+)\.$/, "Di smɔl pas we yu kin bay na $1."],
   [/^Order in steps of (.+)\.$/, "Bay $1 $1."],

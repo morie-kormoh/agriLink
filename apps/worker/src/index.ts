@@ -1,16 +1,16 @@
 import path from "node:path";
 import { config as loadEnv } from "dotenv";
 import { type ConnectionOptions, type Job, Queue, Worker } from "bullmq";
-import { maskPhone } from "@agrilink/validation";
 
 loadEnv({ path: path.resolve(import.meta.dirname, "../../../.env"), quiet: true });
 
 /**
  * Background worker.
- *  - sms:       deliver SMS (console provider until module 10 adds aggregators)
+ *  - sms:       send queued SMS (SMS_EXECUTION=queue)
  *  - payments:  execute queued payments (PAYMENT_EXECUTION=queue) and run the retry/status-poll tick every minute
  *  - scoring:   debounced passport score recompute (SCORE_EXECUTION=queue)
- *  - jobs:      daily savings releases, loan arrears, consent & voucher expiry (06:00 Freetown/UTC); nightly scores
+ *  - jobs:      daily savings releases, loan arrears, consent & voucher expiry (07:00 Freetown/UTC, when quiet
+ *               hours end); nightly scores; every minute SMS retries; every 5 minutes unpaid market orders
  * Business logic stays in the API: the worker calls internal endpoints with INTERNAL_API_TOKEN.
  */
 export const QUEUES = ["sms", "payments", "scoring", "reports", "events"] as const;
@@ -34,14 +34,10 @@ async function internal(pathname: string, body: unknown = {}) {
   return res.json();
 }
 
-type SmsJob = { to: string; body: string; kind: string };
-
-async function deliverSms(job: Job<SmsJob>) {
-  const { to, body, kind } = job.data;
-  const shown = process.env.NODE_ENV === "production" && kind === "otp" ? "<otp hidden>" : body;
-  console.info(
-    `📱 [worker sms → ${process.env.NODE_ENV === "production" ? maskPhone(to) : to}] ${shown}`,
-  );
+async function deliverSms(job: Job<{ notificationId: string }>) {
+  return internal("/api/internal/notifications/deliver", {
+    notificationId: job.data.notificationId,
+  });
 }
 
 async function payments(job: Job<{ paymentId?: string }>) {
@@ -60,7 +56,7 @@ async function jobs(job: Job) {
 }
 
 const workers = [
-  new Worker<SmsJob>("sms", deliverSms, { connection, concurrency: 10 }),
+  new Worker("sms", deliverSms, { connection, concurrency: 10 }),
   new Worker("payments", payments, { connection, concurrency: 4 }),
   new Worker("scoring", scoring, { connection, concurrency: 4 }),
   new Worker("jobs", jobs, { connection, concurrency: 1 }),
@@ -83,13 +79,24 @@ await paymentsQueue.upsertJobScheduler(
 const jobsQueue = new Queue("jobs", { connection });
 await jobsQueue.upsertJobScheduler(
   "daily",
-  { pattern: "0 6 * * *" },
+  { pattern: "0 7 * * *" },
   { name: "daily", data: {}, opts: { removeOnComplete: 30, removeOnFail: 30 } },
 );
 await jobsQueue.upsertJobScheduler(
   "scores-nightly",
   { pattern: "30 1 * * *" },
   { name: "scores-nightly", data: {}, opts: { removeOnComplete: 30, removeOnFail: 30 } },
+);
+
+await jobsQueue.upsertJobScheduler(
+  "sms-due",
+  { every: 60_000 },
+  { name: "sms-due", data: {}, opts: { removeOnComplete: 30, removeOnFail: 30 } },
+);
+await jobsQueue.upsertJobScheduler(
+  "market-expire-holds",
+  { every: 5 * 60_000 },
+  { name: "market-expire-holds", data: {}, opts: { removeOnComplete: 30, removeOnFail: 30 } },
 );
 
 console.info(

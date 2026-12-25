@@ -4,7 +4,7 @@ import { normalizeSlPhone, shopSchema, type ShopInput } from "@agrilink/validati
 import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 /** Shops in AgriLink Market (module 14 §7.1): one per co-op or agro-dealer, approved by an admin. */
 
@@ -177,11 +177,11 @@ export async function setSellerStatus(
     return s;
   });
   if (status === "ACTIVE" && before.status === "PENDING") {
-    await sendSms(
-      shop.phone,
-      `AgriLink Market: your shop ${shop.displayName} is approved. Customers can now see your published products.`,
-      "general",
-    );
+    await notify({
+      phone: shop.phone,
+      template: "market.shopApproved",
+      vars: { shop: shop.displayName },
+    });
   }
   return shop;
 }

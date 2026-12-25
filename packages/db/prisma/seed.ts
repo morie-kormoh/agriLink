@@ -12,6 +12,7 @@ import { createPrismaClient } from "../src/client";
 import { nextFarmerId, nextSequenceValue } from "../src/sequence";
 import { Prisma } from "../src/generated/prisma/client";
 import type { Gender, MobileMoneyProvider, OrgType, Role } from "../src/generated/prisma/enums";
+import { FAQS } from "./faqs";
 
 loadEnv({ path: path.resolve(import.meta.dirname, "../../../.env"), quiet: true });
 
@@ -450,6 +451,26 @@ async function seedDemoData() {
     programme.id,
     "PROGRAMME_OFFICER",
   );
+  // Module 12: made-up partners. The "licence" is a demo value, not a real one.
+  for (const [type, name, phone, person, role] of [
+    ["INSURER", "Salone Demo Insurance", "+23276000070", "Kadiatu Bah", "INSURER"],
+    ["CROWDFUND_PARTNER", "FundSalone (demo)", "+23276000071", "Samuel Cole", "FUNDING_PARTNER"],
+  ] as const) {
+    const org = await ensureOrg(type, name, "BOM");
+    await ensureMember((await ensureUser(phone, person)).id, org.id, role);
+    await prisma.partnerProfile.upsert({
+      where: { orgId: org.id },
+      update: {},
+      create: {
+        orgId: org.id,
+        licenceNo: "DEMO-NOT-A-LICENCE",
+        licenceVerifiedAt: new Date(),
+        ...(type === "INSURER"
+          ? { fundingProvider: "ORANGE_MONEY", fundingAccount: "+23276888000" }
+          : {}),
+      },
+    });
+  }
 
   await seedDemoFarmers({
     coopId: coopBom.id,
@@ -478,6 +499,7 @@ async function seedDemoData() {
   console.info(
     "  +23276000030 Lender admin · +23276000031 Loan officer · +23276000040 Agro-dealer",
   );
+  console.info("  +23276000070 Insurer · +23276000071 Crowdfunding partner");
   console.info("  +23277100001 Demo farmer (Aminata) · +23276000060 Market customer (Hawa)");
 }
 
@@ -870,8 +892,24 @@ async function seedMarket() {
   );
 }
 
+/** Only into an empty table: what admins changed or deleted stays that way. */
+async function seedFaqs() {
+  if (await prisma.faqItem.count()) return;
+  await prisma.faqItem.createMany({
+    data: FAQS.map((f, i) => ({
+      category: f.category,
+      questionEn: f.en[0],
+      answerEn: f.en[1],
+      questionKri: f.kri[0],
+      answerKri: f.kri[1],
+      sort: i,
+    })),
+  });
+}
+
 async function main() {
   await seedReferenceData();
+  await seedFaqs();
   if (process.env.NODE_ENV !== "production" || process.env.SEED_DEMO === "1") {
     await seedDemoData();
     await seedMarket();

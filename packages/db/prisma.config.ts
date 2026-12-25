@@ -16,6 +16,7 @@ export default defineConfig({
     // so a missing DATABASE_URL must not fail the install. Migrate/seed still need the real URL.
     url:
       process.env.DATABASE_URL ??
-      "postgresql://neondb_owner:npg_3uSebQflVCJ8@ep-empty-block-bdn3cqih-pooler.c-8.us-east-2.aws.neon.tech/agripay_db?sslmode=require&channel_binding=require",
+      // Placeholder only: a wrong guess must fail, never reach a real database.
+      "postgresql://unset:unset@localhost:1/unset",
   },
 });

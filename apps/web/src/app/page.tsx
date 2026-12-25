@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { HandCoinsIcon, StoreIcon, UsersIcon, WheatIcon } from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { SplitRibbon } from "@agrilink/ui/components/split-ribbon";
-import { BrandMark } from "@/components/shell/brand-mark";
-import { LanguageSwitcher } from "@/components/shell/language-switcher";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 
 /**
  * Landing page (docs/ui §6.6). The hero is the product itself: a real-looking payment splitting into
@@ -28,29 +28,7 @@ export default async function LandingPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <section className="bg-indigo gara text-white">
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between p-4 sm:px-6">
-          <span className="font-display flex items-center gap-2.5 text-lg font-bold">
-            <BrandMark className="size-9 rounded-[10px] ring-1 ring-white/15" />
-            {t("common.appName")}
-          </span>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher className="w-auto border-white/20 bg-white/10 text-white" />
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:bg-white/10 hover:text-white"
-            >
-              <Link href="/market">{t("landing.market")}</Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:bg-white/10 hover:text-white"
-            >
-              <Link href="/login">{t("landing.signIn")}</Link>
-            </Button>
-          </div>
-        </header>
+        <SiteHeader dark />
 
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-16 lg:pb-24">
           <div className="space-y-6">
@@ -130,9 +108,7 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className="text-muted-foreground mx-auto w-full max-w-6xl px-4 py-8 text-sm sm:px-6">
-        {t("landing.foot")}
-      </footer>
+      <SiteFooter note={t("landing.foot")} />
     </div>
   );
 }

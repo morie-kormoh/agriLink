@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./text": "./src/text.ts",
+    "./templates": "./src/templates.ts",
+    "./gsm": "./src/gsm.ts",
     "./messages/*": "./messages/*"
   },
   "scripts": {

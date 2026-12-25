@@ -21,7 +21,7 @@ import { AppError, forbidden, notFound } from "../errors";
  * and never leave the server.
  */
 
-function encryptionKey(): string {
+export function encryptionKey(): string {
   const k = env().PAYMENTS_ENCRYPTION_KEY ?? (isProd() ? undefined : env().AUTH_SECRET);
   if (!k) throw new AppError("CONFLICT", "PAYMENTS_ENCRYPTION_KEY is not set on the server.");
   return k;

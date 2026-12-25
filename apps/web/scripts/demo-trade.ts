@@ -1,7 +1,9 @@
 /**
  * Demo data for modules 03–08, created through the real services:
  *  03–05  prices → purchases → maker–checker approval → Smart Split payments → farm records
- *  06–08  Harvest Lock (PIN), a savings group, passport scores, a consent request and a loan application.
+ *  12     insurance on sale, last season's cover (so the insurer can enter a reading) and a campaign
+ *  06–08  Harvest Lock (PIN), a savings group, passport scores, a consent request and a loan application
+ *  all    a year of made-up history for lists and analytics (demo-history.ts).
  *
  * Run after `pnpm db:seed`:   pnpm --filter @agrilink/web seed:demo
  * Idempotent: each part skips if its data already exists. Demo farmer PIN: 2580.
@@ -16,7 +18,7 @@ process.env.SMS_PROVIDER = "memory"; // don't flood the console with demo SMS
 process.env.RATE_LIMIT_STORE = "memory";
 
 const { prisma } = await import("@agrilink/db");
-const { setPrice, updateCoopSettings, updateBuyerSettings, createCollectionPoint } =
+const { getActivePrice, setPrice, updateCoopSettings, updateBuyerSettings, createCollectionPoint } =
   await import("../src/server/trade/settings");
 const { recordPurchase, acknowledgePurchase } = await import("../src/server/trade/purchases");
 const { submitBatch, approveBatch } = await import("../src/server/trade/batches");
@@ -29,6 +31,10 @@ const { computeScore } = await import("../src/server/passport/service");
 const { requestConsent } = await import("../src/server/passport/consent");
 const { checkEligibility } = await import("../src/server/credit/eligibility");
 const { applyForLoan } = await import("../src/server/credit/loans");
+
+const { ensurePartnerDemo } = await import("../src/server/insurance/demo");
+const { replyToChat, sendToAdmin, setChatStatus } = await import("../src/server/support/service");
+const { enrolPolicy } = await import("../src/server/insurance/policies");
 
 async function actorFor(phone: string, role: Role): Promise<Actor> {
   const user = await prisma.user.findUniqueOrThrow({
@@ -321,9 +327,153 @@ async function finance() {
   );
 }
 
+/** Four farmers with paid cover whose months are partly over: one reading by the insurer pays them. */
+async function partners() {
+  const rain = await ensurePartnerDemo();
+  if (!rain) return console.info("No demo insurer — run pnpm db:seed first.");
+  // Moving the dates back is the last step, so a run that stopped half-way is continued here.
+  const name = "Rice Rain Cover (running)";
+  const started = await prisma.insuranceProduct.findFirst({
+    where: { insurerOrgId: rain.insurerOrgId, name },
+    orderBy: { createdAt: "desc" },
+  });
+  if (started && started.coverFrom <= new Date()) {
+    console.info("Demo insurance already present — skipping.");
+    return;
+  }
+  const coopAdmin = await actorFor("+23276000002", "COOP_ADMIN");
+  const coopStaff = await actorFor("+23276000004", "COOP_STAFF");
+  const RICE = (await prisma.crop.findUniqueOrThrow({ where: { code: "RICE" } })).id;
+  const farmers = await prisma.farmer.findMany({
+    where: {
+      cooperativeId: coopAdmin.orgId!,
+      status: "ACTIVE",
+      userId: { not: null },
+      agrilinkId: { not: "AP-BOM-000001" }, // Aminata stays free to buy cover live
+      plots: { some: { cropCycles: { some: { cropId: RICE } } } },
+    },
+    include: { user: { select: { pinHash: true } } },
+    orderBy: { agrilinkId: "asc" },
+    take: 4,
+  });
+  const month = (n: number) => {
+    const d = new Date();
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
+  };
+  // Bought through the real service, then moved back in time.
+  const past =
+    started ??
+    (await prisma.insuranceProduct.create({ data: { ...rain, id: undefined, name } as never }));
+  // "Reset demo" on the site records a sale without setting prices, so there may be no price list.
+  const price = await getActivePrice(prisma, coopAdmin.orgId!, RICE, null);
+  const batches = new Set<string>();
+  let covered = 0;
+  for (const f of farmers) {
+    const actor: Actor = { userId: f.userId!, role: "FARMER", orgId: null, farmerId: f.id };
+    const mine = { productId: past.id, farmerId: f.id };
+    if (!(await prisma.policy.count({ where: mine }))) {
+      if (!f.user!.pinHash) await setPin(f.userId!, DEMO_PIN);
+      try {
+        await enrolPolicy(actor, { productId: past.id, pin: DEMO_PIN });
+      } catch {
+        continue; // chose their own PIN
+      }
+    }
+    const policy = await prisma.policy.findFirstOrThrow({ where: mine });
+    covered++;
+    const sale = await prisma.purchase.findFirst({
+      where: { farmerId: f.id, cropId: RICE, recordedAt: { gte: policy.createdAt } },
+    });
+    if (sale) batches.add(sale.batchId);
+    else {
+      const r = await recordPurchase(coopStaff, {
+        farmerId: f.id,
+        cropId: RICE,
+        quantity: 700,
+        unitPriceLe: price ? null : "4.00",
+      });
+      batches.add(r.purchase.batchId);
+    }
+  }
+  for (const id of batches) {
+    const { status } = await prisma.purchaseBatch.findUniqueOrThrow({ where: { id } });
+    if (status === "OPEN") await submitBatch(coopStaff, id);
+    if (status === "OPEN" || status === "SUBMITTED") await approveBatch(coopAdmin, id);
+  }
+  const dates = { coverFrom: month(-3), coverTo: new Date(month(3).getTime() - 86_400_000) };
+  await prisma.insuranceProduct.update({
+    where: { id: past.id },
+    data: { ...dates, enrolBy: dates.coverFrom },
+  });
+  await prisma.policy.updateMany({ where: { productId: past.id }, data: dates });
+  console.info(`Demo insurance: ${covered} farmers covered, 1 campaign open`);
+}
+
+/** A year of activity for every module (see demo-history.ts), then a passport score for each farmer. */
+async function history() {
+  const { demoHistory } = await import("./demo-history");
+  if (!(await demoHistory())) console.info("Demo history already exists — skipping");
+  const todo = await prisma.farmer.findMany({
+    where: { status: "ACTIVE", creditScores: { none: { isCurrent: true } } },
+    select: { id: true },
+  });
+  for (let i = 0; i < todo.length; i += 6)
+    await Promise.all(todo.slice(i, i + 6).map((f) => computeScore(f.id, { notify: false })));
+  if (todo.length) console.info(`Demo scores: ${todo.length} farmers`);
+}
+
+/** A few conversations for the admin's inbox: two waiting, one answered and one closed. */
+async function support() {
+  if (await prisma.supportThread.count()) return console.info("Messages: already there");
+  const admin = await actorFor("+23276000001", "SUPER_ADMIN");
+  const userId = async (phone: string) =>
+    (await prisma.user.findUniqueOrThrow({ where: { phone } })).id;
+  const [coop, dealer] = [await userId("+23276000002"), await userId("+23276000040")];
+
+  await sendToAdmin(
+    { userId: coop },
+    { body: "Good morning. Can we add a second collection point for the rainy season?" },
+    null,
+  );
+  const answered = await sendToAdmin(
+    { userId: dealer },
+    { body: "A farmer came with a voucher but the code did not work. What can I do?" },
+    null,
+  );
+  await replyToChat(admin, answered.id, {
+    body: "Check the date on the voucher first: an old one no longer works. If the date is fine, ask the farmer to get a new code by SMS.",
+  });
+  await sendToAdmin(
+    null,
+    {
+      name: "Demo visitor",
+      contact: "visitor@example.com",
+      body: "I grow cassava near Bo. How can I join a co-op on AgriLink?",
+    },
+    null,
+  );
+  const closed = await sendToAdmin(
+    null,
+    {
+      name: "Demo shop",
+      contact: "shop@example.com",
+      body: "Do we pay to open a shop in the market?",
+    },
+    null,
+  );
+  await replyToChat(admin, closed.id, {
+    body: "Open a shop from Market, then Sell. We check your papers before it goes live.",
+  });
+  await setChatStatus(admin, closed.id, "CLOSED");
+  console.info("Messages: 4 conversations");
+}
+
 async function main() {
   await trade();
   await finance();
+  await partners();
+  await history();
+  await support();
 }
 
 main()
@@ -331,4 +481,7 @@ main()
     console.error(e);
     process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+    process.exit(); // an unreachable Redis would keep the script waiting for ever
+  });

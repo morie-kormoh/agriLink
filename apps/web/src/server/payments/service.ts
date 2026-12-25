@@ -18,15 +18,18 @@ import {
   computeWaterfall,
   summariseSplits,
 } from "@agrilink/payments";
+import { PREMIUM_MAX_PCT } from "@agrilink/finance";
 import { formatLe } from "@agrilink/validation";
 import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
 import { queue } from "../queues";
-import { sendSms } from "../sms";
+import { translateSplits } from "@agrilink/i18n";
+import { notify } from "../notify/service";
 import { activeAccountFor, currentEnvironment } from "./accounts";
 import { adapterFor, adapterForInstruction, paymentMode, providerForWallet } from "./adapters";
+import { premiumOutstanding } from "../insurance/premium";
 import { onSplitSucceeded, type SplitEffect } from "./hooks";
 import { type JournalLine, accountCodes, balanceOf, postJournal } from "./ledger";
 
@@ -70,6 +73,11 @@ export async function farmerRules(
         if (!loan || loan.outstanding.lte(0)) continue;
         outstandingLe = loan.outstanding.toFixed(2);
         maxPct = loan.maxPct;
+      } else if (r.targetType === "POLICY") {
+        const left = await premiumOutstanding(db, r.targetId, at);
+        if (!left || left.lte(0)) continue;
+        outstandingLe = left.toFixed(2);
+        maxPct = String(PREMIUM_MAX_PCT);
       } else {
         outstandingLe = r.value?.toString() ?? "0";
       }
@@ -201,7 +209,8 @@ async function payerFunding(db: Db, orgId: string): Promise<Payer> {
   const s =
     (await db.cooperative.findUnique({ where: { orgId } })) ??
     (await db.buyer.findUnique({ where: { orgId } })) ??
-    (await db.financialInstitution.findUnique({ where: { orgId } }));
+    (await db.financialInstitution.findUnique({ where: { orgId } })) ??
+    (await db.partnerProfile.findUnique({ where: { orgId } }));
   return {
     orgId,
     provider: s?.fundingProvider ?? null,
@@ -297,8 +306,24 @@ async function destinationFor(
       const d = await db.agroDealer.findUniqueOrThrow({ where: { id: targetId } });
       return { account: d.payoutMsisdn, provider: d.payoutProvider };
     }
+    case "INSURANCE_PREMIUM": {
+      // The licensed insurer's own account (module 12).
+      const p = await db.policy.findUnique({
+        where: { id: targetId },
+        include: {
+          product: { include: { insurerOrg: { include: { partnerProfile: true } } } },
+        },
+      });
+      const insurer = p?.product.insurerOrg;
+      const tp = await orgTenkiPayWallet(db, insurer?.id);
+      if (tp) return tp;
+      return {
+        orgId: insurer?.id ?? null,
+        account: insurer?.partnerProfile?.fundingAccount ?? `INSURANCE-${p?.ref ?? targetId}`,
+        provider: insurer?.partnerProfile?.fundingProvider ?? null,
+      };
+    }
     default:
-      // Insurance accounts live at partner institutions (module 12).
       return { account: `${type}-${targetId}`, provider: null };
   }
 }
@@ -809,11 +834,19 @@ export async function maybeCompletePayment(paymentId: string) {
       const breakdown = wf
         ? summariseSplits(wf)
         : `You ${formatLe(farmerSplit.amountLe.toString())}`;
-      await sendSms(
-        p.farmer.phone,
-        `AgriLink: ${p.buyerOrg.name} paid ${formatLe(p.netLe.toString())} for ${p.quantity.toString()}${p.unit} ${p.crop.name}. ${breakdown}. Ref ${payment.ref}`,
-        "general",
-      );
+      await notify({
+        phone: p.farmer.phone,
+        template: "payment.receipt",
+        vars: {
+          org: p.buyerOrg.name,
+          net: formatLe(p.netLe.toString()),
+          qty: `${p.quantity.toString()}${p.unit}`,
+          crop: p.crop.name,
+          breakdown: { en: breakdown, kri: translateSplits(breakdown) },
+          ref: payment.ref,
+        },
+        dedupeKey: `payment.receipt:${payment.ref}`,
+      });
     }
   }
 
@@ -930,6 +963,11 @@ export async function retryInstruction(actor: Actor, instructionId: string) {
   if (!inst) throw notFound("Instruction");
   if (inst.status !== "FAILED")
     throw new AppError("CONFLICT", "Only failed instructions can be retried.");
+  if (inst.split.type === "INSURANCE_PREMIUM") {
+    const p = await prisma.policy.findUnique({ where: { id: inst.split.targetId } });
+    if (p?.status !== "QUOTED")
+      throw new AppError("CONFLICT", "This cover has already ended, so its premium is not sent.");
+  }
   await prisma.$transaction(async (tx) => {
     await tx.providerInstruction.update({
       where: { id: inst.id },

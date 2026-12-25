@@ -56,6 +56,18 @@ export const stockAdjustSchema = z.object({
   note: z.string().trim().max(200).optional().nullable(),
 });
 
+/** Agro-dealer: put produce from a completed co-op order on sale in the dealer's own shop. */
+export const restockFromOrderSchema = z.object({
+  orderRef: z.string().min(1),
+  itemId: z.string().min(1),
+  priceLe: moneyLe.refine((v) => Number(v) > 0, "Price must be above 0"),
+});
+
+export const marketAddressSchema = z.object({
+  districtId: z.string().min(1, "Choose a district."),
+  address: z.string().trim().min(5, "Enter the delivery address.").max(300),
+});
+
 export const cartItemSchema = z.object({
   productId: z.string().min(1),
   qty,

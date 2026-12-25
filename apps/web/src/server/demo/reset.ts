@@ -7,6 +7,7 @@ import { AppError } from "../errors";
 import { computeScore } from "../passport/service";
 import { ensurePlatformSandboxAccount } from "../payments/accounts";
 import { paymentMode } from "../payments/adapters";
+import { ensurePartnerDemo } from "../insurance/demo";
 import { resetMarketDemo } from "../market/demo";
 import { SAVINGS_PRIORITY } from "../savings/service";
 import { approveBatch, submitBatch } from "../trade/batches";
@@ -80,7 +81,14 @@ export async function resetDemo(by: Actor | null) {
       ).map((p) => p.id);
 
       // Ledger: whole journals that touch her payments, loans or savings (keeps every other journal balanced).
-      const codes = [...loans.map((id) => `LOAN:${id}`), ...accounts.map((id) => `SAVINGS:${id}`)];
+      const policies = (
+        await tx.policy.findMany({ where: { farmerId: fid }, select: { id: true } })
+      ).map((p) => p.id);
+      const codes = [
+        ...loans.map((id) => `LOAN:${id}`),
+        ...accounts.map((id) => `SAVINGS:${id}`),
+        ...policies.map((id) => `POLICY:${id}`),
+      ];
       const touched = await tx.ledgerEntry.findMany({
         where: { OR: [{ paymentId: { in: payments } }, { account: { code: { in: codes } } }] },
         select: { journalId: true },
@@ -90,11 +98,16 @@ export async function resetDemo(by: Actor | null) {
         where: { journalId: { in: touched.map((t) => t.journalId) } },
       });
 
+      await tx.claim.deleteMany({ where: { policyId: { in: policies } } });
+      await tx.premiumPayment.deleteMany({ where: { policyId: { in: policies } } });
+      await tx.policy.deleteMany({ where: { id: { in: policies } } });
       await tx.voucherRedemption.deleteMany({ where: { voucher: { farmerId: fid } } });
       await tx.inputVoucher.deleteMany({ where: { farmerId: fid } });
       await tx.loanRepayment.deleteMany({ where: { loanId: { in: loans } } });
       await tx.loan.deleteMany({ where: { farmerId: fid } });
-      await tx.splitRule.deleteMany({ where: { farmerId: fid, type: "LOAN_REPAYMENT" } });
+      await tx.splitRule.deleteMany({
+        where: { farmerId: fid, type: { in: ["LOAN_REPAYMENT", "INSURANCE_PREMIUM"] } },
+      });
 
       await tx.savingsTransaction.deleteMany({ where: { accountId: { in: accounts } } });
       await tx.payment.deleteMany({ where: { id: { in: payments } } });
@@ -191,6 +204,10 @@ export async function resetDemo(by: Actor | null) {
   // AgriLink Market: the co-op shop sells rice from this very batch (module 14).
   await resetMarketDemo({ staff, manager, batchId: r.purchase.batchId }).catch((e) =>
     console.error("[demo] market reset failed:", (e as Error).message),
+  );
+  // Insurance and crowdfunding (module 12): cover on sale and an open campaign.
+  await ensurePartnerDemo().catch((e) =>
+    console.error("[demo] insurance/crowdfunding setup failed:", (e as Error).message),
   );
   const score = await computeScore(fid, { notify: false });
 

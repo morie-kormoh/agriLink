@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@agrilink/ui/components/table";
 import { formatLe } from "@agrilink/validation";
+import { HomeCharts } from "@/components/analytics/analytics-page";
 import { requirePortal } from "@/server/auth/actor";
 import { getPortfolio } from "@/server/credit/portfolio";
 
@@ -65,6 +66,16 @@ export default async function LenderHome() {
           },
         ]}
       />
+      <div className="mb-6">
+        <HomeCharts
+          actor={actor}
+          picks={[
+            ["credit", 0],
+            ["passport", 0],
+          ]}
+          href="/lender/analytics"
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
         {tables.map(([title, rows]) => (
           <Card key={title}>

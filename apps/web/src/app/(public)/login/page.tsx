@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { InstallButton } from "@/components/pwa/install";
 import { devFixedOtp, isDemoMode } from "@/server/auth/otp";
 import { PERSONAS } from "@/server/demo/personas";
 import { LoginForm } from "./login-form";
@@ -31,6 +32,7 @@ export default async function LoginPage({
           {t("shopMarket")}
         </Link>
       </p>
+      <InstallButton size="sm" className="mx-auto mt-4 flex" />
     </>
   );
 }

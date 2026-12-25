@@ -52,6 +52,7 @@ model LoanProduct {
   createdAt              DateTime     @default(now())
   updatedAt              DateTime     @updatedAt
   loans                  Loan[]
+  campaigns              Campaign[]
 
   @@index([lenderOrgId, active])
 }
@@ -98,12 +99,19 @@ model Loan {
   groupId              String?
   group                SavingsGroup?   @relation(fields: [groupId], references: [id])
   voucher              InputVoucher?
+  /// Insurance premium the lender paid for the farmer; part of totalDueLe, no fee on it (module 12)
+  premiumLe            Decimal         @default(0) @db.Decimal(14, 2)
+  policy               Policy?
+  /// Crowdfunded pool that pays for this loan (module 12)
+  campaignId           String?
+  campaign             Campaign?       @relation(fields: [campaignId], references: [id])
   repayments           LoanRepayment[]
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 
   @@index([lenderOrgId, status])
   @@index([farmerId, status])
+  @@index([campaignId])
 }
 
 model LoanRepayment {

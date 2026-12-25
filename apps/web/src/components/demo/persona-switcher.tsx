@@ -4,12 +4,17 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  ChartColumnIcon,
   BanknoteIcon,
   Loader2Icon,
   RotateCcwIcon,
   ScaleIcon,
+  ShieldCheckIcon,
   SproutIcon,
+  ShoppingBasketIcon,
   StoreIcon,
+  UmbrellaIcon,
+  UsersRoundIcon,
   UserCheckIcon,
 } from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
@@ -22,6 +27,11 @@ const ICONS: Record<string, React.ReactNode> = {
   farmer: <SproutIcon className="size-5" />,
   lender: <BanknoteIcon className="size-5" />,
   dealer: <StoreIcon className="size-5" />,
+  insurer: <UmbrellaIcon className="size-5" />,
+  partner: <UsersRoundIcon className="size-5" />,
+  programme: <ChartColumnIcon className="size-5" />,
+  admin: <ShieldCheckIcon className="size-5" />,
+  customer: <ShoppingBasketIcon className="size-5" />,
 };
 
 /** Demo only: sign in as one of the story's people with one click. */

@@ -13,8 +13,12 @@ const PROTECTED_PREFIXES = [
   "/lender",
   "/dealer",
   "/programme",
+  "/insurer",
+  "/partner",
   "/admin",
   "/settings",
+  "/notifications",
+  "/messages",
   "/select-context",
 ];
 

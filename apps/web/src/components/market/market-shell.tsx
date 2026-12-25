@@ -6,6 +6,7 @@ import { ROLE_HOME } from "@agrilink/validation/permissions";
 import { PhonePanel } from "@/components/demo/phone-panel";
 import { BrandMark } from "@/components/shell/brand-mark";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
+import { SiteFooter } from "@/components/site/site-footer";
 import { isDemoMode } from "@/server/demo/flags";
 import { getMarketUser, currentCartOwner } from "@/server/market/actor";
 import { cartCount } from "@/server/market/cart";
@@ -58,7 +59,7 @@ export async function MarketShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <header className="bg-card sticky top-0 z-30 border-b">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 lg:h-[72px] lg:gap-6 lg:px-6 lg:py-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6">
           <Link
             href="/"
             className="font-display text-ink flex shrink-0 items-center gap-2 text-lg font-bold"
@@ -76,7 +77,7 @@ export async function MarketShell({ children }: { children: React.ReactNode }) {
             </Suspense>
           </div>
           <div className="ml-auto flex items-center gap-1 lg:gap-2">
-            <LanguageSwitcher className="w-auto lg:hidden" />
+            <LanguageSwitcher short className="w-auto lg:hidden" />
             <AccountMenu
               user={user ? { name: user.name ?? user.phone, phone: user.phone } : null}
               portal={portal}
@@ -96,13 +97,13 @@ export async function MarketShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </div>
-        <div className="px-4 pb-3 lg:hidden">
+        <div className="px-4 pb-3 sm:px-6 lg:hidden">
           <Suspense>
             <MarketSearch categories={searchCats} compact />
           </Suspense>
         </div>
         <nav aria-label={t("categories")} className="border-t">
-          <ul className="mx-auto flex max-w-6xl [scrollbar-width:none] items-center gap-1 overflow-x-auto px-2 py-1.5 text-sm lg:px-4">
+          <ul className="mx-auto flex max-w-6xl [scrollbar-width:none] items-center gap-1 overflow-x-auto px-2 py-1.5 text-sm sm:px-4">
             {inputs.map((c) => (
               <CategoryLink key={c.id} slug={c.slug} icon={c.icon} label={t(`cat.${c.nameKey}`)} />
             ))}
@@ -116,60 +117,12 @@ export async function MarketShell({ children }: { children: React.ReactNode }) {
 
       <main
         id="market-main"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-28 lg:px-6 lg:pt-8 lg:pb-16"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-12 sm:px-6 lg:pt-8 lg:pb-16"
       >
         {children}
       </main>
 
-      <footer className="bg-indigo gara mb-16 text-white lg:mb-0">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 lg:px-6">
-          <div className="space-y-3">
-            <p className="font-display text-lg font-bold">{t("footShop")}</p>
-            <ul className="space-y-2 text-sm text-white/75">
-              {categories.slice(0, 6).map((c) => (
-                <li key={c.id}>
-                  <Link href={`/market/c/${c.slug}`} className="hover:text-white">
-                    {t(`cat.${c.nameKey}`)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="space-y-3">
-            <p className="font-display text-lg font-bold">{t("footSell")}</p>
-            <ul className="space-y-2 text-sm text-white/75">
-              <li>
-                <Link href="/market/sell" className="hover:text-white">
-                  {t("openShop")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-white">
-                  {t("sellerSignIn")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="space-y-3">
-            <p className="font-display text-lg font-bold">AgriLink Salone</p>
-            <ul className="space-y-2 text-sm text-white/75">
-              <li>
-                <Link href="/" className="hover:text-white">
-                  {t("aboutAgriLink")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/market/orders" className="hover:text-white">
-                  {t("myOrders")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <p className="border-t border-white/10 px-4 py-4 text-center text-sm text-white/70">
-          {t("paidByLong")}
-        </p>
-      </footer>
+      <SiteFooter note={t("paidByLong")} className="mb-16 lg:mb-0" />
 
       <MarketTabs count={count} signedIn={!!user} />
       {isDemoMode() ? <PhonePanel /> : null}

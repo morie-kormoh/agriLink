@@ -212,6 +212,8 @@ export const applyLoanSchema = z.object({
   productId: z.string().min(1),
   amountLe: positiveMoney,
   pin: pinEntry,
+  /** Insurance the farmer ticked (module 12); never on by default. */
+  insuranceProductId: z.string().min(1).max(64).optional(),
 });
 export type ApplyLoanInput = z.input<typeof applyLoanSchema>;
 
@@ -220,7 +222,10 @@ export const makeOfferSchema = z.object({
   productId: z.string().min(1),
   amountLe: positiveMoney,
 });
-export const acceptLoanSchema = z.object({ pin: pinEntry });
+export const acceptLoanSchema = z.object({
+  pin: pinEntry,
+  insuranceProductId: z.string().min(1).max(64).optional(),
+});
 export const declineLoanSchema = z.object({ reason: text(200) });
 export const markDefaultSchema = z.object({ reason: text(200) });
 export const restructureSchema = z.object({ dueDate: z.coerce.date(), reason: text(200) });

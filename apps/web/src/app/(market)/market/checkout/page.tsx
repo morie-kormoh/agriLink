@@ -4,6 +4,7 @@ import { prisma } from "@agrilink/db";
 import { formatSlPhone } from "@agrilink/validation";
 import { type CheckoutSeller, CheckoutForm } from "@/components/market/checkout-form";
 import { getMarketUser } from "@/server/market/actor";
+import { getAddress } from "@/server/market/address";
 import { getCart } from "@/server/market/cart";
 import { sellerPayOptions } from "@/server/market/checkout";
 
@@ -18,6 +19,8 @@ export default async function CheckoutPage() {
   const t = await getTranslations("market");
   const cart = await getCart({ userId: user.userId });
   if (!cart.count || !cart.ready) redirect("/market/cart");
+  const saved = await getAddress(user.userId);
+  const address = saved ? { districtId: saved.districtId, address: saved.address } : null;
   const districtIds = [...new Set(cart.groups.flatMap((g) => g.seller.deliversTo))];
   const districts = await prisma.district.findMany({
     where: { id: { in: districtIds } },
@@ -56,6 +59,7 @@ export default async function CheckoutPage() {
         defaultPhone={formatSlPhone(user.phone)}
         canBuyForOrg={user.canBuyForOrg}
         orgName={user.orgName}
+        savedAddress={address}
       />
     </>
   );

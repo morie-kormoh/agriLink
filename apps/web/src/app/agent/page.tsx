@@ -5,6 +5,7 @@ import { prisma } from "@agrilink/db";
 import { Button } from "@agrilink/ui/components/button";
 import { PageHeader, StatCard } from "@agrilink/ui/components/blocks";
 import { PendingList } from "@/components/farmers/pending-list";
+import { HomeCharts } from "@/components/analytics/analytics-page";
 import { requirePortal } from "@/server/auth/actor";
 
 export default async function AgentHome() {
@@ -39,6 +40,16 @@ export default async function AgentHome() {
         />
       </div>
       <PendingList />
+      <div className="mt-6">
+        <HomeCharts
+          actor={actor}
+          picks={[
+            ["farmers", 0],
+            ["farmers", 2],
+          ]}
+          href="/agent/analytics"
+        />
+      </div>
     </>
   );
 }

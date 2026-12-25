@@ -1,10 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   BanknoteIcon,
-  CheckIcon,
   HandCoinsIcon,
   ShieldCheckIcon,
   StoreIcon,
+  UmbrellaIcon,
   XIcon,
 } from "lucide-react";
 import { formatVoucherCode } from "@agrilink/finance";
@@ -22,13 +22,10 @@ import { EmptyState, PageHeader, StatusBadge } from "@agrilink/ui/components/blo
 import { Alert, AlertDescription, Progress } from "@agrilink/ui/components/misc";
 import { formatLe } from "@agrilink/validation";
 import type { Actor } from "@agrilink/validation/permissions";
-import {
-  acceptOfferAction,
-  acceptRestructureAction,
-  cancelLoanAction,
-} from "@/app/actions/finance";
+import { acceptRestructureAction, cancelLoanAction } from "@/app/actions/finance";
 import { farmerLoanOverview } from "@/server/credit/loans";
-import { ApplyForm, Terms } from "./loans-client";
+import { loanCoverOffers } from "@/server/insurance/policies";
+import { AcceptOffer, ApplyForm, Terms } from "./loans-client";
 import { PinConfirm } from "./pin-confirm";
 import { toneFor } from "./score-dial";
 
@@ -41,6 +38,14 @@ export async function LoansPage({ actor }: { actor: Actor }) {
   const payLinks = paymentMode() === "tenkipay";
   const o = await farmerLoanOverview(actor);
   const offers = o.loans.filter((l) => l.status === "OFFERED");
+  const kri = (await getLocale()) === "kri";
+  const covers = await Promise.all(
+    offers.map(async (l) => {
+      const amountLe = l.requestedLe.toFixed(2);
+      const q = await loanCoverOffers(l.farmerId, l.productId, amountLe);
+      return q.map((c) => ({ ...c, id: c.productId, lines: kri ? c.kri : c.en }));
+    }),
+  );
   const active = o.loans.filter((l) =>
     [
       "APPLIED",
@@ -64,7 +69,7 @@ export async function LoansPage({ actor }: { actor: Actor }) {
       </Alert>
 
       <div className="space-y-6">
-        {offers.map((l) => {
+        {offers.map((l, i) => {
           const d = l.disclosure as { lines: string[] } | null;
           return (
             <Card key={l.id} className="border-sky-300">
@@ -78,15 +83,7 @@ export async function LoansPage({ actor }: { actor: Actor }) {
               <CardContent className="space-y-3">
                 {d ? <Terms lines={d.lines} /> : null}
                 <div className="flex gap-2">
-                  <PinConfirm
-                    label={t("credit.accept")}
-                    icon={<CheckIcon />}
-                    title={t("credit.accept")}
-                    action={acceptOfferAction.bind(null, l.id)}
-                    successMessage={t("credit.offerAccepted")}
-                  >
-                    {d ? <Terms lines={d.lines} /> : null}
-                  </PinConfirm>
+                  <AcceptOffer loanId={l.id} lines={d?.lines ?? null} covers={covers[i]!} />
                   <PinConfirm
                     label={t("credit.cancel")}
                     icon={<XIcon />}
@@ -144,6 +141,22 @@ export async function LoansPage({ actor }: { actor: Actor }) {
                       </div>
                     ) : null}
                   </div>
+                ) : null}
+                {l.policy ? (
+                  <p className="flex items-start gap-2 text-sm">
+                    <UmbrellaIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    {l.premiumLe.gt(0)
+                      ? t("insurance.inLoan", {
+                          name: l.policy.product.name,
+                          premium: formatLe(l.premiumLe.toFixed(2)),
+                          ref: l.policy.ref,
+                        })
+                      : t("insurance.withLoan", {
+                          name: l.policy.product.name,
+                          premium: formatLe(l.policy.premiumLe.toFixed(2)),
+                          status: t(`insurance.status.${l.policy.status}`),
+                        })}
+                  </p>
                 ) : null}
                 {v && (v.status === "ISSUED" || v.status === "PARTIALLY_REDEEMED") ? (
                   <VoucherTicket

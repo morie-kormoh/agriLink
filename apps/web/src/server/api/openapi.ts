@@ -112,6 +112,19 @@ const ENDPOINTS: Endpoint[] = [
     body: selectContextSchema,
   },
   {
+    method: "get",
+    path: "/me/notifications",
+    tag: "Auth",
+    summary: "My messages, newest first (meta.unread = unread count)",
+  },
+  {
+    method: "post",
+    path: "/me/notifications",
+    tag: "Auth",
+    summary: "Mark one message (id) or all messages as read",
+    body: z.object({ id: z.string().optional() }),
+  },
+  {
     method: "post",
     path: "/me/pin",
     tag: "Auth",

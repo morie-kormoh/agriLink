@@ -31,6 +31,8 @@ model Cooperative {
   org                 Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
   registrationNo      String?
   mainCrops           String[]
+  /// SMS and USSD language of members who have not chosen one (module 10)
+  defaultLocale       String               @default("en")
   /// Optional levy on each member sale, paid to the co-op through the waterfall
   duesPct             Decimal?             @db.Decimal(5, 2)
   duesFlatLe          Decimal?             @db.Decimal(14, 2)

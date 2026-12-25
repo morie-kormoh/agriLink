@@ -169,6 +169,7 @@ export async function TradeSettingsPage({ actor }: { actor: Actor }) {
           ...(s.coop
             ? {
                 duesPct: s.coop.duesPct?.toString() ?? "",
+                defaultLocale: s.coop.defaultLocale,
                 duesFlatLe: s.coop.duesFlatLe?.toFixed(2) ?? "",
                 registrationNo: s.coop.registrationNo ?? "",
               }

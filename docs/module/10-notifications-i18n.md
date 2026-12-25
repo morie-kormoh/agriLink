@@ -129,3 +129,14 @@ interface SmsProvider {
 
 - Unit: renderer, sanitiser, segment counter, quiet-hours scheduler.
 - Integration: dedupe; retry on provider failure; delivery report updates status.
+
+## 13. Implementation notes (December 2026)
+
+Built as described above, with these differences:
+
+- Default templates are in code (`packages/i18n/src/templates.ts`); the `NotificationTemplate` table holds only edits made in `/admin/templates`.
+- No `EMAIL` channel, and `vars` are not stored: `renderedBody` has the final text, with codes masked after sending.
+- Language: `User.locale`, then the co-op's default language, then `en`. Co-ops choose theirs in **Trade settings**. New member accounts start in it; accounts that already existed keep their language.
+- `SMS_EXECUTION=queue` sends through the worker; the default `inline` sends in the request, which also works on Vercel. The worker (or the daily job on Vercel) sends what waits for quiet hours to end and retries failures.
+- `SMS_PROVIDER=http` is a generic JSON gateway; adapt `server/notify/providers.ts` to the aggregator you choose.
+- About 30 less common messages are still written in the code instead of being templates.

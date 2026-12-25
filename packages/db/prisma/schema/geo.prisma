@@ -17,6 +17,7 @@ model District {
   organizations Organization[]
   agroDealers   AgroDealer[]
   marketSellers MarketSeller[]
+  triggerEvents TriggerEvent[]
 }
 
 model Chiefdom {

@@ -7,6 +7,7 @@ import { addToCart, getCart, mergeGuestCart } from "@/server/market/cart";
 import { searchProducts } from "@/server/market/catalogue";
 import { placeOrders } from "@/server/market/checkout";
 import {
+  adminListOrders,
   advanceOrder,
   completeWithCode,
   customerCancelOrder,
@@ -15,12 +16,20 @@ import {
   pickupCodeHash,
   simulatePayment,
 } from "@/server/market/orders";
-import { createProduct, setProductStatus } from "@/server/market/products";
+import {
+  adminListProducts,
+  createProduct,
+  setProductHidden,
+  setProductStatus,
+} from "@/server/market/products";
 import { saveShop, setSellerStatus } from "@/server/market/sellers";
 import { addStockFromBatch, adjustStock, availableKgFromBatch } from "@/server/market/stock";
 import { approveBatch, submitBatch } from "@/server/trade/batches";
 import { recordPurchase } from "@/server/trade/purchases";
 import { setPrice } from "@/server/trade/settings";
+import { getAddress } from "@/server/market/address";
+import { requestStockAlert } from "@/server/market/alerts";
+import { addOrderItemToShop, resaleItems } from "@/server/market/resale";
 import { smsOutbox } from "@/server/sms";
 import {
   type Ref,
@@ -362,5 +371,120 @@ describe("AgriLink Market (module 14)", () => {
     await customerCancelOrder(b, o2.ref, "Changed my mind");
     const p = await prisma.marketProduct.findUniqueOrThrow({ where: { id: dealer.product.id } });
     expect([p.stockQty.toString(), p.heldQty.toString()]).toEqual(["7", "3"]);
+  });
+});
+
+describe("AgriLink Market — back in stock, resale, address, admin (module 14)", () => {
+  it("tells people once when a sold-out product is back", async () => {
+    const dealer = await dealerShop();
+    const buyer = await customer();
+    await expect(requestStockAlert(buyer.userId, dealer.product.id)).rejects.toThrow(/in stock/);
+    await adjustStock(dealer.actor, {
+      productId: dealer.product.id,
+      type: "ADJUST",
+      qty: -10,
+      note: "damaged",
+    });
+    await requestStockAlert(buyer.userId, dealer.product.id);
+    await requestStockAlert(buyer.userId, dealer.product.id);
+    const told = () =>
+      smsOutbox().filter((m) => m.to === buyer.phone && m.body.includes("back in stock")).length;
+    await setProductStatus(dealer.actor, dealer.product.id, "PAUSED");
+    await adjustStock(dealer.actor, { productId: dealer.product.id, type: "RESTOCK", qty: 5 });
+    expect(told()).toBe(0); // not on sale yet
+    await setProductStatus(dealer.actor, dealer.product.id, "ACTIVE");
+    expect(told()).toBe(1);
+    await adjustStock(dealer.actor, { productId: dealer.product.id, type: "RESTOCK", qty: 5 });
+    expect(told()).toBe(1);
+  });
+
+  it("a dealer sells produce from a completed co-op order once, with its origin", async () => {
+    const coop = await coopWithRice();
+    await addStockFromBatch(coop.staff, {
+      productId: coop.product.id,
+      batchId: coop.batchId,
+      qty: 10,
+    });
+    await setProductStatus(coop.coopAdmin, coop.product.id, "ACTIVE");
+    const dealer = await dealerShop();
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: dealer.actor.userId } });
+    const shopper: MarketUser = {
+      userId: u.id,
+      name: u.name,
+      phone: u.phone,
+      locale: "en",
+      role: "AGRO_DEALER",
+      orgId: dealer.org.id,
+      orgName: dealer.org.name,
+      canBuyForOrg: true,
+    };
+    await addToCart({ userId: u.id }, { productId: coop.product.id, qty: 4 });
+    const { groupRef } = await placeOrders(shopper, {
+      idempotencyKey: key(),
+      customerName: "Makeni Agro",
+      customerPhone: u.phone,
+      buyForOrg: true,
+      sellers: [
+        {
+          sellerId: coop.shop.id,
+          fulfilment: "DELIVERY",
+          payMethod: "TENKIPAY",
+          deliveryDistrictId: ref.districtId,
+          deliveryAddress: "12 Lunsar Road, Makeni",
+        },
+      ],
+    });
+    // The first delivery address is remembered.
+    expect(await getAddress(u.id)).toMatchObject({ address: "12 Lunsar Road, Makeni" });
+    const order = await prisma.marketOrder.findFirstOrThrow({ where: { groupRef } });
+    expect(await resaleItems(dealer.actor, order.ref)).toHaveLength(0);
+    await simulatePayment(shopper, order.ref);
+    const code = /code is (\d{6})/.exec(
+      smsOutbox()
+        .filter((m) => m.to === u.phone && m.body.includes("pickup code"))
+        .at(-1)!.body,
+    )![1]!;
+    await completeWithCode(coop.staff, order.ref, { code });
+
+    const [item] = await resaleItems(dealer.actor, order.ref);
+    const add = () =>
+      addOrderItemToShop(dealer.actor, { orderRef: order.ref, itemId: item!.id, priceLe: "450" });
+    const results = await Promise.allSettled([add(), add()]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const listing = await prisma.marketProduct.findFirstOrThrow({
+      where: { sellerId: dealer.shop.id, kind: "PRODUCE" },
+    });
+    expect(listing).toMatchObject({ status: "DRAFT", sourceSummary: { farmers: 1 } });
+    expect(listing.stockQty.toString()).toBe("4");
+    // Another dealer can't use the order.
+    const other = await dealerShop();
+    expect(await resaleItems(other.actor, order.ref)).toHaveLength(0);
+  });
+
+  it("admin finds and hides listings, and filters orders by shop and day", async () => {
+    const dealer = await dealerShop();
+    const find = async (state: string) =>
+      (await adminListProducts(admin, { q: "npk", state })).products.length;
+    expect([await find("active"), await find("hidden")]).toEqual([1, 0]);
+    await setProductHidden(admin, dealer.product.id, "Wrong photo");
+    expect([await find("active"), await find("hidden")]).toEqual([0, 1]);
+    await expect(adminListProducts(dealer.actor)).rejects.toThrow();
+    await setProductHidden(admin, dealer.product.id, null);
+    await setProductStatus(dealer.actor, dealer.product.id, "ACTIVE");
+    const buyer = await customer();
+    await addToCart({ userId: buyer.userId }, { productId: dealer.product.id, qty: 1 });
+    await placeOrders(buyer, {
+      idempotencyKey: key(),
+      customerName: "Hawa Conteh",
+      customerPhone: buyer.phone,
+      sellers: [{ sellerId: dealer.shop.id, fulfilment: "PICKUP", payMethod: "CASH_ON_PICKUP" }],
+    });
+    const today = new Date(new Date().toISOString().slice(0, 10));
+    const yesterday = new Date(today.getTime() - 86_400_000);
+    const count = async (f: Parameters<typeof adminListOrders>[1]) =>
+      (await adminListOrders(admin, f)).orders.length;
+    expect(await count({ sellerId: dealer.shop.id, from: today, to: today })).toBe(1);
+    expect(await count({ to: yesterday })).toBe(0);
+    expect(await count({ sellerId: "someone-else" })).toBe(0);
   });
 });

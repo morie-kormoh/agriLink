@@ -82,6 +82,22 @@ describe("registerFarmer", () => {
     expect(await prisma.farmer.count()).toBe(1);
   });
 
+  it("starts a new account in the co-op's language and sends the welcome SMS in it", async () => {
+    const { actor, org } = await makeOrgWithMember("COOPERATIVE", "AGENT");
+    await prisma.cooperative.upsert({
+      where: { orgId: org.id },
+      create: { orgId: org.id, defaultLocale: "kri" },
+      update: { defaultLocale: "kri" },
+    });
+    const input = farmerInput(ref);
+    const r = await registerFarmer(actor, input);
+    const user = await prisma.user.findUniqueOrThrow({ where: { phone: input.phone } });
+    expect(user.locale).toBe("kri");
+    const sms = await prisma.notification.findFirstOrThrow({ where: { phone: input.phone } });
+    expect(sms.locale).toBe("kri");
+    expect(sms.renderedBody).toContain(r.farmer.agrilinkId);
+  });
+
   it("rejects a chiefdom outside the district and agents registering into another co-op", async () => {
     const { actor } = await makeOrgWithMember("COOPERATIVE", "AGENT");
     await expect(

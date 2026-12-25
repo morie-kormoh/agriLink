@@ -8,7 +8,17 @@ const schema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 characters"),
   INTERNAL_API_TOKEN: z.string().min(8).default("change-me-internal-token"),
-  SMS_PROVIDER: z.enum(["console", "memory", "queue"]).default("console"),
+  /** Gateway: console (log only), memory (tests), http (real aggregator). "queue" = console + SMS_EXECUTION=queue */
+  SMS_PROVIDER: z.enum(["console", "memory", "queue", "http"]).default("console"),
+  /** inline = send at once; queue = apps/worker sends (needs Redis) */
+  SMS_EXECUTION: z.enum(["inline", "queue"]).default("inline"),
+  SMS_API_URL: z.string().url().optional(),
+  SMS_API_KEY: z.string().optional(),
+  SMS_SENDER_ID: z.string().max(11).default("AgriLink"),
+  /** The aggregator sends this with delivery reports and incoming SMS */
+  SMS_WEBHOOK_SECRET: z.string().min(16).optional(),
+  /** Short code people dial, shown in SMS and in the simulator */
+  USSD_CODE: z.string().default("*789#"),
   RATE_LIMIT_STORE: z.enum(["redis", "memory"]).default("redis"),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default("us-east-1"),
@@ -30,7 +40,9 @@ let cached: Env | null = null;
 /** Validated environment (lazy, so `next build` works without secrets). */
 export function env(): Env {
   if (!cached) {
-    const parsed = schema.safeParse(process.env);
+    // A blank line in .env ("KEY=") means "not set", so optional values and defaults still work.
+    const set = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+    const parsed = schema.safeParse(set);
     if (!parsed.success) {
       const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
       throw new Error(`Invalid environment: ${issues}. See .env.example at the repo root.`);

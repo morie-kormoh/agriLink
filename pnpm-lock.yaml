@@ -35,6 +35,9 @@ importers:
       '@agrilink/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@agrilink/ussd-menu':
+        specifier: workspace:*
+        version: link:../../packages/ussd-menu
       '@agrilink/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -47,6 +50,9 @@ importers:
       fastify:
         specifier: ^5.6.1
         version: 5.12.8
+      ioredis:
+        specifier: ^5.8.0
+        version: 5.11.1
     devDependencies:
       '@agrilink/config':
         specifier: workspace:*
@@ -84,6 +90,9 @@ importers:
       '@agrilink/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@agrilink/ussd-menu':
+        specifier: workspace:*
+        version: link:../../packages/ussd-menu
       '@agrilink/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -409,6 +418,31 @@ importers:
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
+
+  packages/ussd-menu:
+    dependencies:
+      '@agrilink/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@agrilink/validation':
+        specifier: workspace:*
+        version: link:../validation
+    devDependencies:
+      '@agrilink/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^22.18.0
+        version: 22.20.5
+      eslint:
+        specifier: ^9.36.0
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/validation:
     dependencies:

@@ -4,6 +4,7 @@ import { stockAdjustSchema, stockFromBatchSchema } from "@agrilink/validation";
 import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
+import { sendStockAlerts } from "./alerts";
 import { requireShop } from "./sellers";
 
 /**
@@ -100,7 +101,7 @@ export async function addStockFromBatch(
   const shop = await requireShop(actor);
   if (shop.kind !== "COOPERATIVE")
     throw new AppError("VALIDATION", "Only co-ops add stock from purchase batches.");
-  return prisma.$transaction(async (tx) => {
+  const move = await prisma.$transaction(async (tx) => {
     // One batch at a time, so two officers can't both take the last bags.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`market-batch:${data.batchId}`}))`;
     const product = await tx.marketProduct.findUnique({ where: { id: data.productId } });
@@ -146,6 +147,8 @@ export async function addStockFromBatch(
     });
     return move;
   });
+  await sendStockAlerts([data.productId]);
+  return move;
 }
 
 /** Dealer restock, or an adjustment (damaged, counted wrong). Co-ops may only reduce. */
@@ -170,7 +173,7 @@ export async function adjustStock(
     );
   if (data.type === "ADJUST" && !data.note)
     throw new AppError("VALIDATION", "Say why the stock changed.");
-  return prisma.$transaction(async (tx) => {
+  const move = await prisma.$transaction(async (tx) => {
     const product = await tx.marketProduct.findUnique({ where: { id: data.productId } });
     if (!product || product.sellerId !== shop.id) throw notFound("Product");
     if (qty.isNegative()) {
@@ -206,4 +209,6 @@ export async function adjustStock(
     });
     return move;
   });
+  await sendStockAlerts([data.productId]);
+  return move;
 }

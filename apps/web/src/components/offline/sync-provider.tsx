@@ -64,9 +64,8 @@ export function SyncProvider({
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .catch((e) => console.warn("SW registration failed", e));
+      // Registered in the root layout; here it saves the agent's pages for use without a connection.
+      void navigator.serviceWorker.ready.then((r) => r.active?.postMessage("keep-agent"));
     }
     // Cache reference data for offline forms.
     if (navigator.onLine) {

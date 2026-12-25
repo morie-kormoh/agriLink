@@ -6,7 +6,7 @@ import { audit } from "../audit";
 import { randomToken, sha256 } from "../crypto";
 import { env } from "../env";
 import { AppError, forbidden } from "../errors";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -67,11 +67,7 @@ export async function inviteMember(
   });
 
   const url = `${env().APP_URL}/invite/${token}`;
-  await sendSms(
-    input.phone,
-    `AgriLink: you've been invited to join ${org.name}. Open ${url} to accept (valid 7 days).`,
-    "invite",
-  );
+  await notify({ phone: input.phone, template: "account.invite", vars: { org: org.name, url } });
   return { invitationId: invitation.id, url };
 }
 

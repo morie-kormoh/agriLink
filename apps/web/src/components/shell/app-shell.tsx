@@ -12,6 +12,8 @@ import { LanguageSwitcher } from "./language-switcher";
 import { MobileNav, type NavItem } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 import { OnlineBadge } from "./online-badge";
+import { unreadCount } from "@/server/notify/service";
+import { NotificationBell } from "@/components/notifications/bell";
 import { UserMenu } from "./user-menu";
 
 /** Portal chrome: sidebar (desktop), sheet menu (mobile), top bar with language + user menu. */
@@ -29,7 +31,10 @@ export async function AppShell({
   topbarExtra?: React.ReactNode;
 }) {
   const t = await getTranslations();
-  const contexts = await listContexts(current.user.id);
+  const [contexts, unread] = await Promise.all([
+    listContexts(current.user.id),
+    unreadCount(current.user.id),
+  ]);
   const roleLabel = t(`roles.${current.actor.role}`);
   const isFarmer = current.actor.role === "FARMER";
   const isAdmin = current.actor.role === "SUPER_ADMIN";
@@ -53,7 +58,7 @@ export async function AppShell({
       >
         <Link
           href="/"
-          className="border-sidebar-border font-display flex h-16 items-center gap-2.5 border-b px-5 text-lg font-bold text-white"
+          className="border-sidebar-border font-display flex h-16 shrink-0 items-center gap-2.5 border-b px-5 text-lg font-bold text-white"
         >
           <BrandMark className="size-8" />
           AgriLink
@@ -61,7 +66,7 @@ export async function AppShell({
         <div className="text-sidebar-foreground/70 px-5 pt-4 pb-2 text-sm font-semibold">
           {title}
         </div>
-        <nav className="flex flex-1 flex-col gap-1 px-3">
+        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
           {items.map((item) => (
             <NavLink key={item.href} {...item} />
           ))}
@@ -84,7 +89,8 @@ export async function AppShell({
           <div className="ml-auto flex items-center gap-2">
             {topbarExtra}
             <OnlineBadge />
-            <LanguageSwitcher className="w-auto" />
+            <NotificationBell initial={unread} />
+            <LanguageSwitcher short className="w-auto" />
             <UserMenu
               name={current.user.name ?? formatSlPhone(current.user.phone)}
               phone={formatSlPhone(current.user.phone)}

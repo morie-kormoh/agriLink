@@ -15,7 +15,7 @@ import { resetDemo } from "@/server/demo/reset";
 import { type ActionResult, AppError, toActionError } from "@/server/errors";
 import { requestMeta } from "@/server/request";
 
-/** Demo only: one-click sign-in as one of the five story personas (no OTP). */
+/** Demo only: one-click sign-in as one of the demo personas (no OTP). */
 export async function demoSignInAction(key: string): Promise<ActionResult<{ redirectTo: string }>> {
   try {
     if (!isDemoMode())

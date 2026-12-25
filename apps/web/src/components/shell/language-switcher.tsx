@@ -8,7 +8,14 @@ import { LOCALES, LOCALE_LABELS } from "@agrilink/i18n";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@agrilink/ui/components/select";
 import { setLocaleAction } from "@/app/actions/auth";
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({
+  className,
+  short = false,
+}: {
+  className?: string;
+  /** Only "EN" / "KRI" on phones, where the header has little room. */
+  short?: boolean;
+}) {
   const locale = useLocale();
   const t = useTranslations("common");
   const router = useRouter();
@@ -27,7 +34,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     >
       <SelectTrigger size="sm" className={className} aria-label={t("language")}>
         <LanguagesIcon className="size-4" />
-        <span>{LOCALE_LABELS[locale as keyof typeof LOCALE_LABELS] ?? locale}</span>
+        <span className={short ? "hidden sm:inline" : undefined}>
+          {LOCALE_LABELS[locale as keyof typeof LOCALE_LABELS] ?? locale}
+        </span>
+        {short ? <span className="uppercase sm:hidden">{locale}</span> : null}
       </SelectTrigger>
       <SelectContent>
         {LOCALES.map((l) => (

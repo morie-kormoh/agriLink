@@ -37,7 +37,7 @@ export function MobileNav({ items, title }: { items: NavItem[]; title: string })
         <SheetHeader className="border-sidebar-border border-b">
           <SheetTitle className="text-sidebar-foreground">{title}</SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 p-3">
+        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
           {items.map((item) => (
             <NavLink key={item.href} {...item} onNavigate={() => setOpen(false)} />
           ))}

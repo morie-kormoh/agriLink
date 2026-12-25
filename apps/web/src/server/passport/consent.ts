@@ -19,13 +19,19 @@ import {
   lenderOrgId,
   scopedFarmer,
 } from "../finance/common";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 export const REQUEST_TTL_DAYS = 30;
-const SCOPE_TEXT: Record<ConsentScope, string> = {
-  PASSPORT_SUMMARY: "your AgriLink score",
-  PASSPORT_DETAILED: "your AgriLink passport (score, sales, savings and repayments)",
-  RECORDS_FULL: "your AgriLink passport and all your farm records",
+const SCOPE_TEXT: Record<ConsentScope, { en: string; kri: string }> = {
+  PASSPORT_SUMMARY: { en: "your AgriLink score", kri: "yu AgriLink skɔ" },
+  PASSPORT_DETAILED: {
+    en: "your AgriLink passport (score, sales, savings and repayments)",
+    kri: "yu AgriLink paspɔt (skɔ, sɛl, sev ɛn pe-bak)",
+  },
+  RECORDS_FULL: {
+    en: "your AgriLink passport and all your farm records",
+    kri: "yu AgriLink paspɔt ɛn ɔl yu fam rɛkɔd",
+  },
 };
 
 function addMonths(d: Date, months: number) {
@@ -85,11 +91,18 @@ export async function requestConsent(actor: Actor, input: RequestConsentInput) {
     });
     return r;
   });
-  await sendSms(
-    farmer.phone,
-    `AgriLink: ${org.name} wants to see ${SCOPE_TEXT[data.scope]} to ${data.purpose} for ${data.durationMonths} months. Open AgriLink to accept or decline. Ref ${request.ref}`,
-    "general",
-  );
+  await notify({
+    phone: farmer.phone,
+    template: "consent.request",
+    vars: {
+      org: org.name,
+      scope: SCOPE_TEXT[data.scope],
+      purpose: data.purpose,
+      months: data.durationMonths,
+      ref: request.ref,
+    },
+    dedupeKey: `consent.request:${request.ref}`,
+  });
   return {
     request,
     farmer: { agrilinkId: farmer.agrilinkId, phone: maskPhone(farmer.phone) },
@@ -117,6 +130,7 @@ export async function respondConsent(
   actor: Actor,
   id: string,
   input: z.input<typeof respondConsentSchema>,
+  via: "APP" | "USSD" = "APP",
 ) {
   const data = respondConsentSchema.parse(input);
   const c = await consentForFarmer(actor, id);
@@ -138,12 +152,12 @@ export async function respondConsent(
             grantedAt: now,
             respondedAt: now,
             expiresAt: addMonths(now, c.durationMonths),
-            channel: actor.role === "FARMER" ? "APP" : "AGENT_ASSISTED",
+            channel: actor.role === "FARMER" ? via : "AGENT_ASSISTED",
           }
         : {
             status: "DECLINED",
             respondedAt: now,
-            channel: actor.role === "FARMER" ? "APP" : "AGENT_ASSISTED",
+            channel: actor.role === "FARMER" ? via : "AGENT_ASSISTED",
           },
     });
     if (claimed.count !== 1)

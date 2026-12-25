@@ -20,7 +20,7 @@ import type { z } from "zod";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 /**
  * Group savings (VSLA / Osusu) — module 06. The group's cash stays with the group (or its mobile money
@@ -325,11 +325,11 @@ export async function recordPayout(
       });
       return payout;
     });
-    await sendSms(
-      recipient.farmer.phone,
-      `AgriLink: ${g.name} paid you the period ${data.periodNo} pot of ${formatLe(amount.toFixed(2))}.`,
-      "general",
-    );
+    await notify({
+      phone: recipient.farmer.phone,
+      template: "group.payout",
+      vars: { group: g.name, period: data.periodNo, amount: formatLe(amount.toFixed(2)) },
+    });
     return p;
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
@@ -353,11 +353,11 @@ export async function sendGroupStatements(actor: Actor, groupId: string) {
   });
   for (const m of members) {
     const t = totals.find((x) => x.farmerId === m.farmerId)?._sum.amountLe ?? new Prisma.Decimal(0);
-    await sendSms(
-      m.farmer.phone,
-      `AgriLink ${g.name}: your total savings this cycle is ${formatLe(t.toFixed(2))}.`,
-      "general",
-    );
+    await notify({
+      phone: m.farmer.phone,
+      template: "group.statement",
+      vars: { group: g.name, amount: formatLe(t.toFixed(2)) },
+    });
   }
   await prisma.$transaction((tx) =>
     audit(tx, {

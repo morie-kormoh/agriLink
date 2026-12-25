@@ -3,6 +3,9 @@ import {
   BanknoteIcon,
   BookOpenTextIcon,
   CalendarRangeIcon,
+  FileTextIcon,
+  MessageSquareTextIcon,
+  SmartphoneIcon,
   CoinsIcon,
   NotebookPenIcon,
   PackageIcon,
@@ -34,6 +37,15 @@ import {
   ReceiptIcon,
   UsersRoundIcon,
   ShoppingBasketIcon,
+  UmbrellaIcon,
+  CloudRainIcon,
+  SproutIcon,
+  HandshakeIcon,
+  ChartColumnIcon,
+  HandHeartIcon,
+  WalletIcon,
+  GlobeIcon,
+  MessageCircleIcon,
 } from "lucide-react";
 import type { Role } from "@agrilink/db/enums";
 import { ROLE_HOME } from "@agrilink/validation/permissions";
@@ -69,6 +81,11 @@ const MVP_MENU: Partial<Record<Role, string[]>> = {
 /** Navigation per role (portal). */
 export async function navFor(role: Role): Promise<{ title: string; items: NavItem[] }> {
   const full = await fullNavFor(role);
+  // Everyone can write to the AgriLink team; admins have the inbox in their own list.
+  if (role !== "SUPER_ADMIN") {
+    const t = await getTranslations("nav");
+    full.items.push({ href: "/messages", label: t("messages"), icon: <MessageCircleIcon /> });
+  }
   const allow = isMvpMode() ? MVP_MENU[role] : undefined;
   return allow ? { ...full, items: full.items.filter((i) => allow.includes(i.href)) } : full;
 }
@@ -82,6 +99,7 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
         title,
         items: [
           { href: "/agent", label: t("nav.dashboard"), icon: <LayoutDashboardIcon />, exact: true },
+          { href: "/agent/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> },
           { href: "/agent/farmers/new", label: t("nav.registerFarmer"), icon: <UserPlusIcon /> },
           { href: "/agent/farmers", label: t("nav.farmers"), icon: <UsersIcon />, exact: true },
           { href: "/agent/sync", label: t("nav.sync"), icon: <RefreshCwIcon /> },
@@ -94,6 +112,9 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
         title,
         items: [
           { href: "/coop", label: t("nav.dashboard"), icon: <LayoutDashboardIcon />, exact: true },
+          ...(admin
+            ? [{ href: "/coop/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> }]
+            : []),
           { href: "/coop/members", label: t("nav.members"), icon: <UsersIcon />, exact: true },
           { href: "/coop/members/new", label: t("nav.registerFarmer"), icon: <UserPlusIcon /> },
           { href: "/coop/collections/new", label: t("nav.recordPurchase"), icon: <ScaleIcon /> },
@@ -107,6 +128,9 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/coop/seasons", label: t("nav.seasons"), icon: <CalendarRangeIcon /> },
           { href: "/coop/groups", label: t("nav.groups"), icon: <UsersRoundIcon /> },
           { href: "/coop/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
+          { href: "/coop/campaigns", label: t("nav.campaigns"), icon: <SproutIcon /> },
+          { href: "/coop/pledges", label: t("nav.pledges"), icon: <HandHeartIcon /> },
+          { href: "/coop/repayments", label: t("nav.repayments"), icon: <WalletIcon /> },
           ...(admin
             ? [
                 { href: "/coop/disputes", label: t("nav.disputes"), icon: <ShieldAlertIcon /> },
@@ -129,6 +153,8 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
         title,
         items: [
           { href: "/admin", label: t("nav.dashboard"), icon: <LayoutDashboardIcon />, exact: true },
+          { href: "/admin/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> },
+          { href: "/admin/messages", label: t("nav.messages"), icon: <MessageCircleIcon /> },
           { href: "/admin/farmers", label: t("nav.farmers"), icon: <UsersIcon /> },
           { href: "/admin/users", label: t("nav.users"), icon: <UserCogIcon /> },
           { href: "/admin/organizations", label: t("nav.organizations"), icon: <Building2Icon /> },
@@ -136,6 +162,15 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/admin/reconciliation", label: t("nav.reconciliation"), icon: <CoinsIcon /> },
           { href: "/admin/dealers", label: t("nav.dealers"), icon: <ShopIcon /> },
           { href: "/admin/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
+          { href: "/admin/partners", label: t("nav.partners"), icon: <HandshakeIcon /> },
+          { href: "/admin/insurance", label: t("nav.insurance"), icon: <UmbrellaIcon /> },
+          { href: "/admin/campaigns", label: t("nav.campaigns"), icon: <SproutIcon /> },
+          { href: "/admin/pledges", label: t("nav.pledges"), icon: <HandHeartIcon /> },
+          { href: "/admin/repayments", label: t("nav.repayments"), icon: <WalletIcon /> },
+          { href: "/admin/notifications", label: t("nav.smsLog"), icon: <MessageSquareTextIcon /> },
+          { href: "/admin/templates", label: t("nav.templates"), icon: <FileTextIcon /> },
+          { href: "/admin/ussd", label: t("nav.ussd"), icon: <SmartphoneIcon /> },
+          { href: "/admin/site", label: t("nav.website"), icon: <GlobeIcon /> },
           { href: "/admin/audit", label: t("nav.audit"), icon: <ScrollTextIcon /> },
           { href: "/api/v1/docs", label: t("nav.apiDocs"), icon: <BookOpenTextIcon /> },
         ],
@@ -151,6 +186,7 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
           { href: "/farmer/savings", label: t("nav.savings"), icon: <PiggyBankIcon /> },
           { href: "/farmer/passport", label: t("nav.passport"), icon: <GaugeIcon /> },
           { href: "/farmer/loans", label: t("nav.loans"), icon: <HandCoinsIcon /> },
+          { href: "/farmer/insurance", label: t("nav.insurance"), icon: <UmbrellaIcon /> },
           { href: "/settings/security", label: t("nav.security"), icon: <ShieldCheckIcon /> },
         ],
       };
@@ -161,6 +197,9 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
         title,
         items: [
           { href: "/buyer", label: t("nav.dashboard"), icon: <LayoutDashboardIcon />, exact: true },
+          ...(admin
+            ? [{ href: "/buyer/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> }]
+            : []),
           { href: "/buyer/collections/new", label: t("nav.recordPurchase"), icon: <ScaleIcon /> },
           {
             href: "/buyer/collections",
@@ -193,12 +232,17 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
             icon: <LayoutDashboardIcon />,
             exact: true,
           },
+          ...(admin
+            ? [{ href: "/lender/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> }]
+            : []),
           { href: "/lender/applications", label: t("nav.applications"), icon: <InboxIcon /> },
           { href: "/lender/loans", label: t("nav.allLoans"), icon: <HandCoinsIcon /> },
           { href: "/lender/farmers", label: t("nav.lenderFarmers"), icon: <UsersIcon /> },
           { href: "/lender/consents", label: t("nav.consents"), icon: <ConsentIcon /> },
           { href: "/lender/products", label: t("nav.products"), icon: <PackageSearchIcon /> },
           { href: "/lender/savings", label: t("nav.custodian"), icon: <PiggyBankIcon /> },
+          { href: "/lender/campaigns", label: t("nav.campaigns"), icon: <SproutIcon /> },
+          { href: "/lender/repayments", label: t("nav.repayments"), icon: <WalletIcon /> },
           ...(admin
             ? [
                 { href: "/lender/settings", label: t("nav.institution"), icon: <LandmarkIcon /> },
@@ -218,11 +262,44 @@ async function fullNavFor(role: Role): Promise<{ title: string; items: NavItem[]
             icon: <LayoutDashboardIcon />,
             exact: true,
           },
+          { href: "/dealer/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> },
           { href: "/dealer/redeem", label: t("nav.redeem"), icon: <TicketIcon /> },
           { href: "/dealer/catalogue", label: t("nav.catalogue"), icon: <PackageIcon /> },
           { href: "/dealer/settlements", label: t("nav.settlements"), icon: <ReceiptIcon /> },
           { href: "/dealer/market", label: t("nav.market"), icon: <ShoppingBasketIcon /> },
           { href: "/dealer/profile", label: t("nav.shopProfile"), icon: <ShopIcon /> },
+        ],
+      };
+    case "INSURER":
+      return {
+        title,
+        items: [
+          {
+            href: "/insurer",
+            label: t("nav.dashboard"),
+            icon: <LayoutDashboardIcon />,
+            exact: true,
+          },
+          { href: "/insurer/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> },
+          { href: "/insurer/readings", label: t("nav.readings"), icon: <CloudRainIcon /> },
+          { href: "/insurer/policies", label: t("nav.policies"), icon: <UmbrellaIcon /> },
+          { href: "/insurer/settings", label: t("nav.payoutAccount"), icon: <LandmarkIcon /> },
+        ],
+      };
+    case "FUNDING_PARTNER":
+      return {
+        title,
+        items: [
+          {
+            href: "/partner",
+            label: t("nav.dashboard"),
+            icon: <LayoutDashboardIcon />,
+            exact: true,
+          },
+          { href: "/partner/campaigns", label: t("nav.campaigns"), icon: <SproutIcon /> },
+          { href: "/partner/pledges", label: t("nav.pledges"), icon: <HandHeartIcon /> },
+          { href: "/partner/repayments", label: t("nav.repayments"), icon: <WalletIcon /> },
+          { href: "/partner/analytics", label: t("nav.analytics"), icon: <ChartColumnIcon /> },
         ],
       };
     default: {

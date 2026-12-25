@@ -1,0 +1,67 @@
+// Module 10 — Notifications
+
+enum NotificationChannel {
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  SUPPRESSED
+}
+
+enum NotificationCategory {
+  /// Receipts, codes, consent requests: sent at any hour
+  TRANSACTIONAL
+  /// Reminders and tips: quiet hours and at most one a day per phone
+  REMINDER
+}
+
+/// An admin's edit of a built-in template (packages/i18n/src/templates.ts). No row = built-in text.
+model NotificationTemplate {
+  id          String   @id @default(cuid())
+  key         String
+  locale      String
+  body        String
+  updatedById String
+  updatedAt   DateTime @updatedAt
+
+  @@unique([key, locale])
+}
+
+model Notification {
+  id           String               @id @default(cuid())
+  userId       String?
+  user         User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone        String?
+  channel      NotificationChannel
+  category     NotificationCategory @default(TRANSACTIONAL)
+  templateKey  String
+  locale       String
+  /// What was sent. One-time codes and private links are masked after sending.
+  renderedBody String
+  /// Holds a code or private link: masked once final and can't be resent
+  sensitive    Boolean              @default(false)
+  /// In-app: page to open
+  href         String?
+  status       NotificationStatus   @default(QUEUED)
+  segments     Int?
+  provider     String?
+  providerRef  String?
+  attempts     Int                  @default(0)
+  error        String?
+  /// e.g. payment.receipt:PAY-000123 — a replayed event never sends twice
+  dedupeKey    String?              @unique
+  sendAfter    DateTime             @default(now())
+  sentAt       DateTime?
+  readAt       DateTime?
+  createdAt    DateTime             @default(now())
+
+  @@index([status, sendAfter])
+  @@index([userId, channel, createdAt])
+  @@index([phone, createdAt])
+  @@index([provider, providerRef])
+}

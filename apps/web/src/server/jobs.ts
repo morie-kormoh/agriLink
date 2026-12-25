@@ -1,10 +1,15 @@
 import "server-only";
+import { closeUssdSessions } from "./channel/sessions";
 import { expireVouchers } from "./credit/vouchers";
 import { runArrearsJob } from "./credit/loans";
 import { expireConsents } from "./passport/consent";
 import { expireUnpaid } from "./market/orders";
 import { recomputeAllScores } from "./passport/service";
 import { reconcileTenkiPayAccounts } from "./payments/service";
+import { runCampaignJob } from "./funding/campaigns";
+import { payClaims } from "./insurance/claims";
+import { runPolicyJob } from "./insurance/policies";
+import { deliverDue } from "./notify/service";
 import { runScheduledReleases } from "./savings/service";
 
 /**
@@ -20,6 +25,14 @@ export const JOBS = {
   "payments-reconcile": () => reconcileTenkiPayAccounts(),
   // AgriLink Market: release stock of unpaid orders (run every 5 minutes where the host allows it).
   "market-expire-holds": (now: Date) => expireUnpaid(now),
+  // SMS retries and reminders waiting for the morning (worker: every minute).
+  "sms-due": (now: Date) => deliverDue(now),
+  // Dropped USSD sessions and expired simulator state.
+  "ussd-cleanup": (now: Date) => closeUssdSessions(now),
+  // Module 12: cover that lapses or ends, waiting refunds and claims, campaigns that close.
+  "insurance-policies": (now: Date) => runPolicyJob(now),
+  "insurance-claims": () => payClaims(),
+  "campaigns-close": (now: Date) => runCampaignJob(now),
 } as const;
 
 export type JobName = keyof typeof JOBS;
@@ -40,6 +53,11 @@ export async function runDailyJobs(now = new Date()) {
     "savings-releases",
     "payments-reconcile",
     "market-expire-holds",
+    "sms-due",
+    "ussd-cleanup",
+    "insurance-policies",
+    "insurance-claims",
+    "campaigns-close",
   ] as const)
     out[name] = await JOBS[name](now);
   return out;

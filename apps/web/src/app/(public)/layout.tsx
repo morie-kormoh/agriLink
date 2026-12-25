@@ -46,6 +46,22 @@ export default async function PublicLayout({ children }: { children: React.React
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4 pb-16">
           {children}
         </main>
+        <footer className="text-muted-foreground mx-auto w-full max-w-md px-4 pb-6 text-center text-sm">
+          <nav
+            aria-label={t("site.menu")}
+            className="flex flex-wrap justify-center gap-x-5 gap-y-2"
+          >
+            <Link href="/about" className="hover:underline">
+              {t("site.about")}
+            </Link>
+            <Link href="/faqs" className="hover:underline">
+              {t("site.faqs")}
+            </Link>
+            <Link href="/contact" className="hover:underline">
+              {t("site.contact")}
+            </Link>
+          </nav>
+        </footer>
       </div>
     </div>
   );

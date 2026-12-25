@@ -20,9 +20,10 @@ import { audit } from "../audit";
 import { issueOtpCode, verifyOtp } from "../auth/otp";
 import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
+import { cancelLoanCover, financePremium, notifyLapsed } from "../insurance/policies";
 import { createDirectPayment, dispatchPayments } from "../payments/service";
 import { hitRateLimit } from "../rate-limit";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { dealerFor } from "./dealers";
 
 const DAY = 86_400_000;
@@ -60,8 +61,12 @@ export async function issueVoucher(
   throw new Error("Could not allocate a voucher code");
 }
 
-export async function voucherSms(voucherId: string) {
-  const v = await prisma.inputVoucher.findUniqueOrThrow({ where: { id: voucherId } });
+/** Send the farmer their voucher code (on issue, and again when they ask for it on USSD). */
+export async function sendVoucherSms(voucherId: string) {
+  const v = await prisma.inputVoucher.findUniqueOrThrow({
+    where: { id: voucherId },
+    include: { farmer: { select: { phone: true } } },
+  });
   const dealers = await prisma.agroDealer.findMany({
     where: {
       verified: true,
@@ -70,10 +75,20 @@ export async function voucherSms(voucherId: string) {
     include: { org: { select: { name: true } } },
     take: 3,
   });
-  const where = dealers.length
-    ? dealers.map((d) => d.org.name).join(", ")
-    : "registered agro-dealers";
-  return `AgriLink input voucher: ${formatVoucherCode(v.code)}, ${formatLe(v.valueLe.toFixed(2))}, valid to ${v.expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} at ${where}. Show this code to the dealer. Never share the confirmation code you get by SMS with anyone else.`;
+  await notify({
+    phone: v.farmer.phone,
+    template: "voucher.issued",
+    vars: {
+      code: formatVoucherCode(v.code),
+      amount: formatLe(v.valueLe.toFixed(2)),
+      date: v.expiresAt.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
+      dealers: dealers.length ? dealers.map((d) => d.org.name).join(", ") : "any",
+    },
+  });
 }
 
 const firstNameAndInitial = (name: string) => {
@@ -182,11 +197,11 @@ export async function requestRedemptionOtp(
     );
   const otp = await issueOtpCode(v.farmer.phone, "VOUCHER_REDEEM");
   const what = lines.map((l) => `${l.name} x${l.qty}`).join(", ");
-  await sendSms(
-    v.farmer.phone,
-    `AgriLink: ${dealer.org.name} wants to use ${formatLe(amount.toFixed(2))} of your voucher for ${what}. If you agree, give them this code: ${otp}. It expires in 5 minutes.`,
-    "otp",
-  );
+  await notify({
+    phone: v.farmer.phone,
+    template: "voucher.code",
+    vars: { dealer: dealer.org.name, amount: formatLe(amount.toFixed(2)), items: what, code: otp },
+  });
   return {
     amountLe: amount.toFixed(2),
     lines,
@@ -212,7 +227,7 @@ export async function redeemVoucher(actor: Actor, input: RedeemVoucherInput) {
   const { lines, amount } = await priceItems(dealer.id, v.allowedCategories, data.items);
   await verifyOtp(v.farmer.phone, data.otp, "VOUCHER_REDEEM");
 
-  const { redemption, payment, remaining } = await prisma.$transaction(async (tx) => {
+  const { redemption, payments, remaining, lapsedId } = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "InputVoucher" WHERE id = ${v.id} FOR UPDATE`;
     const fresh = await tx.inputVoucher.findUniqueOrThrow({ where: { id: v.id } });
     if (fresh.status !== "ISSUED" && fresh.status !== "PARTIALLY_REDEEMED")
@@ -243,6 +258,8 @@ export async function redeemVoucher(actor: Actor, input: RedeemVoucherInput) {
         ...(left.lte(0) ? { closedAt: new Date() } : {}),
       },
     });
+    const extraPayments: string[] = [];
+    let coverLapsed: string | null = null;
     if (fresh.loanId) {
       // The farmer owes what was actually spent plus its share of the fee.
       await tx.$queryRaw`SELECT id FROM "Loan" WHERE id = ${fresh.loanId} FOR UPDATE`;
@@ -254,12 +271,18 @@ export async function redeemVoucher(actor: Actor, input: RedeemVoucherInput) {
         fresh.valueLe.minus(left).toFixed(2),
         loan.product.flatFeePct.toString(),
       );
-      const repaidAll = left.lte(0) && loan.repaidLe.gte(owed.totalLe);
+      // Module 12: cover the farmer chose with the loan is paid now, and only now, by the lender.
+      const cover = await financePremium(tx, loan);
+      if (cover.paymentId) extraPayments.push(cover.paymentId);
+      coverLapsed = cover.lapsedId;
+      const totalDueLe = cover.premiumLe.plus(owed.totalLe);
+      const repaidAll = left.lte(0) && loan.repaidLe.gte(totalDueLe);
       await tx.loan.update({
         where: { id: loan.id },
         data: {
           feeLe: owed.feeLe,
-          totalDueLe: owed.totalLe,
+          premiumLe: cover.premiumLe,
+          totalDueLe,
           ...(repaidAll
             ? { status: "REPAID", repaidAt: new Date() }
             : loan.status === "REPAID"
@@ -301,14 +324,25 @@ export async function redeemVoucher(actor: Actor, input: RedeemVoucherInput) {
         otpVerified: true,
       },
     });
-    return { redemption: r, payment: pay, remaining: left };
+    return {
+      redemption: r,
+      payments: [pay.id, ...extraPayments],
+      remaining: left,
+      lapsedId: coverLapsed,
+    };
   });
-  await dispatchPayments([payment.id]);
-  await sendSms(
-    v.farmer.phone,
-    `AgriLink: you used ${formatLe(amount.toFixed(2))} of your input voucher at ${dealer.org.name}. Left on voucher: ${formatLe(remaining.toFixed(2))}. Ref ${redemption.ref}`,
-    "general",
-  );
+  await dispatchPayments(payments);
+  if (lapsedId) await notifyLapsed(lapsedId);
+  await notify({
+    phone: v.farmer.phone,
+    template: "voucher.used",
+    vars: {
+      amount: formatLe(amount.toFixed(2)),
+      dealer: dealer.org.name,
+      left: formatLe(remaining.toFixed(2)),
+      ref: redemption.ref,
+    },
+  });
   await emit("voucher.redeemed", { redemptionId: redemption.id });
   return redemption;
 }
@@ -364,6 +398,7 @@ export async function expireVouchers(now = new Date()) {
             where: { id: l.id },
             data: { status: "CANCELLED", cancelledAt: now, totalDueLe: 0, feeLe: 0 },
           });
+          await cancelLoanCover(tx, l.id);
           if (l.splitRuleId)
             await tx.splitRule.update({ where: { id: l.splitRuleId }, data: { active: false } });
         } else if (l.totalDueLe && l.repaidLe.gte(l.totalDueLe)) {
@@ -382,11 +417,11 @@ export async function expireVouchers(now = new Date()) {
       });
     });
     if (v.remainingLe.gt(0)) {
-      await sendSms(
-        v.farmer.phone,
-        `AgriLink: your input voucher ${formatVoucherCode(v.code)} expired. The unused ${formatLe(v.remainingLe.toFixed(2))} is not charged to you.`,
-        "general",
-      );
+      await notify({
+        phone: v.farmer.phone,
+        template: "voucher.expired",
+        vars: { code: formatVoucherCode(v.code), amount: formatLe(v.remainingLe.toFixed(2)) },
+      });
     }
   }
   return { expired: due.length };

@@ -128,3 +128,36 @@ model Pledge {
 
 - Unit: premium and payout calculations; trigger evaluation.
 - Integration: bundled enrolment with loan; payout batch idempotency; pledge webhook handling.
+
+## 9. Implementation notes (December 2026)
+
+The software is built. **Going live still needs the contracts and approvals in §3**: the insurer and crowdfunding partner in the demo data are made up.
+
+**Partners** (`/admin/partners`): an insurer or crowdfunding partner can sell or publish only after an admin records its licence as checked. Each partner has its own webhook secret, stored encrypted and shown once.
+
+**Insurance**
+
+- Products: `/admin/insurance`. Weather index (rain) and area yield. `CREDIT_LIFE` is not offered.
+- Farmers read the terms and confirm with their PIN in the app (`/farmer/insurance`) or on USSD (Loans → Insurance). With a loan, cover is an unticked choice in the app; accepting a loan offer on USSD has no cover choice.
+- Premiums come from sales (split rule `INSURANCE_PREMIUM`), are added to the loan, or are paid with a TenkiPay link. The link does not exist in mock mode. A premium not fully paid before cover starts means no cover, and what was paid goes back.
+- Readings: one number per district and month, typed or uploaded as CSV at `/insurer/readings` with a preview of who gets paid, or sent by webhook. A trigger creates claims and pays them through module 04. **A wrong reading can't be undone once payouts have started.**
+- Reports and CSV: `/insurer`, `/insurer/policies`, `/admin/insurance`.
+
+**Crowdfunding**
+
+- Co-op drafts a campaign (`/coop/campaigns`), partner and lender both approve, then it is public at `/fund`.
+- The risk statement must be accepted before a pledge. The backer pays at the partner's checkout; AgriLink never holds the money. `/fund/checkout/[ref]` is a stand-in for the partner's page and exists only in demo mode.
+- Public pages show totals, never farmers' names. Pledges and farmer repayments have their own pages, both with filters and CSV:
+  - `/partner/pledges`, `/admin/pledges`, `/coop/pledges`: co-ops see amounts, not backers' names.
+  - `/partner/repayments`, `/admin/repayments`, `/coop/repayments`, `/lender/repayments`: the lender and AgriLink admins see each payment with the farmer; partners and co-ops see monthly totals. Co-ops don't see totals of fewer than five farmers.
+
+**Webhooks**
+
+| From    | URL                                  | Body                                                                                                                                  |
+| ------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Partner | `/api/webhooks/crowdfunding/{orgId}` | `eventId`, `type` (`pledge.confirmed`, `pledge.cancelled`, `pledge.refunded`, `pledge.repaid`), `pledgeRef`, `partnerRef`, `amountLe` |
+| Insurer | `/api/webhooks/insurance/{orgId}`    | `eventId`, `readings`: 1–200 rows (`packages/validation/src/phase2.ts`)                                                               |
+
+Headers: `x-agrilink-timestamp` (Unix seconds) and `x-agrilink-signature` = hex HMAC-SHA256 of `{timestamp}.{raw body}` with the partner's secret. Old timestamps are refused, and an `eventId` that already succeeded does nothing.
+
+**Not built:** step 11 (analytics) belongs to module 11, which has not been started.

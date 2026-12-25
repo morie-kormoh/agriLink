@@ -1,0 +1,41 @@
+// Module 09 — USSD & SMS channel
+
+/// One row per USSD session. PINs and codes are masked before they get here.
+model UssdSessionLog {
+  id         String   @id @default(cuid())
+  sessionId  String   @unique
+  phone      String
+  steps      Json // [{state, input, at}]
+  stepCount  Int      @default(0)
+  outcome    String? // COMPLETED, TIMEOUT, ERROR (null while open)
+  lastState  String?
+  durationMs Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([phone])
+  @@index([createdAt])
+  @@index([outcome, updatedAt])
+}
+
+/// Live sessions and resume drafts of the browser simulator (the gateway service uses Redis).
+model UssdSessionState {
+  key       String   @id
+  data      Json
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model InboundSms {
+  id          String    @id @default(cuid())
+  from        String
+  to          String?
+  text        String
+  providerRef String?   @unique
+  handledAs   String? // PURCHASE_ACK, KEYWORD_BAL, UNKNOWN…
+  processedAt DateTime?
+  receivedAt  DateTime  @default(now())
+
+  @@index([from, receivedAt])
+}

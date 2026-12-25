@@ -52,6 +52,34 @@ export const PERSONAS: Persona[] = [
     name: "Hawa Conteh",
     description: "Buys in AgriLink Market",
   },
+  {
+    key: "insurer",
+    phone: "+23276000070",
+    role: "INSURER",
+    name: "Salone Demo Insurance",
+    description: "Pays farmers when rain fails",
+  },
+  {
+    key: "partner",
+    phone: "+23276000071",
+    role: "FUNDING_PARTNER",
+    name: "FundSalone (demo)",
+    description: "Holds backers' money",
+  },
+  {
+    key: "programme",
+    phone: "+23276000050",
+    role: "PROGRAMME_OFFICER",
+    name: "Agriculture Office",
+    description: "Sees totals for the whole programme",
+  },
+  {
+    key: "admin",
+    phone: "+23276000001",
+    role: "SUPER_ADMIN",
+    name: "Platform admin",
+    description: "Manages users, messages and the website",
+  },
 ];
 
 export const DEMO_FARMER_PIN = "2580";
