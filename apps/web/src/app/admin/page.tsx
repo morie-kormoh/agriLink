@@ -50,7 +50,7 @@ export default async function AdminHome() {
       <section className="mb-8">
         <h2 className="text-xl font-bold">{t("admin.pipeline")}</h2>
         <p className="text-muted-foreground mb-3 text-sm">{t("admin.pipelineHint")}</p>
-        <ol className="grid gap-3 sm:grid-cols-5">
+        <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {PIPELINE.map((s) => {
             const row = stage(s);
             return (

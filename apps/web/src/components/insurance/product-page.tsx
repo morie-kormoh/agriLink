@@ -39,7 +39,7 @@ export async function InsuranceProductPage({ actor, id }: { actor: Actor; id?: s
         </Alert>
       ) : null}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <InsuranceProductForm
             id={id}
             locked={locked}

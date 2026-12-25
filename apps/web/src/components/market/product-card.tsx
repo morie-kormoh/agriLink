@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { MapPinIcon, StoreIcon, UsersIcon } from "lucide-react";
+import { StoreIcon, TruckIcon, UsersIcon } from "lucide-react";
 import { cn } from "@agrilink/ui/lib/utils";
 import { formatLe } from "@agrilink/validation";
 import type { ProductCard as Card } from "@/server/market/catalogue";
-import { CategoryIcon } from "./category-icon";
+import { ProductArt } from "./product-art";
+import { QuickAdd } from "./quick-add";
 
 type Source = { farmers?: number; districts?: string[] } | null;
 
@@ -25,7 +26,7 @@ export function ProvenanceTag({ source, className }: { source: unknown; classNam
         className,
       )}
     >
-      <UsersIcon className="text-paddy size-3.5" aria-hidden />
+      <UsersIcon className="text-paddy size-3.5 shrink-0" aria-hidden />
       {where
         ? t("fromFarmersIn", { count: s.farmers, where })
         : t("fromFarmers", { count: s.farmers })}
@@ -33,6 +34,7 @@ export function ProvenanceTag({ source, className }: { source: unknown; classNam
   );
 }
 
+/** The seller's photo, or a drawn packshot of the category when there is none. */
 export function ProductPhoto({
   id,
   photoCount,
@@ -55,65 +57,98 @@ export function ProductPhoto({
         alt={title}
         loading="lazy"
         decoding="async"
-        className={cn("bg-secondary aspect-[4/3] w-full object-cover", className)}
+        className={cn("bg-secondary aspect-square w-full object-cover", className)}
       />
     );
+  return <ProductArt icon={icon} title={title} className={className} />;
+}
+
+/** "Only n left" from this many order steps (bags, or lots of loose kilos) down. */
+const LOW_STEPS = 10;
+
+function Flag({ className, children }: { className: string; children: React.ReactNode }) {
   return (
-    <div
+    <span
       className={cn(
-        "bg-secondary text-indigo/70 grid aspect-[4/3] w-full place-items-center",
+        "absolute top-2 left-2 rounded-md px-2 py-0.5 text-xs leading-5 font-semibold",
         className,
       )}
-      aria-hidden
     >
-      <CategoryIcon name={icon} className="size-12" />
-    </div>
+      {children}
+    </span>
   );
 }
 
 export function ProductCardView({ p }: { p: Card }) {
   const t = useTranslations("market");
-  const out = p.stockQty.lte(0);
+  const out = p.stockQty.lt(p.minOrderQty);
+  const low = p.stockQty.lte(p.stepQty.times(LOW_STEPS));
   return (
-    <article className="group bg-card relative flex w-full flex-col overflow-hidden rounded-xl border">
-      <ProductPhoto id={p.id} photoCount={p.photoCount} icon={p.category.icon} title={p.title} />
-      {out ? (
-        <span className="bg-ink/85 absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white">
-          {t("soldOut")}
-        </span>
-      ) : null}
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <h3 className="text-ink line-clamp-2 leading-snug font-semibold">
+    <article className="group bg-card relative flex w-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-md">
+      <div className="relative overflow-hidden">
+        <ProductPhoto
+          id={p.id}
+          photoCount={p.photoCount}
+          icon={p.category.icon}
+          title={p.title}
+          className={cn(
+            "transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none",
+            out && "opacity-55",
+          )}
+        />
+        {out ? (
+          <Flag className="bg-ink/85 text-white">{t("soldOut")}</Flag>
+        ) : low ? (
+          <Flag className="bg-gold text-ink">{t("onlyLeft", { qty: p.stockQty.toString() })}</Flag>
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="text-ink line-clamp-2 text-[0.95rem] leading-snug font-semibold">
           <Link
             href={`/market/p/${p.slug}`}
-            className="after:absolute after:inset-0 focus-visible:underline"
+            className="group-hover:text-primary after:absolute after:inset-0 focus-visible:underline"
           >
             {p.title}
           </Link>
         </h3>
-        <p className="font-display text-ink text-xl font-bold tabular-nums">
-          {formatLe(p.priceLe)}
-          <span className="text-slate font-sans text-sm font-normal"> / {p.unit}</span>
+        <p className="text-slate flex min-w-0 items-center gap-1 text-xs">
+          <StoreIcon className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">
+            {p.seller.displayName}, {p.seller.district.name}
+          </span>
         </p>
         {p.kind === "PRODUCE" ? (
-          <ProvenanceTag source={p.sourceSummary} className="self-start" />
+          <ProvenanceTag
+            source={p.sourceSummary}
+            className="mt-0.5 self-start leading-tight max-sm:pl-2.5 max-sm:[&_svg]:hidden"
+          />
         ) : null}
-        <p className="text-slate mt-auto flex items-center gap-1 pt-1 text-xs">
-          <StoreIcon className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{p.seller.displayName}</span>
-          <MapPinIcon className="ml-1 size-3.5 shrink-0" aria-hidden />
-          <span className="shrink-0">{p.seller.district.name}</span>
-        </p>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+          <div className="min-w-0">
+            <p className="font-display text-ink text-xl leading-tight font-bold tabular-nums">
+              {formatLe(p.priceLe)}
+            </p>
+            <p className="text-slate truncate text-xs">/ {p.unit}</p>
+          </div>
+          {out ? null : (
+            <QuickAdd productId={p.id} title={p.title} qty={p.minOrderQty.toNumber()} />
+          )}
+        </div>
+        {p.seller.deliversTo.length ? (
+          <p className="text-teal flex items-center gap-1 text-xs font-semibold">
+            <TruckIcon className="size-3.5" aria-hidden /> {t("delivers")}
+          </p>
+        ) : null}
       </div>
     </article>
   );
 }
 
-export function ProductGrid({ items }: { items: Card[] }) {
+export function ProductGrid({ items, className }: { items: Card[]; className?: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+    <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4", className)}>
       {items.map((p) => (
-        <li key={p.id} className="flex">
+        <li key={p.id} className="flex min-w-0">
           <ProductCardView p={p} />
         </li>
       ))}

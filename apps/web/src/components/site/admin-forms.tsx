@@ -4,12 +4,13 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { type AboutText, type ContactDetails, FAQ_CATEGORIES } from "@agrilink/validation";
 import { Badge } from "@agrilink/ui/components/badge";
 import { Button } from "@agrilink/ui/components/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -17,6 +18,7 @@ import {
 } from "@agrilink/ui/components/card";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { toast } from "@agrilink/ui/components/sonner";
 import { Textarea } from "@agrilink/ui/components/textarea";
 import {
@@ -203,18 +205,18 @@ function FaqForm({ value, onDone }: { value: Faq; onDone?: () => void }) {
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1.5">
           <Label htmlFor={`faq-${id}-category`}>{t("category")}</Label>
-          <select
+          <NativeSelect
             id={`faq-${id}-category`}
             value={v.category}
             onChange={(e) => setV({ ...v, category: e.target.value as Faq["category"] })}
-            className="border-input bg-card min-h-10 rounded-lg border px-2"
+            className="w-56"
           >
             {FAQ_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {cat(`cat.${c}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="w-28 space-y-1.5">
           <Label htmlFor={`faq-${id}-sort`}>{t("sort")}</Label>
@@ -226,7 +228,7 @@ function FaqForm({ value, onDone }: { value: Faq; onDone?: () => void }) {
             onChange={(e) => setV({ ...v, sort: Number(e.target.value) })}
           />
         </div>
-        <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:min-h-10">
           <input
             type="checkbox"
             checked={v.published}
@@ -275,6 +277,13 @@ export function FaqEditor({ items }: { items: (Faq & { id: string })[] }) {
             {t("view")}
           </Link>
         </CardDescription>
+        {adding ? null : (
+          <CardAction>
+            <Button variant="outline" onClick={() => setAdding(true)}>
+              <PlusIcon /> {t("newFaq")}
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {adding ? (
@@ -293,29 +302,23 @@ export function FaqEditor({ items }: { items: (Faq & { id: string })[] }) {
               onDone={() => setAdding(false)}
             />
           </div>
-        ) : (
-          <Button variant="outline" onClick={() => setAdding(true)}>
-            <PlusIcon /> {t("newFaq")}
-          </Button>
-        )}
-        <div className="divide-y rounded-xl border">
+        ) : null}
+        <div className="divide-y overflow-hidden rounded-xl border">
           {items.map((f) => (
-            <details key={f.id}>
-              <summary className="cursor-pointer px-5 py-3">
-                <span className="font-semibold">{f.questionEn}</span>
-                <span className="text-muted-foreground ml-2 text-sm">
-                  {cat(`cat.${f.category}`)}
+            <details key={f.id} className="group">
+              <summary className="hover:bg-muted/50 flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <ChevronRightIcon
+                  aria-hidden
+                  className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-90"
+                />
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-semibold">{f.questionEn}</span>
+                  <span className="text-muted-foreground text-sm">{cat(`cat.${f.category}`)}</span>
+                  {f.published ? null : <Badge variant="outline">{t("hidden")}</Badge>}
+                  {f.questionKri && f.answerKri ? null : (
+                    <Badge variant="warning">{t("noKrio")}</Badge>
+                  )}
                 </span>
-                {f.published ? null : (
-                  <Badge variant="outline" className="ml-2">
-                    {t("hidden")}
-                  </Badge>
-                )}
-                {f.questionKri && f.answerKri ? null : (
-                  <Badge variant="warning" className="ml-2">
-                    {t("noKrio")}
-                  </Badge>
-                )}
               </summary>
               <FaqForm key={JSON.stringify(f)} value={f} />
             </details>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { ChevronLeftIcon } from "lucide-react";
 import { PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
 import { formatLe, formatSlPhone } from "@agrilink/validation";
 import { HideProductControl, SellerStatusControls } from "@/components/market/admin-client";
@@ -14,10 +15,16 @@ export default async function AdminSellerPage({ params }: { params: Promise<{ id
   const s = await getSellerForAdmin(actor, (await params).id);
   return (
     <>
+      <Link
+        href="/admin/market"
+        className="text-muted-foreground hover:text-ink mb-2 inline-flex items-center gap-1 text-sm font-semibold"
+      >
+        <ChevronLeftIcon className="size-4" aria-hidden /> {t("title")}
+      </Link>
       <PageHeader
         title={s.displayName}
         description={`${tm(`kind.${s.kind}`)} · ${s.org.name} · ${s.district.name} · ${formatSlPhone(s.phone)}`}
-        actions={<SellerStatusControls id={s.id} status={s.status} />}
+        actions={<SellerStatusControls id={s.id} name={s.displayName} status={s.status} />}
       />
       <div className="space-y-6">
         <p className="text-sm">
@@ -33,7 +40,7 @@ export default async function AdminSellerPage({ params }: { params: Promise<{ id
             ? ` · ${s.org.agroDealer?.verified ? t("dealerVerified") : t("dealerNotVerified")}`
             : ""}
         </p>
-        <section className="bg-card overflow-x-auto rounded-xl border">
+        <section className="bg-card relative overflow-x-auto rounded-xl border">
           <h2 className="border-b px-4 py-3 font-semibold">{t("products")}</h2>
           <table className="w-full text-sm">
             <tbody className="divide-y">
@@ -50,7 +57,7 @@ export default async function AdminSellerPage({ params }: { params: Promise<{ id
                     {formatLe(p.priceLe)} / {p.unit}
                   </td>
                   <td className="px-4 py-3">
-                    <HideProductControl id={p.id} hidden={!!p.hiddenReason} />
+                    <HideProductControl id={p.id} name={p.title} hidden={!!p.hiddenReason} />
                   </td>
                 </tr>
               ))}
@@ -70,9 +77,6 @@ export default async function AdminSellerPage({ params }: { params: Promise<{ id
             ))}
           </ul>
         </section>
-        <Link href="/admin/market" className="text-primary font-semibold">
-          {t("title")}
-        </Link>
       </div>
     </>
   );

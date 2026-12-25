@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LayoutDashboardIcon } from "lucide-react";
 import { ROLE_HOME } from "@agrilink/validation/permissions";
 import { Button } from "@agrilink/ui/components/button";
 import { cn } from "@agrilink/ui/lib/utils";
@@ -45,7 +46,10 @@ export async function SiteHeader({ dark = false }: { dark?: boolean }) {
           />
           <Button asChild size="sm" variant={dark ? "ghost" : "default"} className={cn(onDark)}>
             {user ? (
-              <Link href={ROLE_HOME[user.role]}>{t("workspace")}</Link>
+              <Link href={ROLE_HOME[user.role]} aria-label={t("workspace")}>
+                <LayoutDashboardIcon className="sm:hidden" aria-hidden />
+                <span className="max-sm:hidden">{t("workspace")}</span>
+              </Link>
             ) : (
               <Link href="/login">{t("signIn")}</Link>
             )}

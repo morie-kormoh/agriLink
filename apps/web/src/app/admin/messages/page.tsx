@@ -3,9 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { InboxIcon } from "lucide-react";
 import { EmptyState, PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
 import { Button } from "@agrilink/ui/components/button";
-import { Input } from "@agrilink/ui/components/input";
 import { cn } from "@agrilink/ui/lib/utils";
 import { formatSlPhone } from "@agrilink/validation";
+import { SearchInput } from "@/components/filter-bar";
+import { ChoiceTabs } from "@/components/link-tabs";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/lib/format";
 import { requirePortal } from "@/server/auth/actor";
@@ -28,27 +29,22 @@ export default async function AdminMessagesPage({
     <>
       <PageHeader title={t("adminTitle")} description={t("adminSubtitle", { n: r.waiting })} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <nav aria-label={t("show")} className="bg-card flex gap-1 rounded-xl border p-1">
-          {SUPPORT_FILTERS.map((f) => (
-            <Link
-              key={f}
-              href={link(f)}
-              aria-current={r.filter === f ? "page" : undefined}
-              className="aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-semibold"
-            >
-              {t(`f_${f}`)}
-            </Link>
-          ))}
-        </nav>
-        <form className="flex flex-1 gap-2">
+        <ChoiceTabs
+          label={t("show")}
+          items={SUPPORT_FILTERS.map((f) => ({
+            href: link(f),
+            label: t(`f_${f}`),
+            current: r.filter === f,
+          }))}
+        />
+        <form className="flex min-w-64 flex-1 gap-2 sm:justify-end">
           <input type="hidden" name="show" value={r.filter} />
-          <Input
+          <SearchInput
             name="q"
-            type="search"
             defaultValue={sp.q ?? ""}
             aria-label={t("search")}
             placeholder={t("search")}
-            className="max-w-xs"
+            className="sm:max-w-xs"
           />
           <Button variant="outline">{t("find")}</Button>
         </form>

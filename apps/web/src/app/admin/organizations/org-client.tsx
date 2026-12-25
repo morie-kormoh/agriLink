@@ -104,7 +104,7 @@ export function NewOrganizationDialog({
                 <SelectContent>
                   {Object.values(OrgType).map((ty) => (
                     <SelectItem key={ty} value={ty}>
-                      {ty}
+                      {t(`orgTypes.${ty}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>

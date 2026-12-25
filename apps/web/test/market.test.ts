@@ -4,7 +4,7 @@ import type { Actor } from "@agrilink/validation/permissions";
 import { registerFarmer } from "@/server/farmers/service";
 import type { MarketUser } from "@/server/market/actor";
 import { addToCart, getCart, mergeGuestCart } from "@/server/market/cart";
-import { searchProducts } from "@/server/market/catalogue";
+import { getProduct, marketHome, searchProducts } from "@/server/market/catalogue";
 import { placeOrders } from "@/server/market/checkout";
 import {
   adminListOrders,
@@ -175,6 +175,10 @@ describe("AgriLink Market (module 14)", () => {
     expect((await searchProducts({ q: "rice" })).total).toBe(0); // still a draft
     await setProductStatus(coopAdmin, product.id, "ACTIVE");
     expect((await searchProducts({ q: "rays" })).total).toBe(1); // Krio search word
+    // One bag of rice at Le 400.
+    expect((await searchProducts({ minPrice: 400, maxPrice: 400 })).total).toBe(1);
+    expect((await searchProducts({ maxPrice: 399 })).total).toBe(0);
+    expect((await searchProducts({ inStock: true })).total).toBe(1);
     await setSellerStatus(admin, shop.id, "SUSPENDED", "Checking documents");
     expect((await searchProducts({ q: "rice" })).total).toBe(0);
   });
@@ -233,6 +237,10 @@ describe("AgriLink Market (module 14)", () => {
     expect(rice).toMatchObject({ status: "PENDING_PAYMENT", payMethod: "TENKIPAY" });
     expect(rice.totalLe.toFixed(2)).toBe("1650.00"); // 4 × 400 + 50 delivery
     expect(npk).toMatchObject({ status: "PLACED" });
+    // "Most ordered" counts orders that went through, not ones still waiting for payment.
+    expect((await marketHome()).popular.map((p) => p.id)).toEqual([dealer.product.id]);
+    expect((await getProduct(coop.product.slug)).orders).toBe(0);
+    expect((await getProduct(dealer.product.slug)).orders).toBe(1);
     const riceProduct = await prisma.marketProduct.findUniqueOrThrow({
       where: { id: coop.product.id },
     });

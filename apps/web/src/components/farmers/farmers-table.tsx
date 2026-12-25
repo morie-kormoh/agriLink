@@ -46,7 +46,7 @@ export function FarmersTable({ rows, basePath }: { rows: FarmerRow[]; basePath: 
       accessorKey: "fullName",
       header: t("farmer.name"),
       cell: ({ row }) => (
-        <div className="min-w-40">
+        <div className="min-w-32 whitespace-normal">
           <p className="font-medium">{row.original.fullName}</p>
           <p className="text-muted-foreground text-xs">
             {t(`gender.${row.original.gender}`)}
@@ -57,7 +57,14 @@ export function FarmersTable({ rows, basePath }: { rows: FarmerRow[]; basePath: 
       ),
     },
     { accessorKey: "phone", header: t("farmer.fields.phone"), enableSorting: false },
-    { accessorKey: "location", header: t("farmer.location"), enableSorting: false },
+    {
+      accessorKey: "location",
+      header: t("farmer.location"),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <span className="block min-w-28 whitespace-normal">{row.original.location}</span>
+      ),
+    },
     { accessorKey: "crop", header: t("farmer.crop"), cell: ({ row }) => row.original.crop ?? "—" },
     {
       accessorKey: "kycTier",

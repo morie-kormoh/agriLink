@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2Icon } from "lucide-react";
 import { OrderView } from "@/components/market/order-view";
+import { CheckoutSteps } from "@/components/market/steps";
 import { AppError } from "@/server/errors";
 import { getMarketUser } from "@/server/market/actor";
 import { getCheckoutGroup } from "@/server/market/orders";
@@ -32,6 +33,7 @@ export default async function CheckoutGroupPage({
   const waiting = group.filter((g) => g.order.status === "PENDING_PAYMENT").length;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <CheckoutSteps at={2} />
       <div className="space-y-2">
         <h1 className="font-display text-ink flex items-center gap-2 text-3xl font-bold">
           {waiting ? null : <CheckCircle2Icon className="text-primary size-8" aria-hidden />}

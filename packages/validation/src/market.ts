@@ -102,7 +102,30 @@ export const productSearchSchema = z.object({
   district: z.string().max(40).optional(),
   sellerKind: z.enum(["COOPERATIVE", "AGRO_DEALER"]).optional(),
   delivery: z.coerce.boolean().optional(),
-  sort: z.enum(["new", "price_asc", "price_desc"]).default("new"),
+  inStock: z.coerce.boolean().optional(),
+  minPrice: z.coerce.number().min(0).max(100_000_000).optional(),
+  maxPrice: z.coerce.number().min(0).max(100_000_000).optional(),
+  sort: z.enum(["new", "popular", "price_asc", "price_desc"]).default("new"),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 export type ProductSearch = z.input<typeof productSearchSchema>;
+
+/**
+ * The search from a page URL. Unlike the API, a page never fails on a value it doesn't know
+ * (an old link, a blank price field): that filter is just left out.
+ */
+export function searchFromParams(
+  params: Record<string, string | string[] | undefined>,
+  fixed: Partial<ProductSearch> = {},
+): ProductSearch {
+  const shape = productSearchSchema.shape;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
+    const raw = params[key];
+    if (typeof raw !== "string" || !raw.trim()) continue;
+    if ((key === "delivery" || key === "inStock") && raw !== "true") continue;
+    const parsed = shape[key].safeParse(key === "q" ? raw.slice(0, 80) : raw);
+    if (parsed.success) out[key] = parsed.data;
+  }
+  return { ...out, ...fixed } as ProductSearch;
+}

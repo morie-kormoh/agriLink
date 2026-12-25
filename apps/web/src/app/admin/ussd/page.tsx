@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { SmartphoneIcon } from "lucide-react";
-import { EmptyState, PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
-import { Input } from "@agrilink/ui/components/input";
+import { ChevronRightIcon, SmartphoneIcon } from "lucide-react";
+import { EmptyState, PageHeader, StatStrip, StatusBadge } from "@agrilink/ui/components/blocks";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { formatSlPhone } from "@agrilink/validation";
+import { FilterBar, FilterField, SearchInput } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/lib/format";
 import { requirePortal } from "@/server/auth/actor";
@@ -41,15 +42,8 @@ export default async function UssdLogPage({
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <dl className="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {numbers.map(([label, value]) => (
-          <div key={label} className="bg-card rounded-xl border p-4">
-            <dt className="text-slate text-sm">{label}</dt>
-            <dd className="text-2xl font-bold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-slate mb-4 text-sm">
+      <StatStrip className="mb-2" items={numbers.map(([label, value]) => ({ label, value }))} />
+      <p className="text-slate mb-5 text-sm">
         {t("week")}
         {r.week.droppedAt.length
           ? ` · ${t("droppedAt")}: ${r.week.droppedAt.map((d) => `${d.state} (${d.count})`).join(", ")}`
@@ -63,51 +57,45 @@ export default async function UssdLogPage({
           </>
         ) : null}
       </p>
-      <form className="mb-4 flex flex-wrap items-end gap-3 text-sm">
-        <div className="space-y-1">
-          <label htmlFor="phone">{t("phone")}</label>
-          <Input id="phone" name="phone" inputMode="tel" defaultValue={sp.phone ?? ""} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="outcome" className="block">
-            {t("outcome")}
-          </label>
-          <select
-            id="outcome"
-            name="outcome"
-            defaultValue={sp.outcome ?? ""}
-            className="border-input bg-card min-h-10 rounded-lg border px-2"
-          >
+      <FilterBar basePath="/admin/ussd" active={!!(sp.phone || sp.outcome)} submit={t("search")}>
+        <FilterField id="phone" label={t("phone")} wide className="sm:max-w-xs">
+          <SearchInput id="phone" name="phone" inputMode="tel" defaultValue={sp.phone ?? ""} />
+        </FilterField>
+        <FilterField id="outcome" label={t("outcome")} className="col-span-2 sm:w-40">
+          <NativeSelect id="outcome" name="outcome" defaultValue={sp.outcome ?? ""}>
             <option value="">{t("any")}</option>
             {OUTCOMES.map((o) => (
               <option key={o} value={o}>
                 {t(`o_${o}`)}
               </option>
             ))}
-          </select>
-        </div>
-        <button className="bg-primary text-primary-foreground min-h-10 rounded-lg px-4 font-semibold">
-          {t("search")}
-        </button>
-      </form>
+          </NativeSelect>
+        </FilterField>
+      </FilterBar>
       {r.rows.length ? (
-        <ul className="bg-card divide-y rounded-xl border">
+        <ul className="bg-card divide-y overflow-hidden rounded-xl border">
           {r.rows.map((s) => {
             const o = (s.outcome ?? "OPEN") as keyof typeof TONE;
             return (
               <li key={s.id}>
-                <details className="px-4 py-3 text-sm">
-                  <summary className="cursor-pointer">
-                    <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
+                <details className="group text-sm">
+                  <summary className="hover:bg-muted/50 flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                    <ChevronRightIcon
+                      aria-hidden
+                      className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-90"
+                    />
+                    <span className="grid flex-1 grid-cols-2 items-center gap-x-4 gap-y-1 md:grid-cols-[8rem_10rem_8rem_1fr]">
                       <span className="font-semibold">{formatSlPhone(s.phone)}</span>
                       <span className="text-slate">{formatDateTime(s.createdAt)}</span>
-                      <StatusBadge tone={TONE[o]}>{t(`o_${o}`)}</StatusBadge>
+                      <span>
+                        <StatusBadge tone={TONE[o]}>{t(`o_${o}`)}</StatusBadge>
+                      </span>
                       <span className="text-slate">
                         {t("stepCount", { count: s.stepCount })} · {s.lastState}
                       </span>
                     </span>
                   </summary>
-                  <ol className="mt-2 space-y-0.5 pl-4 font-mono text-xs">
+                  <ol className="space-y-0.5 pr-4 pb-3 pl-11 font-mono text-xs">
                     {s.steps.map((x, i) => (
                       <li key={i} className="break-words">
                         {x.at.slice(11, 19)} {x.state} → {x.input}

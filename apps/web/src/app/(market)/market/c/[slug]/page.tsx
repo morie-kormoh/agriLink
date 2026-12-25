@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@agrilink/db";
-import { CategoryIcon } from "@/components/market/category-icon";
+import { searchFromParams } from "@agrilink/validation";
+import { Crumbs } from "@/components/market/crumbs";
 import { ResultsView } from "@/components/market/results";
 import { searchProducts } from "@/server/market/catalogue";
 
@@ -23,27 +24,23 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const category = await prisma.marketCategory.findUnique({ where: { slug } });
   if (!category) notFound();
   const t = await getTranslations("market");
-  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const result = await searchProducts({
-    category: slug,
-    district: one("district"),
-    sellerKind: one("sellerKind") as "COOPERATIVE" | "AGRO_DEALER" | undefined,
-    delivery: one("delivery") === "true" ? true : undefined,
-    sort: (one("sort") as "new") ?? "new",
-    page: one("page") ? Number(one("page")) : 1,
-  });
+  const result = await searchProducts(searchFromParams(sp, { category: slug }));
+  const name = t(`cat.${category.nameKey}`);
   return (
     <>
-      <h1 className="font-display text-ink mb-5 flex items-center gap-3 text-3xl font-bold">
-        <span className="bg-secondary text-indigo grid size-11 place-items-center rounded-xl">
-          <CategoryIcon name={category.icon} className="size-6" />
-        </span>
-        {t(`cat.${category.nameKey}`)}
-      </h1>
+      <Crumbs items={[{ label: name }]} />
+      <h1 className="font-display text-ink mb-4 text-3xl font-bold">{name}</h1>
       {category.restricted ? (
-        <p className="text-slate mb-5 max-w-prose text-sm">{t("restrictedNote")}</p>
+        <p className="bg-gold/15 text-ink mb-5 max-w-prose rounded-xl px-4 py-3 text-sm">
+          {t("restrictedNote")}
+        </p>
       ) : null}
-      <ResultsView result={result} basePath={`/market/c/${slug}`} searchParams={sp} />
+      <ResultsView
+        result={result}
+        basePath={`/market/c/${slug}`}
+        searchParams={sp}
+        category={slug}
+      />
     </>
   );
 }

@@ -48,7 +48,9 @@
     "active": "I de wok",
     "unknownDevice": "Fon / kɔmpyuta we wi nɔ no",
     "last7Days": "Las 7 de",
-    "due": "Dey fɔ pe"
+    "due": "Dey fɔ pe",
+    "applyFilters": "Sho wetin de",
+    "clear": "Pul ɔl"
   },
   "roles": {
     "FARMER": "Fama",
@@ -125,7 +127,14 @@
     "demoBody": "Pik wan pɔsin. Wan klik go sayn yu in — yu nɔ nid fon ɔ kod. Fala dɛn wan bay wan, 1 to 5.",
     "market": "Makit",
     "shopMarket": "Bay na AgriLink Makit",
-    "fund": "Ɛp wan ko-op"
+    "fund": "Ɛp wan ko-op",
+    "marketTitle": "Fresh frɔm di makit",
+    "marketBody": "Krɔp frɔm ko-op fama dɛn, ɛn sid, fɛtilayza ɛn tul frɔm agro-dila dɛn we wi dɔn chɛk.",
+    "marketAll": "Go na di makit",
+    "marketCategories": "Bay bay kayn",
+    "howLead": "Frɔm di skel to di fama in fon, na wan pemɛnt.",
+    "ctaTitle": "Si aw i de wok wit dɛmo pipul",
+    "ctaBody": "Sayn in as fama, ko-op ɔ lɔn ɔfis wit wan klik."
   },
   "auth": {
     "loginTitle": "Sayn in na AgriLink",
@@ -409,7 +418,16 @@
     "needsAttention": "Dɛn nid fɔ luk",
     "paidOut": "Wetin dɔn pe",
     "pinLocked": "PIN dɔn lɔk",
-    "nothingPending": "Natin nɔ de wet ɔ fel."
+    "nothingPending": "Natin nɔ de wet ɔ fel.",
+    "usersCount": "{n, plural, other {# yuza}}",
+    "orgsCount": "{n, plural, other {# ɔganayzeshɔn}}",
+    "userSearch": "Nem ɔ fon nɔmba",
+    "userStatus": {
+      "INVITED": "Dɛn dɔn invayt am",
+      "ACTIVE": "I de wok",
+      "SUSPENDED": "Dɛn stɔp am",
+      "LOCKED": "I dɔn lɔk"
+    }
   },
   "validation": {
     "phone": "Put Salone fon nɔmba we rayt"
@@ -571,7 +589,22 @@
     "matched": "I mach",
     "mismatched": "I nɔ mach",
     "missing": "I nɔ de na di stetmɛnt",
-    "unknown": "I nɔ de na AgriLink"
+    "unknown": "I nɔ de na AgriLink",
+    "count": "{n, plural, other {# pemɛnt}}",
+    "instructionsHint": "Mɔni we de go na mobayl mɔni: wetin fel, wetin wi de tray bak ɛn wetin de na rod.",
+    "reconcile": "Kɔmpia",
+    "reconFile": "Stetmɛnt (CSV)",
+    "reconRows": "{n, plural, other {# layn}} kɔmɔt na di fayl",
+    "reconNone": "Wi nɔ kɔmpia no stetmɛnt yet.",
+    "reconProvider": {
+      "MOCK": "Dɛmo kɔmpin",
+      "TENKIPAY": "TenkiPay",
+      "ORANGE_MONEY": "Orange Money",
+      "AFRIMONEY": "Afrimoney",
+      "QMONEY": "QMoney",
+      "SAPS": "SAPS",
+      "BANK": "Bank"
+    }
   },
   "records": {
     "title": "Fam rɛkɔd",
@@ -1055,7 +1088,11 @@
   "audit": {
     "action": "Wetin dɛn du",
     "entity": "Wetin",
-    "actor": "Udat"
+    "actor": "Udat",
+    "subtitle": "Ɛni chenj, udat mek am ɛn ustɛm. Nɔbɔdi nɔ ebul chenj am.",
+    "actionHint": "lɛk payment.created",
+    "chainOk": "Rɛkɔd dɛn kɔrɛkt · {n}",
+    "chainBroken": "Sɔmbɔdi chenj rɛkɔd na {id}"
   },
   "units": {
     "kg": "kg",
@@ -1552,7 +1589,23 @@
       "from": "Frɔm",
       "to": "To",
       "seller": "Shɔp",
-      "noOrders": "No ɔda nɔ mach"
+      "noOrders": "No ɔda nɔ mach",
+      "sections": "Makit pej dɛn",
+      "shops": "Shɔp dɛn",
+      "ordersHint": "Ɔl di ɔda frɔm ɔl di shɔp. Kansul wan nɔmɔ we di shɔp ɛn di kɔstɔma nɔ ebul.",
+      "order": "Ɔda",
+      "customer": "Kɔstɔma",
+      "amount": "Tɔtal",
+      "placed": "Ustɛm",
+      "suspendTitle": "Stɔp {name}?",
+      "suspendBody": "Di shɔp ɛn in tin dɛn go kɔmɔt na di makit. Di sɛla go si wetin mek.",
+      "hideTitle": "Ayd {name}?",
+      "hideBody": "Kɔstɔma dɛn nɔ go si am igen. Di sɛla go si wetin mek.",
+      "hiddenDone": "Wi dɔn ayd am",
+      "cancelTitle": "Kansul ɔda {ref}?",
+      "cancelBody": "Di tin dɛn go bak fɔ sɛl. Di kɔstɔma ɛn di shɔp go gɛt wetin mek na SMS.",
+      "cancelConfirm": "Kansul di ɔda",
+      "cancelled": "Di ɔda dɔn kansul"
     },
     "notifyMe": "Tɛl mi we i kam bak",
     "notifySet": "Wi go sɛn yu SMS we i kam bak.",
@@ -1567,7 +1620,49 @@
     "resaleAdded": "Dɔn ad to yu shɔp",
     "resaleOpen": "Chɛk ɛn pablish am",
     "offlineCart": "Yu nɔ de onlayn. Na di las kɔpi fɔ yu kat dis; yu kin chenj am ɔ pe we yu de onlayn bak.",
-    "loading": "De lod…"
+    "loading": "De lod…",
+    "quickAdd": "Put {title} insay di kat",
+    "onlyLeft": "Na {qty} nɔmɔ lɛf",
+    "delivers": "De kɛr am go",
+    "scrollPrev": "Di tin dɛn we bin de bifo",
+    "scrollNext": "Di nɛks tin dɛn",
+    "shopProduce": "Bay krɔp",
+    "shopInputs": "Bay fam input",
+    "trustPay": "Pe aw yu want",
+    "trustPayBody": "Orange Money, Africell Money ɔ Qcell Money. Bɔku shɔp de tek kash bak.",
+    "trustCode": "Tek am wit kod",
+    "trustCodeBody": "Gi di kod we de na yu SMS nɔmɔ we yu gɛt yu tin dɛn.",
+    "trustOrigin": "No di fama dɛn",
+    "trustOriginBody": "Ko-op krɔp kin sho ɔmɔs fama i kɔmɔt frɔm, ɛn usay.",
+    "trustShops": "Shɔp dɛn we wi apruv",
+    "trustShopsBody": "AgriLink de apruv ɛni shɔp bifo i sɛl.",
+    "popular": "Wetin pipul de ɔda pas",
+    "popularBody": "Wetin kɔstɔma dɛn de ɔda pas na AgriLink Makit.",
+    "shops": "Shɔp dɛn",
+    "shopChecked": "AgriLink dɔn apruv am",
+    "sellBanner": "Yu gɛt ko-op ɔ agro-dila shɔp?",
+    "sellBannerBody": "Opin yu shɔp ya ɛn gɛt yu mɔni strayt na yu yon akawnt.",
+    "sortPopular": "Wetin pipul de ɔda pas",
+    "priceLe": "Prays (Le)",
+    "priceFrom": "Frɔm",
+    "priceTo": "Te to",
+    "inStockOnly": "Wetin de nɔmɔ",
+    "deliversAny": "Shɔp dɛn we de kɛr am go",
+    "showing": "{from}–{to} pan {total} tin",
+    "clearAll": "Pul ɔl",
+    "removeFilter": "Pul di filta: {name}",
+    "buyNow": "Bay naw",
+    "soldBy": "Di pɔsin we de sɛl na",
+    "orderedTimes": "{count, plural, other {dɛn dɔn ɔda am # tɛm}}",
+    "details": "Bɔt di tin",
+    "categoryLabel": "Kayn",
+    "soldPer": "Dɛn de sɛl am bay",
+    "similar": "Tin dɛn we fiba dis frɔm ɔda shɔp",
+    "orderSummary": "Yu ɔda",
+    "stepDetails": "Yu tin dɛn ɛn pemɛnt",
+    "stepDone": "Di ɔda dɔn",
+    "trackLabel": "Usay di ɔda de",
+    "trackOrdered": "Dɔn ɔda"
   },
   "notifications": {
     "title": "Mɛsej dɛn",
@@ -1621,7 +1716,9 @@
       "p_SYNTAX": "Mistek de na di kɔli brakɛt pat.",
       "p_TOO_LONG": "I lɔng pas 2 SMS. Mek am shɔt.",
       "p_UNKNOWN_VALUE": "“{name}” nɔto valyu fɔ dis mɛsej.",
-      "p_MISSING_VALUE": "Di tɛks fɔ gɛt di valyu “{name}”."
+      "p_MISSING_VALUE": "Di tɛks fɔ gɛt di valyu “{name}”.",
+      "find": "Nem ɔ tɛks",
+      "reminderShort": "Rimɛmba"
     }
   },
   "simulator": {
@@ -1669,7 +1766,13 @@
   },
   "orgTypes": {
     "INSURER": "Inshɔrans kɔmpin",
-    "CROWDFUND_PARTNER": "Kraudfɔndin platfɔm"
+    "CROWDFUND_PARTNER": "Kraudfɔndin platfɔm",
+    "COOPERATIVE": "Ko-op",
+    "BUYER": "Baya",
+    "LENDER": "Lɔn ɔfis",
+    "AGRO_DEALER": "Agro-dila",
+    "PROGRAMME": "Program",
+    "PLATFORM": "AgriLink"
   },
   "insurance": {
     "title": "Inshɔrans",
@@ -1799,7 +1902,16 @@
     "rules": {
       "FIXED": "Mɔni we nɔ de chenj",
       "LOAN_AMOUNT": "Di sem lɛk di lɔn"
-    }
+    },
+    "s_product": "Di inshɔrans",
+    "s_productHint": "Udat de kɛr di risk, ɛn di nem we fama dɛn go si.",
+    "s_price": "Prays",
+    "s_priceHint": "Wetin di inshɔrans kɔba ɛn ɔmɔs i kɔst.",
+    "s_dates": "Det dɛn",
+    "s_triggerHint": "Ɛni stɛp de pe in yon pat pan di mɔni we inshɔ.",
+    "s_who": "Udat kin bay am",
+    "s_whoHint": "Lɛf di list ɛmti if ɔlman kin bay am.",
+    "s_notesHint": "Na AgriLink admin nɔmɔ de si dis."
   },
   "partners": {
     "title": "Patna dɛn we gɛt laysɛns",

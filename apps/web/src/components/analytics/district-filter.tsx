@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 
 /** Keeps the other filters and holds the old numbers (dimmed control) until the new ones arrive. */
 export function DistrictFilter({
@@ -22,7 +23,7 @@ export function DistrictFilter({
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <select
+      <NativeSelect
         value={value}
         aria-busy={busy}
         onChange={(e) => {
@@ -31,7 +32,7 @@ export function DistrictFilter({
           else q.delete("district");
           start(() => router.push(`${path}?${q}`));
         }}
-        className="bg-card border-input h-12 rounded-xl border px-3 aria-busy:opacity-60"
+        className="w-48"
       >
         <option value="">{all}</option>
         {options.map((d) => (
@@ -39,7 +40,7 @@ export function DistrictFilter({
             {d.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

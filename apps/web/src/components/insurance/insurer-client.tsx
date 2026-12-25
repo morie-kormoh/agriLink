@@ -9,6 +9,7 @@ import { StatusBadge } from "@agrilink/ui/components/blocks";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
 import { Checkbox, Switch } from "@agrilink/ui/components/misc";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { toast } from "@agrilink/ui/components/sonner";
 import { Textarea } from "@agrilink/ui/components/textarea";
 import { formatLe } from "@agrilink/validation";
@@ -20,15 +21,24 @@ import {
   savePartnerProfileAction,
   setInsuranceProductActiveAction,
 } from "@/app/actions/partners";
+import { cn } from "@agrilink/ui/lib/utils";
 import { DataList } from "@/components/data-list";
+import { FormSection } from "@/components/form-section";
 import { problem } from "@/lib/problem";
 
 type Named = { id: string; name: string };
-const SELECT = "border-input bg-card min-h-10 w-full rounded-lg border px-2 text-sm";
 
-function F({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+function F({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
@@ -40,16 +50,24 @@ function Many({
   options,
   value,
   onChange,
+  wide,
 }: {
   label: string;
+  /** Long names: two columns at most */
+  wide?: boolean;
   options: Named[];
   value: string[];
   onChange: (v: string[]) => void;
 }) {
   return (
-    <fieldset className="space-y-1">
-      <legend className="text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      <div
+        className={cn(
+          "grid gap-x-4 gap-y-1",
+          wide ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4",
+        )}
+      >
         {options.map((o) => (
           <label key={o.id} className="flex min-h-8 items-center gap-1.5 text-sm">
             <Checkbox
@@ -180,86 +198,91 @@ export function InsuranceProductForm({
         });
       }}
     >
-      <fieldset disabled={locked || pending} className="space-y-5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <F id="i-insurer" label={t("insurer")}>
-            <select
-              id="i-insurer"
-              required
-              className={SELECT}
-              value={f.insurerOrgId}
-              onChange={(e) => put("insurerOrgId", e.target.value)}
-            >
-              <option value="">{t("choose")}</option>
-              {insurers.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-          </F>
-          <F id="i-name" label={t("productName")}>
-            {text("name", { required: true, maxLength: 60 })}
-          </F>
-          <F id="i-type" label={t("type")}>
-            <select
-              id="i-type"
-              className={SELECT}
-              value={f.type}
-              onChange={(e) => put("type", e.target.value as InsuranceProductValue["type"])}
-            >
-              <option value="WEATHER_INDEX">{t("types.WEATHER_INDEX")}</option>
-              <option value="AREA_YIELD">{t("types.AREA_YIELD")}</option>
-            </select>
-          </F>
-          <F id="i-premiumPct" label={t("premiumPct")}>
-            {text("premiumPct", { required: true, type: "number", step: "0.01", min: "0.01" })}
-          </F>
-          <F id="i-rule" label={t("sumRule")}>
-            <select
-              id="i-rule"
-              className={SELECT}
-              value={f.sumInsuredRule}
-              onChange={(e) =>
-                put("sumInsuredRule", e.target.value as InsuranceProductValue["sumInsuredRule"])
-              }
-            >
-              <option value="FIXED">{t("rules.FIXED")}</option>
-              <option value="LOAN_AMOUNT">{t("rules.LOAN_AMOUNT")}</option>
-            </select>
-          </F>
-          {f.sumInsuredRule === "FIXED" ? (
-            <F id="i-fixedSumLe" label={t("fixedSum")}>
-              {text("fixedSumLe", { required: true, inputMode: "decimal" })}
+      <fieldset disabled={locked || pending}>
+        <FormSection title={t("s_product")} hint={t("s_productHint")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <F id="i-insurer" label={t("insurer")}>
+              <NativeSelect
+                id="i-insurer"
+                required
+                value={f.insurerOrgId}
+                onChange={(e) => put("insurerOrgId", e.target.value)}
+              >
+                <option value="">{t("choose")}</option>
+                {insurers.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </NativeSelect>
             </F>
-          ) : null}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <F id="i-enrolBy" label={t("enrolBy")}>
-            {date("enrolBy")}
-          </F>
-          <F id="i-coverFrom" label={t("coverFrom")}>
-            {date("coverFrom")}
-          </F>
-          <F id="i-coverTo" label={t("coverTo")}>
-            {date("coverTo")}
-          </F>
-        </div>
-        <p className="text-muted-foreground text-sm">{t("monthsHint")}</p>
-
-        <fieldset className="space-y-3 rounded-lg border p-4">
-          <legend className="px-1 text-sm font-semibold">{t("trigger")}</legend>
-          <F id="i-direction" label={t("direction")}>
-            <select
-              id="i-direction"
-              className={`${SELECT} sm:max-w-xs`}
-              value={f.direction}
-              onChange={(e) => put("direction", e.target.value as "BELOW" | "ABOVE")}
-            >
-              <option value="BELOW">{t("below", { unit })}</option>
-              <option value="ABOVE">{t("above", { unit })}</option>
-            </select>
-          </F>
+            <F id="i-type" label={t("type")}>
+              <NativeSelect
+                id="i-type"
+                value={f.type}
+                onChange={(e) => put("type", e.target.value as InsuranceProductValue["type"])}
+              >
+                <option value="WEATHER_INDEX">{t("types.WEATHER_INDEX")}</option>
+                <option value="AREA_YIELD">{t("types.AREA_YIELD")}</option>
+              </NativeSelect>
+            </F>
+            <div className="sm:col-span-2">
+              <F id="i-name" label={t("productName")}>
+                {text("name", { required: true, maxLength: 60 })}
+              </F>
+            </div>
+          </div>
+        </FormSection>
+        <FormSection title={t("s_price")} hint={t("s_priceHint")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <F id="i-rule" label={t("sumRule")}>
+              <NativeSelect
+                id="i-rule"
+                value={f.sumInsuredRule}
+                onChange={(e) =>
+                  put("sumInsuredRule", e.target.value as InsuranceProductValue["sumInsuredRule"])
+                }
+              >
+                <option value="FIXED">{t("rules.FIXED")}</option>
+                <option value="LOAN_AMOUNT">{t("rules.LOAN_AMOUNT")}</option>
+              </NativeSelect>
+            </F>
+            {f.sumInsuredRule === "FIXED" ? (
+              <F id="i-fixedSumLe" label={t("fixedSum")}>
+                {text("fixedSumLe", { required: true, inputMode: "decimal" })}
+              </F>
+            ) : null}
+            <F id="i-premiumPct" label={t("premiumPct")}>
+              {text("premiumPct", { required: true, type: "number", step: "0.01", min: "0.01" })}
+            </F>
+          </div>
+        </FormSection>
+        <FormSection title={t("s_dates")} hint={t("monthsHint")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <F id="i-enrolBy" label={t("enrolBy")}>
+              {date("enrolBy")}
+            </F>
+            <F id="i-coverFrom" label={t("coverFrom")}>
+              {date("coverFrom")}
+            </F>
+            <F id="i-coverTo" label={t("coverTo")}>
+              {date("coverTo")}
+            </F>
+          </div>
+        </FormSection>
+        <FormSection title={t("trigger")} hint={t("s_triggerHint")}>
+          <div className="sm:max-w-md">
+            <F id="i-direction" label={t("direction")}>
+              <NativeSelect
+                id="i-direction"
+                value={f.direction}
+                onChange={(e) => put("direction", e.target.value as "BELOW" | "ABOVE")}
+              >
+                <option value="BELOW">{t("below", { unit })}</option>
+                <option value="ABOVE">{t("above", { unit })}</option>
+              </NativeSelect>
+            </F>
+          </div>
           {f.steps.map((s, i) => {
             const set = (k: "threshold" | "payoutPct", v: string) =>
               put(
@@ -267,11 +290,10 @@ export function InsuranceProductForm({
                 f.steps.map((x, j) => (j === i ? { ...x, [k]: v } : x)),
               );
             return (
-              <div key={i} className="flex flex-wrap items-end gap-3">
+              <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 sm:max-w-md">
                 <F id={`s-${i}-t`} label={t("threshold", { unit })}>
                   <Input
                     id={`s-${i}-t`}
-                    className="w-36"
                     type="number"
                     step="any"
                     min="0"
@@ -283,7 +305,6 @@ export function InsuranceProductForm({
                 <F id={`s-${i}-p`} label={t("payoutPct")}>
                   <Input
                     id={`s-${i}-p`}
-                    className="w-36"
                     type="number"
                     step="any"
                     min="1"
@@ -298,6 +319,7 @@ export function InsuranceProductForm({
                     type="button"
                     variant="ghost"
                     size="icon"
+                    className="md:size-10"
                     aria-label={t("removeStep")}
                     onClick={() =>
                       put(
@@ -312,6 +334,7 @@ export function InsuranceProductForm({
               </div>
             );
           })}
+
           {f.steps.length < 5 ? (
             <Button
               type="button"
@@ -322,6 +345,7 @@ export function InsuranceProductForm({
               <PlusIcon /> {t("addStep")}
             </Button>
           ) : null}
+
           <F id="i-own" label={t("districtSteps")}>
             <Textarea
               id="i-own"
@@ -331,36 +355,40 @@ export function InsuranceProductForm({
               onChange={(e) => put("districtSteps", e.target.value)}
             />
           </F>
-        </fieldset>
-
-        <Many
-          label={t("districts")}
-          options={districts}
-          value={f.districtIds}
-          onChange={(v) => put("districtIds", v)}
-        />
-        <Many
-          label={t("crops")}
-          options={crops}
-          value={f.cropIds}
-          onChange={(v) => put("cropIds", v)}
-        />
-        <Many
-          label={t("loanProducts")}
-          options={loanProducts}
-          value={f.bundleWithLoanProductIds}
-          onChange={(v) => put("bundleWithLoanProductIds", v)}
-        />
-        <F id="i-description" label={t("notes")}>
-          <Textarea
-            id="i-description"
-            rows={2}
-            value={f.description}
-            onChange={(e) => put("description", e.target.value)}
+        </FormSection>
+        <FormSection title={t("s_who")} hint={t("s_whoHint")}>
+          <Many
+            label={t("districts")}
+            options={districts}
+            value={f.districtIds}
+            onChange={(v) => put("districtIds", v)}
           />
-        </F>
+          <Many
+            label={t("crops")}
+            options={crops}
+            value={f.cropIds}
+            onChange={(v) => put("cropIds", v)}
+          />
+          <Many
+            wide
+            label={t("loanProducts")}
+            options={loanProducts}
+            value={f.bundleWithLoanProductIds}
+            onChange={(v) => put("bundleWithLoanProductIds", v)}
+          />
+        </FormSection>
+        <FormSection title={t("notes")} hint={t("s_notesHint")}>
+          <F id="i-description" label={<span className="sr-only">{t("notes")}</span>}>
+            <Textarea
+              id="i-description"
+              rows={2}
+              value={f.description}
+              onChange={(e) => put("description", e.target.value)}
+            />
+          </F>
+        </FormSection>
         {locked ? null : (
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" className="mt-6 lg:ml-60" disabled={pending}>
             {pending ? <Loader2Icon className="animate-spin" /> : <SaveIcon />} {tc("save")}
           </Button>
         )}
@@ -444,7 +472,7 @@ export function PartnerForm({
           });
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn("grid gap-4", type === "INSURER" ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
           <F id={id("lic")} label={t("licenceNo")}>
             <Input
               id={id("lic")}
@@ -452,19 +480,11 @@ export function PartnerForm({
               onChange={(e) => setF({ ...f, licenceNo: e.target.value, licenceChecked: false })}
             />
           </F>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm">
-            <Checkbox
-              checked={f.licenceChecked}
-              onCheckedChange={(c) => setF({ ...f, licenceChecked: c === true })}
-            />
-            {t("licenceChecked")}
-          </label>
           {type === "INSURER" ? (
             <>
               <F id={id("prov")} label={t("provider")}>
-                <select
+                <NativeSelect
                   id={id("prov")}
-                  className={SELECT}
                   value={f.fundingProvider}
                   onChange={(e) => setF({ ...f, fundingProvider: e.target.value })}
                 >
@@ -474,7 +494,7 @@ export function PartnerForm({
                       {tp(p)}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </F>
               <F id={id("acc")} label={t("account")}>
                 <Input
@@ -496,15 +516,26 @@ export function PartnerForm({
             </F>
           )}
         </div>
-        <Button type="submit" disabled={pending}>
-          {pending ? <Loader2Icon className="animate-spin" /> : <SaveIcon />} {tc("save")}
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={f.licenceChecked}
+              onCheckedChange={(c) => setF({ ...f, licenceChecked: c === true })}
+            />
+            {t("licenceChecked")}
+          </label>
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2Icon className="animate-spin" /> : <SaveIcon />} {tc("save")}
+          </Button>
+        </div>
       </form>
-      <div className="space-y-2 border-t pt-4 text-sm">
-        <p className="font-semibold">{t("messages")}</p>
-        <p className="text-muted-foreground break-all">{webhookUrl}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="font-semibold">{t("messages")}</p>
+          <p className="text-muted-foreground font-mono text-xs break-all">{webhookUrl}</p>
+        </div>
         {secret ? (
-          <div className="bg-gold/20 space-y-2 rounded-lg p-3">
+          <div className="bg-gold/20 order-last w-full space-y-2 rounded-lg p-3">
             <p>{t("secretOnce")}</p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="break-all">{secret}</code>
@@ -570,9 +601,8 @@ export function ReadingsForm({ products }: { products: Named[] }) {
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <F id="r-product" label={t("product")}>
-          <select
+          <NativeSelect
             id="r-product"
-            className={SELECT}
             value={productId}
             onChange={(e) => {
               setProductId(e.target.value);
@@ -584,7 +614,7 @@ export function ReadingsForm({ products }: { products: Named[] }) {
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </F>
         <F id="r-file" label={t("file")}>
           <Input

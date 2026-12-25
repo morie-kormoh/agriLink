@@ -539,7 +539,14 @@ export async function listCustomerOrders(user: MarketUser) {
   await expireUnpaidLazily();
   return prisma.marketOrder.findMany({
     where: { customerId: user.userId },
-    include: { items: true, seller: { select: { displayName: true, slug: true } } },
+    include: {
+      items: {
+        include: {
+          product: { select: { photoCount: true, category: { select: { icon: true } } } },
+        },
+      },
+      seller: { select: { displayName: true, slug: true } },
+    },
     orderBy: { createdAt: "desc" },
     take: 100,
   });
@@ -658,6 +665,8 @@ export async function sellerOverview(actor: Actor) {
 
 // ---- Admin ---------------------------------------------------------------------------------------
 
+const ADMIN_PAGE = 25;
+
 export async function adminListOrders(
   actor: Actor,
   filters: {
@@ -667,6 +676,7 @@ export async function adminListOrders(
     /** Days (Freetown = UTC), both included */
     from?: Date;
     to?: Date;
+    page?: number;
   } = {},
 ) {
   if (!can(actor, "market.admin")) throw forbidden();
@@ -683,17 +693,21 @@ export async function adminListOrders(
         }
       : {}),
   };
+  const total = await prisma.marketOrder.count({ where });
+  const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.trunc(filters.page ?? 1)));
   const [orders, flaggedCount, pendingShops] = await Promise.all([
     prisma.marketOrder.findMany({
       where,
       include: { seller: { select: { displayName: true } }, items: { select: { id: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * ADMIN_PAGE,
+      take: ADMIN_PAGE,
     }),
     prisma.marketOrder.count({ where: { flagged: { not: null } } }),
     prisma.marketSeller.count({ where: { status: "PENDING" } }),
   ]);
-  return { orders, flaggedCount, pendingShops };
+  return { orders, total, page, pages, flaggedCount, pendingShops };
 }
 
 export async function adminCancelOrder(actor: Actor, ref: string, reason: string) {

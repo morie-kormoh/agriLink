@@ -16,6 +16,7 @@ import {
 } from "@agrilink/ui/components/table";
 import { formatSlPhone } from "@agrilink/validation";
 import { type Actor, hasPermission } from "@agrilink/validation/permissions";
+import { ChoiceTabs } from "@/components/link-tabs";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime, formatLe } from "@/lib/format";
 import { getPayment, listPayments } from "@/server/payments/service";
@@ -194,10 +195,13 @@ export async function PaymentsPage({
   actor,
   basePath,
   searchParams,
+  tabs,
 }: {
   actor: Actor;
   basePath: string;
   searchParams: Record<string, string | string[] | undefined>;
+  /** Links to related pages, under the title */
+  tabs?: React.ReactNode;
 }) {
   const t = await getTranslations();
   const shortLabels = await splitLabels();
@@ -206,16 +210,17 @@ export async function PaymentsPage({
   const r = await listPayments(actor, { page, status });
   return (
     <>
-      <PageHeader title={t("payments.title")} description={`${r.total.toLocaleString("en")}`} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {["", "SUCCESS", "PROCESSING", "PENDING", "PARTIAL", "FAILED"].map((s) => (
-          <Link key={s} href={s ? `${basePath}?status=${s}` : basePath}>
-            <Badge variant={(status ?? "") === s ? "default" : "outline"}>
-              {s ? t(`paymentStatus.${s}`) : "All"}
-            </Badge>
-          </Link>
-        ))}
-      </div>
+      <PageHeader title={t("payments.title")} description={t("payments.count", { n: r.total })} />
+      {tabs}
+      <ChoiceTabs
+        className="mb-4 w-fit"
+        label={t("payments.status")}
+        items={["", "SUCCESS", "PROCESSING", "PENDING", "PARTIAL", "FAILED"].map((s) => ({
+          href: s ? `${basePath}?status=${s}` : basePath,
+          label: s ? t(`paymentStatus.${s}`) : t("common.all"),
+          current: (status ?? "") === s,
+        }))}
+      />
       <div className="bg-card overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>

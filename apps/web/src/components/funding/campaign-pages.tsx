@@ -59,11 +59,13 @@ export async function CampaignsPage({ actor, base }: { actor: Actor; base: strin
             <Link
               key="t"
               href={`${base}/${c.id}`}
-              className="text-primary font-semibold hover:underline"
+              className="text-primary block min-w-44 font-semibold whitespace-normal hover:underline"
             >
               {c.title}
             </Link>,
-            c.cooperative.name,
+            <span key="o" className="block min-w-40 whitespace-normal">
+              {c.cooperative.name}
+            </span>,
             <StatusBadge key="s" tone={campaignTone(c.status)}>
               {t(`status.${c.status}`)}
             </StatusBadge>,
