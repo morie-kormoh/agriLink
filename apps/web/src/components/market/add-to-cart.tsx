@@ -4,14 +4,71 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CheckIcon, Loader2Icon, MinusIcon, PlusIcon, ShoppingBasketIcon } from "lucide-react";
+import {
+  BellIcon,
+  CheckIcon,
+  Loader2Icon,
+  MinusIcon,
+  PlusIcon,
+  ShoppingBasketIcon,
+} from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { toast } from "@agrilink/ui/components/sonner";
 import { formatLe } from "@agrilink/validation";
-import { addToCartAction } from "@/app/actions/market";
+import { addToCartAction, requestStockAlertAction } from "@/app/actions/market";
 
 function round(n: number) {
   return Math.round(n * 100) / 100;
+}
+
+/** Sold out: offer one SMS when the product is back. */
+function SoldOut({
+  productId,
+  signInHref,
+  alertSet,
+}: {
+  productId: string;
+  signInHref: string | null;
+  alertSet: boolean;
+}) {
+  const t = useTranslations("market");
+  const router = useRouter();
+  const [done, setDone] = useState(alertSet);
+  const [pending, start] = useTransition();
+  return (
+    <div className="bg-secondary space-y-3 rounded-xl p-4">
+      <p className="text-ink font-semibold">{t("soldOutLong")}</p>
+      {done ? (
+        <p className="text-slate flex items-center gap-2 text-sm" role="status">
+          <CheckIcon className="size-4" aria-hidden /> {t("notifySet")}
+        </p>
+      ) : signInHref ? (
+        <Button variant="outline" className="min-h-12" asChild>
+          <Link href={signInHref}>
+            <BellIcon /> {t("notifyMe")}
+          </Link>
+        </Button>
+      ) : (
+        <Button
+          variant="outline"
+          className="min-h-12"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const r = await requestStockAlertAction(productId);
+              if (r.ok) setDone(true);
+              else {
+                toast.error(r.error);
+                router.refresh();
+              }
+            })
+          }
+        >
+          {pending ? <Loader2Icon className="animate-spin" /> : <BellIcon />} {t("notifyMe")}
+        </Button>
+      )}
+    </div>
+  );
 }
 
 /** Quantity stepper that respects minimum and step (e.g. whole bags), then "Add to cart". */
@@ -22,6 +79,8 @@ export function AddToCart({
   minOrderQty,
   stepQty,
   stockQty,
+  signInHref,
+  alertSet,
 }: {
   productId: string;
   unit: string;
@@ -29,6 +88,10 @@ export function AddToCart({
   minOrderQty: number;
   stepQty: number;
   stockQty: number;
+  /** Set when the visitor must sign in before asking for a message */
+  signInHref: string | null;
+  /** Already asked to be told when it is back */
+  alertSet: boolean;
 }) {
   const t = useTranslations("market");
   const router = useRouter();
@@ -38,10 +101,7 @@ export function AddToCart({
   const out = stockQty < minOrderQty;
   const max = stockQty;
 
-  if (out)
-    return (
-      <p className="bg-secondary text-ink rounded-xl px-4 py-3 font-semibold">{t("soldOutLong")}</p>
-    );
+  if (out) return <SoldOut productId={productId} signInHref={signInHref} alertSet={alertSet} />;
 
   const add = () =>
     start(async () => {

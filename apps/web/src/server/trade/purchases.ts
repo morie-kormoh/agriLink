@@ -13,7 +13,7 @@ import type { z } from "zod";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { getActivePrice, tradeOrg } from "./settings";
 
 export const ACK_WINDOW_MS = 48 * 3600 * 1000;
@@ -274,14 +274,23 @@ export async function recordPurchase(
       return p;
     });
 
-    const deductionText = amounts.deductionsLe.gt(0)
-      ? `Deductions ${formatLe(amounts.deductionsLe.toString())}. `
-      : "";
-    await sendSms(
-      farmer.phone,
-      `AgriLink: ${org.name} bought ${data.quantity}${data.unit}${data.bags ? ` (${data.bags} bags)` : ""} ${crop.name}${data.grade ? ` grade ${data.grade}` : ""} @ ${formatLe(unitPrice)} = ${formatLe(amounts.grossLe.toString())}. ${deductionText}Net ${formatLe(amounts.netLe.toString())}. Reply 1 to confirm, 2 to report a problem. Ref ${purchase.ref}`,
-      "general",
-    );
+    await notify({
+      phone: farmer.phone,
+      template: "purchase.receipt",
+      vars: {
+        org: org.name,
+        qty: `${data.quantity}${data.unit}`,
+        bags: data.bags ?? 0,
+        crop: crop.name,
+        grade: data.grade || "none",
+        price: formatLe(unitPrice),
+        gross: formatLe(amounts.grossLe.toString()),
+        deductions: amounts.deductionsLe.gt(0) ? formatLe(amounts.deductionsLe.toString()) : "none",
+        net: formatLe(amounts.netLe.toString()),
+        ref: purchase.ref,
+      },
+      dedupeKey: `purchase.receipt:${purchase.ref}`,
+    });
     await emit("purchase.recorded", { purchaseId: purchase.id });
     return { created: true, purchase: shape(purchase), warnings };
   } catch (e) {
@@ -404,11 +413,11 @@ export async function cancelPurchase(actor: Actor, id: string, reason: string) {
     });
   });
   const farmer = await prisma.farmer.findUniqueOrThrow({ where: { id: p.farmerId } });
-  await sendSms(
-    farmer.phone,
-    `AgriLink: purchase ${p.ref} (${formatLe(p.netLe.toString())}) was cancelled. Reason: ${reason}`,
-    "general",
-  );
+  await notify({
+    phone: farmer.phone,
+    template: "purchase.cancelled",
+    vars: { ref: p.ref, amount: formatLe(p.netLe.toString()), reason },
+  });
   await emit("purchase.cancelled", { purchaseId: id });
 }
 
@@ -475,11 +484,11 @@ export async function acknowledgePurchase(
       after: { reason: opts.reason ?? null, frozen: freeze },
     });
   });
-  await sendSms(
-    purchase.farmer.phone,
-    `AgriLink: we received your report on ${purchase.ref}. Payment is on hold until your cooperative reviews it.`,
-    "general",
-  );
+  await notify({
+    phone: purchase.farmer.phone,
+    template: "purchase.disputed",
+    vars: { ref: purchase.ref },
+  });
   return { ref: purchase.ref, result: "DISPUTED" as const, frozen: freeze };
 }
 
@@ -533,13 +542,11 @@ export async function resolveDispute(
       after: { outcome, note },
     });
   });
-  await sendSms(
-    p.farmer.phone,
-    outcome === "UPHOLD"
-      ? `AgriLink: your report on ${p.ref} was accepted. The purchase was cancelled. ${note}`
-      : `AgriLink: your report on ${p.ref} was reviewed: ${note}. Payment will continue.`,
-    "general",
-  );
+  await notify({
+    phone: p.farmer.phone,
+    template: "purchase.reviewed",
+    vars: { upheld: outcome === "UPHOLD" ? "yes" : "no", ref: p.ref, note },
+  });
   if (outcome === "UPHOLD" && p.status === "DISPUTED")
     await emit("purchase.cancelled", { purchaseId: id });
 }

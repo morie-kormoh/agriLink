@@ -178,7 +178,13 @@ export async function resetMarketDemo(opts: { staff: Actor; manager: Actor; batc
     await prisma.marketStockMove.deleteMany({ where: { productId: product.id } });
     await prisma.marketProduct.update({
       where: { id: product.id },
-      data: { status: "ACTIVE", hiddenReason: null, stockQty: 0, sourceSummary: Prisma.DbNull },
+      data: {
+        status: "ACTIVE",
+        hiddenReason: null,
+        stockQty: 0,
+        sourceSummary: Prisma.DbNull,
+        grade: null, // the seeded listing is grade A, the rice bought by the reset has no grade
+      },
     });
     try {
       await addStockFromBatch(opts.staff, {

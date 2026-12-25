@@ -1,14 +1,15 @@
 # Deploying a demo to Vercel
 
 Vercel hosts the web app (`apps/web`): all portals and the `/api/v1` API. Docker, the worker
-(`apps/worker`) and the USSD service (`apps/ussd`) do not run on Vercel and are not needed for the demo.
+(`apps/worker`) and the USSD service (`apps/ussd`) do not run on Vercel and are not needed for the demo:
+the phone simulator at `/simulator` runs the same USSD menus inside the web app.
 
 | Part                          | Demo hosting                                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- |
 | Web app + API                 | Vercel (Root Directory `apps/web`)                                                             |
 | PostgreSQL (PostGIS, pg_trgm) | Neon (Vercel Marketplace), region Frankfurt                                                    |
 | Redis                         | Not needed (rate limits fall back to memory). Optional: Upstash `rediss://` URL in `REDIS_URL` |
-| Scheduled jobs                | Vercel Cron (`apps/web/vercel.json`): daily jobs 06:00, scores 01:30 UTC                       |
+| Scheduled jobs                | Vercel Cron (`apps/web/vercel.json`): daily jobs 07:00, scores 01:30 UTC                       |
 | SMS                           | Printed in Vercel → Logs (`SMS_PROVIDER=console`)                                              |
 
 ## 1. Database
@@ -20,6 +21,8 @@ DATABASE_URL="<neon direct url>" pnpm db:deploy
 DATABASE_URL="<neon direct url>" pnpm db:seed
 DATABASE_URL="<neon direct url>" pnpm --filter @agrilink/web seed:demo
 ```
+
+After an update that adds a module, run the same three commands again. They keep existing data and add what is new.
 
 ## 2. Vercel project
 
@@ -40,7 +43,23 @@ Import the GitHub repo → **Root Directory: `apps/web`** (framework Next.js, pn
 | `DEV_OTP_CODE`          | `123456`                                                                |
 | `MVP_MODE`              | `true` — only the MVP screens (docs/mvp/scope.md)                       |
 
+Optional: `USSD_CODE` (default `*789#`), the code shown in SMS and on the simulator.
+
 Do **not** set `REDIS_URL` unless you add Upstash. Redeploy after changing variables.
+
+### Real SMS and USSD
+
+Turn `DEMO_MODE` off first; the simulator disappears then.
+
+1. **SMS:** set `SMS_PROVIDER=http`, `SMS_API_URL`, `SMS_API_KEY`, `SMS_SENDER_ID` and `SMS_WEBHOOK_SECRET` (16+ chars).
+   The request format is generic: adapt `apps/web/src/server/notify/providers.ts` to your aggregator.
+   Give the aggregator these URLs, with the secret in the `X-Webhook-Secret` header or as `?secret=…`:
+   `https://<project>.vercel.app/api/webhooks/sms/delivery` (delivery reports) and
+   `https://<project>.vercel.app/api/webhooks/sms/inbound` (SMS from phones).
+2. **USSD:** run `apps/ussd` on any host for long-running Node services, with `REDIS_URL`, `APP_URL`,
+   `INTERNAL_API_TOKEN` (the same as in Vercel) and `USSD_WEBHOOK_SECRET`. The aggregator calls
+   `https://<ussd host>/ussd/callback?secret=<USSD_WEBHOOK_SECRET>`.
+3. On the Hobby plan, failed SMS and reminders are retried only once a day; use the worker or Pro.
 
 ### TenkiPay (real mobile money)
 
@@ -60,6 +79,7 @@ To move real money through Orange Money, Africell Money and Qcell Money via Tenk
 ## 4. Try it
 
 Open `/login`, click **Reset demo**, then use the one-click personas (or any demo number with code `123456`).
+Open `/simulator` to use AgriLink like a farmer with a simple phone (Aminata Sesay, PIN 2580).
 Follow `docs/mvp/demo-script.md`; the **SMS** button bottom-right shows what each person received.
 API docs: `https://<project>.vercel.app/api/v1/docs`.
 

@@ -1,0 +1,253 @@
+// Module 12 — Insurance & crowdfunding. AgriLink distributes and services only: a licensed insurer carries
+// the risk, and a licensed crowdfunding partner holds the backers' money.
+
+enum InsuranceType {
+  WEATHER_INDEX
+  AREA_YIELD
+}
+
+enum SumInsuredRule {
+  FIXED
+  LOAN_AMOUNT
+}
+
+enum PremiumMode {
+  /// Taken from the farmer's sales (split rule) or paid by link
+  SALES
+  /// Paid by the lender when the voucher is first used, and repaid with the loan
+  LOAN
+}
+
+enum PolicyStatus {
+  QUOTED // agreed with PIN, premium not fully paid yet
+  ACTIVE
+  CLAIMED // the whole sum insured was paid out
+  EXPIRED
+  LAPSED // premium not paid in time
+  CANCELLED
+}
+
+enum ClaimStatus {
+  PENDING // waiting for a wallet
+  APPROVED // payment on its way
+  PAID
+  REJECTED
+}
+
+enum CampaignStatus {
+  DRAFT
+  SUBMITTED // waiting for the partner and the lender
+  LIVE
+  FUNDED
+  UNFUNDED // closed below target: the partner refunds
+  DEPLOYED
+  REPAYING
+  CLOSED
+}
+
+enum PledgeStatus {
+  PLEDGED
+  CONFIRMED
+  REFUNDED
+  CANCELLED
+  REPAID
+}
+
+/// Insurer or crowdfunding partner (Organization of type INSURER / CROWDFUND_PARTNER).
+model PartnerProfile {
+  orgId             String               @id
+  org               Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  /// Nothing can go live without a licence that AgriLink has checked
+  licenceNo         String?
+  licenceVerifiedAt DateTime?
+  fundingProvider   MobileMoneyProvider?
+  fundingAccount    String?
+  /// Crowdfunding partner: page that takes the backer's payment
+  checkoutUrl       String?
+  webhookSecretEnc  String?
+  updatedAt         DateTime             @updatedAt
+}
+
+model InsuranceProduct {
+  id                       String             @id @default(cuid())
+  insurerOrgId             String
+  insurerOrg               Organization       @relation("InsurerProducts", fields: [insurerOrgId], references: [id])
+  name                     String
+  description              String?
+  type                     InsuranceType
+  cropIds                  String[] // empty = any crop
+  districtIds              String[] // empty = anywhere
+  premiumPct               Decimal            @db.Decimal(5, 2) // of the sum insured
+  sumInsuredRule           SumInsuredRule
+  fixedSumLe               Decimal?           @db.Decimal(14, 2)
+  /// { metric, direction: BELOW|ABOVE, tiers: [{ threshold, payoutPct }], byDistrict?: { [districtId]: tiers } }
+  triggerSpec              Json
+  /// Join and pay before this day; never after cover starts
+  enrolBy                  DateTime
+  coverFrom                DateTime
+  coverTo                  DateTime
+  bundleWithLoanProductIds String[]
+  active                   Boolean            @default(false)
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
+  policies                 Policy[]
+  triggers                 TriggerEvent[]
+
+  @@index([insurerOrgId, active])
+}
+
+model Policy {
+  id                   String           @id @default(cuid())
+  ref                  String           @unique // POL-000123
+  productId            String
+  product              InsuranceProduct @relation(fields: [productId], references: [id])
+  farmerId             String
+  farmer               Farmer           @relation(fields: [farmerId], references: [id])
+  /// Where the cover applies (the farmer's district when they joined)
+  districtId           String
+  loanId               String?          @unique
+  loan                 Loan?            @relation(fields: [loanId], references: [id])
+  sumInsuredLe         Decimal          @db.Decimal(14, 2)
+  premiumLe            Decimal          @db.Decimal(14, 2)
+  premiumPaidLe        Decimal          @default(0) @db.Decimal(14, 2)
+  refundedLe           Decimal          @default(0) @db.Decimal(14, 2)
+  premiumMode          PremiumMode
+  status               PolicyStatus     @default(QUOTED)
+  coverFrom            DateTime
+  coverTo              DateTime
+  disclosure           Json
+  disclosureAcceptedAt DateTime
+  acceptedVia          String // APP, USSD
+  activatedAt          DateTime?
+  closedAt             DateTime?
+  splitRuleId          String?          @unique
+  insurerPolicyNo      String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  premiums             PremiumPayment[]
+  claims               Claim[]
+
+  @@index([productId, status])
+  @@index([farmerId, status])
+}
+
+model PremiumPayment {
+  id        String   @id @default(cuid())
+  policyId  String
+  policy    Policy   @relation(fields: [policyId], references: [id])
+  amountLe  Decimal  @db.Decimal(14, 2)
+  source    String // HARVEST_SPLIT, LENDER, PAY_LINK
+  paymentId String?
+  splitId   String?  @unique
+  reference String?  @unique
+  createdAt DateTime @default(now())
+
+  @@index([policyId])
+}
+
+model TriggerEvent {
+  id          String           @id @default(cuid())
+  productId   String
+  product     InsuranceProduct @relation(fields: [productId], references: [id])
+  districtId  String
+  district    District         @relation(fields: [districtId], references: [id])
+  period      String // YYYY-MM
+  source      String // INSURER_UPLOAD, INSURER_FEED
+  value       Decimal          @db.Decimal(12, 2)
+  data        Json
+  triggered   Boolean
+  payoutPct   Decimal?         @db.Decimal(5, 2)
+  createdById String?
+  createdAt   DateTime         @default(now())
+  claims      Claim[]
+
+  /// One reading per place and month: sending it again never pays twice
+  @@unique([productId, districtId, period])
+}
+
+model Claim {
+  id             String       @id @default(cuid())
+  ref            String       @unique // CLM-000123
+  policyId       String
+  policy         Policy       @relation(fields: [policyId], references: [id])
+  triggerEventId String
+  triggerEvent   TriggerEvent @relation(fields: [triggerEventId], references: [id])
+  amountLe       Decimal      @db.Decimal(14, 2)
+  status         ClaimStatus  @default(PENDING)
+  paymentId      String?      @unique
+  note           String?
+  paidAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@unique([policyId, triggerEventId])
+  @@index([status])
+}
+
+model Campaign {
+  id                String         @id @default(cuid())
+  ref               String         @unique // CMP-000123
+  slug              String         @unique
+  cooperativeId     String
+  cooperative       Organization   @relation("CoopCampaigns", fields: [cooperativeId], references: [id])
+  partnerOrgId      String
+  partnerOrg        Organization   @relation("PartnerCampaigns", fields: [partnerOrgId], references: [id])
+  /// The pool pays for loans of this product to the co-op's members
+  loanProductId     String
+  loanProduct       LoanProduct    @relation(fields: [loanProductId], references: [id])
+  title             String
+  story             String
+  targetLe          Decimal        @db.Decimal(14, 2)
+  raisedLe          Decimal        @default(0) @db.Decimal(14, 2)
+  expectedReturnPct Decimal?       @db.Decimal(5, 2)
+  riskDisclosure    String
+  status            CampaignStatus @default(DRAFT)
+  reviewNote        String?
+  partnerApprovedAt DateTime?
+  lenderApprovedAt  DateTime?
+  opensAt           DateTime
+  closesAt          DateTime
+  deployedAt        DateTime?
+  /// The partner's transfer to the lender
+  deployReference   String?
+  createdById       String
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  pledges           Pledge[]
+  loans             Loan[]
+
+  @@index([status, closesAt])
+  @@index([cooperativeId])
+  @@index([partnerOrgId])
+}
+
+model Pledge {
+  id            String       @id @default(cuid())
+  ref           String       @unique // PLG-…
+  campaignId    String
+  campaign      Campaign     @relation(fields: [campaignId], references: [id])
+  backerName    String
+  backerContact String
+  amountLe      Decimal      @db.Decimal(14, 2)
+  partnerRef    String?
+  repaidLe      Decimal      @default(0) @db.Decimal(14, 2)
+  riskAcceptedAt DateTime
+  status        PledgeStatus @default(PLEDGED)
+  confirmedAt   DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([campaignId, status])
+}
+
+/// Messages from partners: the same message is applied once.
+model PartnerEvent {
+  id           String    @id @default(cuid())
+  partnerOrgId String
+  eventId      String
+  type         String
+  body         Json
+  error        String?
+  processedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([partnerOrgId, eventId])
+}

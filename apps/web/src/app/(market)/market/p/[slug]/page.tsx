@@ -6,6 +6,8 @@ import { formatLe, formatSlPhone } from "@agrilink/validation";
 import { AddToCart } from "@/components/market/add-to-cart";
 import { ProductGrid, ProductPhoto, ProvenanceTag } from "@/components/market/product-card";
 import { AppError } from "@/server/errors";
+import { getMarketUser } from "@/server/market/actor";
+import { hasStockAlert } from "@/server/market/alerts";
 import { getProduct } from "@/server/market/catalogue";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,6 +31,9 @@ export default async function ProductPage({ params }: Props) {
   const t = await getTranslations("market");
   const { product: p, more, deliveryDistricts } = await load(slug);
   const s = p.seller;
+  const user = await getMarketUser();
+  const alertSet =
+    !!user && p.stockQty.lt(p.minOrderQty) && (await hasStockAlert(user.userId, p.id));
   return (
     <div className="space-y-12">
       <nav aria-label={t("breadcrumb")} className="text-slate text-sm">
@@ -102,6 +107,10 @@ export default async function ProductPage({ params }: Props) {
             minOrderQty={Number(p.minOrderQty)}
             stepQty={Number(p.stepQty)}
             stockQty={Number(p.stockQty)}
+            signInHref={
+              user ? null : `/market/login?next=${encodeURIComponent(`/market/p/${slug}`)}`
+            }
+            alertSet={alertSet}
           />
           {p.description ? (
             <p className="text-ink max-w-prose leading-7 whitespace-pre-line">{p.description}</p>

@@ -32,6 +32,9 @@ enum PaymentType {
   VOUCHER_SETTLEMENT
   SAVINGS_RELEASE
   PROGRAMME_DISBURSEMENT
+  INSURANCE_PREMIUM // lender → insurer (module 12)
+  PREMIUM_REFUND // insurer → farmer
+  CLAIM_PAYOUT // insurer → farmer
 }
 
 enum SplitType {
@@ -240,6 +243,7 @@ enum CollectionPurpose {
   LOAN_REPAYMENT
   GROUP_CONTRIBUTION
   MARKET_ORDER
+  INSURANCE_PREMIUM
 }
 
 /// Pay-ins through TenkiPay Checkout: a farmer repays a loan or pays a group contribution.

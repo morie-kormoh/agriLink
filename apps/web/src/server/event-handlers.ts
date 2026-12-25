@@ -4,10 +4,12 @@ import { formatLe } from "@agrilink/validation";
 import { notifyRepayment } from "./credit/loans";
 import { recordInputsFromRedemption } from "./credit/vouchers";
 import { on } from "./events";
+import { notifyClaimPaid } from "./insurance/claims";
+import { afterPremium, notifyRefund } from "./insurance/policies";
 import { scheduleScore } from "./passport/service";
 import { recordSaleFromPurchase, removeSaleForPurchase } from "./records/service";
 import { notifySavingsMovement } from "./savings/service";
-import { sendSms } from "./sms";
+import { notify } from "./notify/service";
 
 // Module 05: purchases become verified SALE records automatically.
 on("purchase.recorded", ({ purchaseId }) => recordSaleFromPurchase(purchaseId));
@@ -39,17 +41,23 @@ on("split.succeeded", async (e) => {
         outstandingLe: e.outstandingLe,
         fullyRepaid: e.fullyRepaid,
       });
+    case "PREMIUM_PAID":
+      return afterPremium(e);
+    case "PREMIUM_REFUNDED":
+      return notifyRefund(e.policyId, e.amountLe);
+    case "CLAIM_PAID":
+      return notifyClaimPaid(e.claimId);
     case "DEALER_SETTLED": {
       const r = await prisma.voucherRedemption.findUnique({
         where: { id: e.redemptionId },
         include: { dealer: true },
       });
       if (r)
-        await sendSms(
-          r.dealer.payoutMsisdn,
-          `AgriLink: ${formatLe(e.amountLe)} settled to your mobile money for voucher redemption ${r.ref}.`,
-          "general",
-        );
+        await notify({
+          phone: r.dealer.payoutMsisdn,
+          template: "voucher.settled",
+          vars: { amount: formatLe(e.amountLe), ref: r.ref },
+        });
       return;
     }
   }

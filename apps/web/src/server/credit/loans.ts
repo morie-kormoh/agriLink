@@ -25,11 +25,13 @@ import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { emit } from "../events";
 import { confirmFarmerPin, lenderOrgId } from "../finance/common";
+import { campaignForLoan } from "../funding/campaigns";
+import { addLoanCover, cancelLoanCover, loanCoverQuote } from "../insurance/policies";
 import { grantConsentForApplication } from "../passport/consent";
 import { accountCodes, postJournal } from "../payments/ledger";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { checkEligibility } from "./eligibility";
-import { issueVoucher, voucherSms } from "./vouchers";
+import { issueVoucher, sendVoucherSms } from "./vouchers";
 
 /** Loan repayment comes first in the waterfall (module 04), before savings and dues. */
 export const LOAN_PRIORITY = 1;
@@ -89,6 +91,21 @@ function assertAmount(
     );
 }
 
+/** Loan + fee + premium together must stay affordable, not only the loan. */
+function assertCover(
+  premiumLe: string,
+  amountLe: string,
+  flatFeePct: Prisma.Decimal,
+  report: { affordability: { maxTotalDueLe: string } },
+) {
+  const total = new Prisma.Decimal(loanCost(amountLe, flatFeePct.toString()).totalLe);
+  if (total.plus(premiumLe).gt(report.affordability.maxTotalDueLe))
+    throw new AppError(
+      "VALIDATION",
+      "With the insurance this loan is too big to repay. Borrow less or untick the insurance.",
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Farmer: offers, eligibility, applying
 // ---------------------------------------------------------------------------
@@ -111,6 +128,7 @@ export async function farmerLoanOverview(actor: Actor) {
           },
         },
         repayments: { orderBy: { createdAt: "desc" }, take: 20 },
+        policy: { include: { product: { select: { name: true } } } },
       },
     }),
     prisma.loanProduct.findMany({
@@ -147,6 +165,10 @@ export async function applyForLoan(actor: Actor, input: ApplyLoanInput) {
   if (!product?.active) throw notFound("Loan product");
   const report = await checkEligibility(prisma, farmerId, product.id, { consentRequired: false });
   assertAmount(data.amountLe, report);
+  const cover = data.insuranceProductId
+    ? await loanCoverQuote(farmerId, product.id, data.amountLe, data.insuranceProductId)
+    : null;
+  if (cover) assertCover(cover.premiumLe, data.amountLe, product.flatFeePct, report);
   await confirmFarmerPin(farmerId, data.pin);
   const disc = disclosure({
     lenderName: product.lenderOrg.name,
@@ -187,6 +209,7 @@ export async function applyForLoan(actor: Actor, input: ApplyLoanInput) {
         groupId: group?.groupId ?? null,
       },
     });
+    if (cover) await addLoanCover(tx, actor, l, cover);
     await audit(tx, {
       actor,
       action: "loan.applied",
@@ -204,11 +227,11 @@ export async function applyForLoan(actor: Actor, input: ApplyLoanInput) {
     return l;
   });
   const farmer = await prisma.farmer.findUniqueOrThrow({ where: { id: farmerId } });
-  await sendSms(
-    farmer.phone,
-    `AgriLink: your application ${loan.ref} for ${formatLe(data.amountLe)} with ${product.lenderOrg.name} was received. We will SMS you when it is approved.`,
-    "general",
-  );
+  await notify({
+    phone: farmer.phone,
+    template: "loan.received",
+    vars: { ref: loan.ref, amount: formatLe(data.amountLe), lender: product.lenderOrg.name },
+  });
   return loan;
 }
 
@@ -263,11 +286,11 @@ export async function makeOffer(actor: Actor, input: z.input<typeof makeOfferSch
     return l;
   });
   const farmer = await prisma.farmer.findUniqueOrThrow({ where: { id: data.farmerId } });
-  await sendSms(
-    farmer.phone,
-    `AgriLink: ${product.lenderOrg.name} offers you an input loan of ${formatLe(data.amountLe)}. Open AgriLink > Loans to read the terms and accept. Ref ${loan.ref}`,
-    "general",
-  );
+  await notify({
+    phone: farmer.phone,
+    template: "loan.offered",
+    vars: { ref: loan.ref, amount: formatLe(data.amountLe), lender: product.lenderOrg.name },
+  });
   return loan;
 }
 
@@ -275,6 +298,7 @@ export async function acceptOffer(
   actor: Actor,
   loanId: string,
   input: z.input<typeof acceptLoanSchema>,
+  via: "APP" | "USSD" = "APP",
 ) {
   const data = acceptLoanSchema.parse(input);
   const loan = await loanFor(prisma, actor, loanId);
@@ -285,15 +309,21 @@ export async function acceptOffer(
     consentRequired: true,
     excludeLoanId: loan.id,
   });
-  assertAmount(loan.requestedLe.toFixed(2), report);
+  const amountLe = loan.requestedLe.toFixed(2);
+  assertAmount(amountLe, report);
+  const cover = data.insuranceProductId
+    ? await loanCoverQuote(loan.farmerId, loan.productId, amountLe, data.insuranceProductId)
+    : null;
+  if (cover) assertCover(cover.premiumLe, amountLe, loan.product.flatFeePct, report);
   await confirmFarmerPin(loan.farmerId, data.pin);
   return prisma.$transaction(async (tx) => {
     const claimed = await tx.loan.updateMany({
       where: { id: loan.id, status: "OFFERED" },
-      data: { status: "ACCEPTED", disclosureAcceptedAt: new Date(), acceptedVia: "APP" },
+      data: { status: "ACCEPTED", disclosureAcceptedAt: new Date(), acceptedVia: via },
     });
     if (claimed.count !== 1)
       throw new AppError("CONFLICT", "This offer can no longer be accepted.");
+    if (cover) await addLoanCover(tx, actor, loan, cover);
     await audit(tx, {
       actor,
       action: "loan.accepted",
@@ -339,6 +369,14 @@ export async function approveLoan(actor: Actor, loanId: string) {
     excludeLoanId: loan.id,
   });
   assertAmount(loan.requestedLe.toFixed(2), report);
+  const chosen = await prisma.policy.findFirst({ where: { loanId: loan.id, status: "QUOTED" } });
+  if (chosen)
+    assertCover(
+      chosen.premiumLe.toFixed(2),
+      loan.requestedLe.toFixed(2),
+      loan.product.flatFeePct,
+      report,
+    );
 
   const now = new Date();
   const product = loan.product;
@@ -381,6 +419,11 @@ export async function approveLoan(actor: Actor, loanId: string) {
         coolingOffUntil: new Date(now.getTime() + COOLING_OFF_MS),
         dueDate: loanDueDate(product.dueMonthDay, now),
         splitRuleId: rule.id,
+        campaignId: await campaignForLoan(tx, {
+          loanProductId: loan.productId,
+          cooperativeId: loan.farmer.cooperativeId,
+          amountLe: cost.principalLe,
+        }),
       },
     });
     await audit(tx, {
@@ -392,7 +435,7 @@ export async function approveLoan(actor: Actor, loanId: string) {
     });
     return { voucher: v };
   });
-  await sendSms(loan.farmer.phone, await voucherSms(voucher.id), "general");
+  await sendVoucherSms(voucher.id);
   await emit("score.stale", { farmerId: loan.farmerId });
   await emit("loan.statusChanged", { loanId: loan.id, status: "DISBURSED" });
   return prisma.loan.findUniqueOrThrow({ where: { id: loan.id }, include: { voucher: true } });
@@ -413,6 +456,7 @@ export async function declineLoan(
       where: { id: loan.id },
       data: { status: "DECLINED", declineReason: data.reason },
     });
+    await cancelLoanCover(tx, loan.id);
     await audit(tx, {
       actor,
       action: "loan.declined",
@@ -422,11 +466,11 @@ export async function declineLoan(
     });
   });
   if (loan.status !== "OFFERED") {
-    await sendSms(
-      loan.farmer.phone,
-      `AgriLink: ${loan.product.lenderOrg.name} could not approve loan ${loan.ref}. Keep selling and saving through AgriLink to raise your score.`,
-      "general",
-    );
+    await notify({
+      phone: loan.farmer.phone,
+      template: "loan.declined",
+      vars: { ref: loan.ref, lender: loan.product.lenderOrg.name },
+    });
   }
 }
 
@@ -473,6 +517,7 @@ export async function cancelLoan(
       where: { id: loan.id },
       data: { status: "CANCELLED", cancelledAt: new Date() },
     });
+    await cancelLoanCover(tx, loan.id);
     await audit(tx, {
       actor,
       action: "loan.cancelled",
@@ -584,7 +629,8 @@ export async function notifyRepayment(e: {
     include: { farmer: true, product: true },
   });
   if (!loan) return;
-  let msg = `AgriLink: ${formatLe(e.amountLe)} paid to your loan ${loan.ref}. Remaining ${formatLe(e.outstandingLe)}.`;
+  let full = "no";
+  let limitText = "";
   if (e.fullyRepaid) {
     const onTime = await prisma.loan.count({
       where: {
@@ -600,11 +646,20 @@ export async function notifyRepayment(e: {
       graduationPct: loan.product.graduationPct.toString(),
       onTimeCycles: onTime,
     });
-    msg += loan.lateAt
-      ? " Loan fully repaid — thank you!"
-      : ` Loan fully repaid! Your new limit is ${formatLe(limit)}.`;
+    full = loan.lateAt ? "late" : "ontime";
+    limitText = formatLe(limit);
   }
-  await sendSms(loan.farmer.phone, msg, "general");
+  await notify({
+    phone: loan.farmer.phone,
+    template: "loan.repaid",
+    vars: {
+      amount: formatLe(e.amountLe),
+      ref: loan.ref,
+      left: formatLe(e.outstandingLe),
+      full,
+      limit: limitText,
+    },
+  });
   await emit("score.stale", { farmerId: loan.farmerId });
 }
 
@@ -676,11 +731,15 @@ export async function proposeRestructure(
       after: { dueDate: data.dueDate, reason: data.reason },
     });
   });
-  await sendSms(
-    loan.farmer.phone,
-    `AgriLink: ${loan.product.lenderOrg.name} offers to move the due date of loan ${loan.ref} to ${data.dueDate.toLocaleDateString("en-GB", { timeZone: "UTC" })}. No extra fee. Open AgriLink > Loans to accept.`,
-    "general",
-  );
+  await notify({
+    phone: loan.farmer.phone,
+    template: "loan.newDueDate",
+    vars: {
+      ref: loan.ref,
+      lender: loan.product.lenderOrg.name,
+      date: data.dueDate.toLocaleDateString("en-GB", { timeZone: "UTC" }),
+    },
+  });
 }
 
 export async function acceptRestructure(
@@ -754,11 +813,12 @@ export async function runArrearsJob(now = new Date()) {
         });
       });
       late++;
-      await sendSms(
-        l.farmer.phone,
-        `AgriLink: loan ${l.ref} is ${t.daysPastDue} days past due. ${formatLe(outstanding.toFixed(2))} is still owed. Sell through AgriLink or pay by mobile money to repay. Call your co-op if you need help.`,
-        "general",
-      );
+      await notify({
+        phone: l.farmer.phone,
+        template: "loan.late",
+        vars: { ref: l.ref, days: t.daysPastDue, amount: formatLe(outstanding.toFixed(2)) },
+        now,
+      });
       await emit("score.stale", { farmerId: l.farmerId });
       continue;
     }
@@ -767,13 +827,16 @@ export async function runArrearsJob(now = new Date()) {
     if ((dueSoon || l.status === "LATE") && !recentlyReminded) {
       await prisma.loan.update({ where: { id: l.id }, data: { lastReminderAt: now } });
       reminders++;
-      await sendSms(
-        l.farmer.phone,
-        dueSoon
-          ? `AgriLink reminder: loan ${l.ref} is due on ${l.dueDate!.toLocaleDateString("en-GB", { timeZone: "UTC" })}. ${formatLe(outstanding.toFixed(2))} left to repay.`
-          : `AgriLink reminder: loan ${l.ref} still has ${formatLe(outstanding.toFixed(2))} to repay. Call your co-op if you need help.`,
-        "general",
-      );
+      await notify({
+        phone: l.farmer.phone,
+        template: dueSoon ? "loan.dueSoon" : "loan.stillOwed",
+        vars: {
+          ref: l.ref,
+          date: l.dueDate!.toLocaleDateString("en-GB", { timeZone: "UTC" }),
+          amount: formatLe(outstanding.toFixed(2)),
+        },
+        now,
+      });
     }
   }
   return { checked: loans.length, late, reminders };

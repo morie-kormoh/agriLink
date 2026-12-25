@@ -65,7 +65,7 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums 2xl:text-2xl">{value}</p>
       {hint ? <p className="text-muted-foreground mt-1 text-xs">{hint}</p> : null}
     </div>
   );
@@ -161,7 +161,7 @@ export function StatStrip({
     >
       {items.map((it, i) => (
         <div key={i} className="min-w-0 flex-1 border-b p-4 sm:border-b-0 sm:px-5">
-          <dt className="text-muted-foreground truncate text-sm">{it.label}</dt>
+          <dt className="text-muted-foreground text-sm text-balance">{it.label}</dt>
           <dd
             className={cn(
               "font-display mt-1 text-2xl font-bold tabular-nums",

@@ -154,6 +154,8 @@ export async function createOrganization(
       LENDER: "LENDER_ADMIN",
       AGRO_DEALER: "AGRO_DEALER",
       PROGRAMME: "PROGRAMME_OFFICER",
+      INSURER: "INSURER",
+      CROWDFUND_PARTNER: "FUNDING_PARTNER",
       PLATFORM: "SUPER_ADMIN",
     } as const
   )[input.type];

@@ -6,7 +6,8 @@ import { audit } from "../audit";
 import { hmac, randomDigits, safeEqual } from "../crypto";
 import { AppError, forbidden, notFound } from "../errors";
 import { hitRateLimit } from "../rate-limit";
-import { sendSms } from "../sms";
+import { sendStockAlerts } from "./alerts";
+import { notify } from "../notify/service";
 import { paymentMode } from "../payments/adapters";
 import { tenkipayAdapter } from "../payments/accounts";
 import type { MarketUser } from "./actor";
@@ -64,6 +65,15 @@ async function releaseStock(tx: Tx, orderId: string, byId: string, note: string)
   }
 }
 
+/** Stock came back: tell people who asked. */
+async function alertsForOrder(orderId: string) {
+  const items = await prisma.marketOrderItem.findMany({
+    where: { orderId },
+    select: { productId: true },
+  });
+  await sendStockAlerts(items.map((i) => i.productId));
+}
+
 /** Try to hold stock again (a payment arrived after the hold expired). False if any item is gone. */
 async function reHoldStock(tx: Tx, orderId: string): Promise<boolean> {
   const items = await tx.marketOrderItem.findMany({ where: { orderId } });
@@ -103,24 +113,30 @@ export async function issuePickupCode(order: {
       codeLockedUntil: null,
     },
   });
-  const where =
-    order.fulfilment === "DELIVERY"
-      ? "Give it to the seller when your order is delivered"
-      : `Show it at ${order.seller.displayName}, ${order.seller.pickupAddress}`;
-  await sendSms(
-    order.customerPhone,
-    `AgriLink Market: ${order.ref} confirmed. Your pickup code is ${code}. ${where}. Never share it before you receive your goods.`,
-    "general",
-  );
+  await notify({
+    phone: order.customerPhone,
+    template: "market.pickupCode",
+    vars: {
+      ref: order.ref,
+      code,
+      delivery: order.fulfilment === "DELIVERY" ? "yes" : "no",
+      place: `${order.seller.displayName}, ${order.seller.pickupAddress}`,
+    },
+  });
 }
 
 async function notifySellerNewOrder(order: FullOrder) {
   const items = order.items.map((i) => `${i.qty.toString()} ${i.unit} ${i.title}`).join(", ");
-  await sendSms(
-    order.seller.phone,
-    `AgriLink Market: new order ${order.ref} from ${order.customerName}: ${items}. Total ${formatLe(order.totalLe)}. Open AgriLink to prepare it.`,
-    "general",
-  );
+  await notify({
+    phone: order.seller.phone,
+    template: "market.newOrder",
+    vars: {
+      ref: order.ref,
+      customer: order.customerName,
+      items: items.length > 140 ? `${items.slice(0, 137)}...` : items,
+      total: formatLe(order.totalLe),
+    },
+  });
 }
 
 /**
@@ -185,16 +201,16 @@ export async function markOrderPaid(orderId: string, note = "TenkiPay"): Promise
     await issuePickupCode(order);
     await notifySellerNewOrder(order);
   } else {
-    await sendSms(
-      order.customerPhone,
-      `AgriLink Market: we received ${formatLe(order.totalLe)} for ${order.ref}, but the goods were sold while you paid. ${order.seller.displayName} will refund you.`,
-      "general",
-    );
-    await sendSms(
-      order.seller.phone,
-      `AgriLink Market: ${order.ref} was paid after its hold expired and the stock was gone. Refund ${formatLe(order.totalLe)} to ${order.customerName} and mark it refunded in AgriLink.`,
-      "general",
-    );
+    await notify({
+      phone: order.customerPhone,
+      template: "market.soldOut",
+      vars: { ref: order.ref, amount: formatLe(order.totalLe), shop: order.seller.displayName },
+    });
+    await notify({
+      phone: order.seller.phone,
+      template: "market.refundCustomer",
+      vars: { ref: order.ref, amount: formatLe(order.totalLe), customer: order.customerName },
+    });
   }
   return true;
 }
@@ -231,11 +247,8 @@ export async function expireUnpaid(now = new Date()) {
     if (done) {
       expired++;
       const o = await prisma.marketOrder.findUniqueOrThrow({ where: { id } });
-      await sendSms(
-        o.customerPhone,
-        `AgriLink Market: ${o.ref} was cancelled because it was not paid in time. You can order again.`,
-        "general",
-      );
+      await notify({ phone: o.customerPhone, template: "market.expired", vars: { ref: o.ref } });
+      await alertsForOrder(id);
     }
   }
   return { expired };
@@ -288,11 +301,18 @@ export async function advanceOrder(actor: Actor, ref: string, to: "PREPARING" | 
     });
   });
   if (to === "READY") {
-    const msg =
-      o.fulfilment === "DELIVERY"
-        ? `AgriLink Market: ${o.ref} is on its way from ${o.seller.displayName}. Give your pickup code to the seller when you receive it.`
-        : `AgriLink Market: ${o.ref} is ready at ${o.seller.displayName}, ${o.seller.pickupAddress}${o.seller.pickupHours ? ` (${o.seller.pickupHours})` : ""}. Bring your pickup code.`;
-    await sendSms(o.customerPhone, msg, "general");
+    await notify({
+      phone: o.customerPhone,
+      template: "market.ready",
+      vars: {
+        ref: o.ref,
+        delivery: o.fulfilment === "DELIVERY" ? "yes" : "no",
+        place:
+          o.fulfilment === "DELIVERY"
+            ? o.seller.displayName
+            : `${o.seller.displayName}, ${o.seller.pickupAddress}${o.seller.pickupHours ? ` (${o.seller.pickupHours})` : ""}`,
+      },
+    });
   }
 }
 
@@ -368,11 +388,11 @@ export async function completeWithCode(actor: Actor, ref: string, input: { code:
       after: { ref: o.ref, totalLe: o.totalLe.toFixed(2) },
     });
   });
-  await sendSms(
-    o.customerPhone,
-    `AgriLink Market: ${o.ref} completed. Thank you for buying from ${o.seller.displayName} on AgriLink Market.`,
-    "general",
-  );
+  await notify({
+    phone: o.customerPhone,
+    template: "market.completed",
+    vars: { ref: o.ref, shop: o.seller.displayName },
+  });
 }
 
 /** Cancel: the customer before preparation starts; the seller any time before completion. */
@@ -404,18 +424,19 @@ async function cancel(
       after: { reason, by: by.who, refundDue: paid },
     });
   });
-  const refund = paid ? ` ${order.seller.displayName} will refund ${formatLe(order.totalLe)}.` : "";
-  await sendSms(
-    order.customerPhone,
-    `AgriLink Market: ${order.ref} was cancelled: ${reason}.${refund}`,
-    "general",
-  );
+  await alertsForOrder(order.id);
+  const refund = paid ? formatLe(order.totalLe) : "none";
+  await notify({
+    phone: order.customerPhone,
+    template: "market.cancelled",
+    vars: { ref: order.ref, reason, refund, shop: order.seller.displayName },
+  });
   if (by.who !== "SELLER")
-    await sendSms(
-      order.seller.phone,
-      `AgriLink Market: ${order.ref} was cancelled by the ${by.who === "CUSTOMER" ? "customer" : "AgriLink team"}: ${reason}.${paid ? ` Refund ${formatLe(order.totalLe)} to the customer.` : ""}`,
-      "general",
-    );
+    await notify({
+      phone: order.seller.phone,
+      template: "market.cancelledSeller",
+      vars: { ref: order.ref, by: by.who === "CUSTOMER" ? "customer" : "team", reason, refund },
+    });
 }
 
 export async function sellerCancelOrder(actor: Actor, ref: string, reason: string) {
@@ -443,11 +464,11 @@ export async function confirmRefund(actor: Actor, ref: string, note: string) {
       after: { note },
     });
   });
-  await sendSms(
-    o.customerPhone,
-    `AgriLink Market: ${o.seller.displayName} refunded ${formatLe(o.totalLe)} for ${o.ref}.`,
-    "general",
-  );
+  await notify({
+    phone: o.customerPhone,
+    template: "market.refunded",
+    vars: { ref: o.ref, shop: o.seller.displayName, amount: formatLe(o.totalLe) },
+  });
 }
 
 // ---- Customer actions ----------------------------------------------------------------------------
@@ -639,12 +660,28 @@ export async function sellerOverview(actor: Actor) {
 
 export async function adminListOrders(
   actor: Actor,
-  filters: { status?: string; flagged?: boolean } = {},
+  filters: {
+    status?: string;
+    flagged?: boolean;
+    sellerId?: string;
+    /** Days (Freetown = UTC), both included */
+    from?: Date;
+    to?: Date;
+  } = {},
 ) {
   if (!can(actor, "market.admin")) throw forbidden();
   const where: Prisma.MarketOrderWhereInput = {
     ...(filters.status ? { status: filters.status as OrderStatus } : {}),
     ...(filters.flagged ? { flagged: { not: null } } : {}),
+    ...(filters.sellerId ? { sellerId: filters.sellerId } : {}),
+    ...(filters.from || filters.to
+      ? {
+          createdAt: {
+            ...(filters.from ? { gte: filters.from } : {}),
+            ...(filters.to ? { lt: new Date(filters.to.getTime() + 86_400_000) } : {}),
+          },
+        }
+      : {}),
   };
   const [orders, flaggedCount, pendingShops] = await Promise.all([
     prisma.marketOrder.findMany({

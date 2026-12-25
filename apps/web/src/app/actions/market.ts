@@ -50,6 +50,9 @@ import {
   updateProduct,
 } from "@/server/market/products";
 import { saveShop, setSellerStatus } from "@/server/market/sellers";
+import { requestStockAlert } from "@/server/market/alerts";
+import { deleteAddress, saveAddress } from "@/server/market/address";
+import { addOrderItemToShop } from "@/server/market/resale";
 import { addStockFromBatch, adjustStock } from "@/server/market/stock";
 
 type R<T = undefined> = Promise<ActionResult<T>>;
@@ -147,6 +150,39 @@ export async function updateMarketNameAction(input: { name: string }): R {
     await prisma.user.update({ where: { id: u.userId }, data: { name } });
     revalidatePath("/market/account");
     return undefined;
+  });
+}
+
+export async function saveAddressAction(input: { districtId: string; address: string }): R {
+  return run(async () => {
+    const u = await requireMarketUser();
+    if (!input.address.trim() && !input.districtId) await deleteAddress(u.userId);
+    else await saveAddress(u.userId, input);
+    revalidatePath("/market/account");
+    return undefined;
+  });
+}
+
+/** "Tell me when it's back" on a sold-out product. */
+export async function requestStockAlertAction(productId: string): R {
+  return run(async () => {
+    await requestStockAlert((await requireMarketUser()).userId, productId);
+    return undefined;
+  });
+}
+
+/** Agro-dealer: sell produce from a completed co-op order in the dealer's own shop. */
+export async function addOrderItemToShopAction(input: {
+  orderRef: string;
+  itemId: string;
+  priceLe: string;
+}): R<{ productId: string }> {
+  return run(async () => {
+    const { actor } = await requireActor(["AGRO_DEALER"]);
+    const p = await addOrderItemToShop(actor, input);
+    revalidatePath("/dealer/market", "layout");
+    revalidatePath(`/market/orders/${input.orderRef}`);
+    return { productId: p.id };
   });
 }
 

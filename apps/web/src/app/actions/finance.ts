@@ -176,14 +176,26 @@ export async function disclosureAction(productId: string, amountLe: string, loca
     return { lines: d.lines, feeLe: d.feeLe, totalLe: d.totalLe, dueDate: d.dueDate };
   });
 }
-export async function applyLoanAction(productId: string, amountLe: string, pin: string) {
-  return run((a) => applyForLoan(a, { productId, amountLe, pin }).then((l) => ({ ref: l.ref })));
+/** `insuranceProductId`: only set when the farmer ticked the cover themselves (module 12). */
+export async function applyLoanAction(
+  productId: string,
+  amountLe: string,
+  insuranceProductId: string | undefined,
+  pin: string,
+) {
+  return run((a) =>
+    applyForLoan(a, { productId, amountLe, pin, insuranceProductId }).then((l) => ({ ref: l.ref })),
+  );
 }
 export async function makeOfferAction(farmerId: string, productId: string, amountLe: string) {
   return run((a) => makeOffer(a, { farmerId, productId, amountLe }).then((l) => ({ ref: l.ref })));
 }
-export async function acceptOfferAction(loanId: string, pin: string) {
-  return run((a) => acceptOffer(a, loanId, { pin }).then(done));
+export async function acceptOfferAction(
+  loanId: string,
+  insuranceProductId: string | undefined,
+  pin: string,
+) {
+  return run((a) => acceptOffer(a, loanId, { pin, insuranceProductId }).then(done));
 }
 export async function cancelLoanAction(loanId: string, pin: string) {
   return run((a) => cancelLoan(a, loanId, { pin }).then(done));

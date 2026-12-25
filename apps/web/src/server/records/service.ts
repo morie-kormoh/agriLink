@@ -21,7 +21,7 @@ import type { z } from "zod";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { farmerResource } from "../farmers/scope";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 export const EDIT_WINDOW_MS = 30 * 24 * 3600 * 1000;
 
@@ -374,10 +374,17 @@ export async function generateSeasonSummary(db: Db, farmerId: string, season: st
   });
 }
 
-export function summarySms(name: string, t: SeasonTotals) {
+export function seasonSummaryVars(name: string, t: SeasonTotals) {
   const [year, kind] = t.season.split("-");
-  const label = `${year} ${kind === "MAIN" ? "main" : "dry"} season`;
-  return `AgriLink ${label}: ${name}, you spent ${formatLe(t.totalCostLe)} and sold ${formatLe(t.totalSalesLe)}${Number(t.harvestKg) > 0 ? ` (${Number(t.harvestKg).toLocaleString("en")}kg)` : ""}. Net ${formatLe(t.netLe)}. Keep recording to grow your AgriLink score.`;
+  return {
+    year: year!,
+    season: kind === "MAIN" ? "MAIN" : "DRY",
+    name,
+    spent: formatLe(t.totalCostLe),
+    sold: formatLe(t.totalSalesLe),
+    kg: Number(t.harvestKg) > 0 ? Number(t.harvestKg).toLocaleString("en") : "0",
+    net: formatLe(t.netLe),
+  };
 }
 
 /** Co-op admin closes a season: summaries for every member with records, SMS once per farmer. */
@@ -396,7 +403,12 @@ export async function closeSeason(actor: Actor, season: string) {
     const summary = await generateSeasonSummary(prisma, f.id, season);
     if (!summary.smsSentAt) {
       const t = await computeSeasonTotals(prisma, f.id, season);
-      await sendSms(f.phone, summarySms(f.fullName.split(" ")[0] ?? f.fullName, t), "general");
+      await notify({
+        phone: f.phone,
+        template: "season.summary",
+        vars: seasonSummaryVars(f.fullName.split(" ")[0] ?? f.fullName, t),
+        dedupeKey: `season.summary:${f.id}:${season}`,
+      });
       await prisma.seasonSummary.update({
         where: { id: summary.id },
         data: { smsSentAt: new Date() },

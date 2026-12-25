@@ -21,9 +21,14 @@ export default async function AdminMarketPage() {
         title={t("title")}
         description={t("subtitle")}
         actions={
-          <Link href="/admin/market/orders" className="text-primary font-semibold">
-            {t("allOrders")}
-          </Link>
+          <span className="flex gap-4">
+            <Link href="/admin/market/products" className="text-primary font-semibold">
+              {t("listings")}
+            </Link>
+            <Link href="/admin/market/orders" className="text-primary font-semibold">
+              {t("allOrders")}
+            </Link>
+          </span>
         }
       />
       <div className="space-y-6">

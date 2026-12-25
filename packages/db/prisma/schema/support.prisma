@@ -1,0 +1,75 @@
+// Public site text that admins edit, and messages between people and the AgriLink team
+
+/// The About page and the contact details. No row = the built-in text (About) or nothing (contact).
+model SiteContent {
+  key         String   @id
+  value       Json
+  updatedById String
+  updatedAt   DateTime @updatedAt
+}
+
+enum FaqCategory {
+  GENERAL
+  FARMERS
+  PAYMENTS
+  LOANS
+  MARKET
+  SAFETY
+}
+
+model FaqItem {
+  id          String      @id @default(cuid())
+  category    FaqCategory
+  questionEn  String
+  answerEn    String
+  /// Empty: the page shows the English text
+  questionKri String?
+  answerKri   String?
+  sort        Int         @default(0)
+  published   Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([published, category, sort])
+}
+
+enum SupportStatus {
+  OPEN
+  CLOSED
+}
+
+/// One conversation per person. Visitors without an account keep theirs through a signed cookie.
+model SupportThread {
+  id            String        @id @default(cuid())
+  userId        String?       @unique
+  user          User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestName     String?
+  /// Phone (E.164) or email, as the visitor typed it: not verified
+  guestContact  String?
+  status        SupportStatus @default(OPEN)
+  /// The last message is from the person: somebody should answer
+  waiting       Boolean       @default(true)
+  lastMessageAt DateTime      @default(now())
+  personReadAt  DateTime?
+  /// Last SMS that said "we answered"; the next one waits until the person has looked
+  toldAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  messages SupportMessage[]
+
+  @@index([waiting, lastMessageAt])
+  @@index([lastMessageAt])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  threadId  String
+  thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromAdmin Boolean
+  /// The admin who answered; the person sees "AgriLink"
+  authorId  String?
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+}

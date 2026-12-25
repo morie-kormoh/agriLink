@@ -91,6 +91,8 @@ export const coopSettingsSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v ? v : null)),
+  /** SMS and USSD language for members who have not chosen one. Left out = unchanged. */
+  defaultLocale: z.enum(["en", "kri"]).optional(),
 });
 
 export const buyerSettingsSchema = z.object({

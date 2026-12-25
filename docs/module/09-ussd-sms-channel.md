@@ -128,3 +128,18 @@ const states: Record<StateId, Screen> = { HOME, MONEY, MONEY_BALANCE, SAVINGS, .
 - Unit: each state's text and transitions (snapshot tests per locale), length guard, input parsing.
 - Integration: full flows against a seeded DB via internal API.
 - Load: 50 concurrent sessions with p95 response < 1 s (USSD gateways time out quickly).
+
+## 13. Implementation notes (December 2026)
+
+Built as described above, with these differences:
+
+- **The engine and menus are in `packages/ussd-menu`**, not `apps/ussd/src/engine`. `apps/ussd` and the simulator run the same code; the simulator runs it inside the web app because Vercel can't host `apps/ussd`. Texts are in `packages/ussd-menu/src/texts.ts`.
+- **Simulator route:** `/simulator`. It exists only in demo mode and never when `SMS_PROVIDER=http`.
+- **Data model:** `UssdSessionLog` also has `stepCount`, `lastState` and `updatedAt`, `sessionId` is unique; `UssdSessionState` keeps simulator sessions. There is no `ABANDONED` outcome: a session without an answer for 3 minutes becomes `TIMEOUT`.
+- **Continue where you stopped** is offered only for unfinished work, not after someone just looked at a balance. The PIN is asked again before anything private is shown.
+- **Loan offers** show the full terms over several pages; "Accept" is on the last one.
+- **Agent menu 3** shows registrations; there is no commission data yet.
+- **Repay now** sends a TenkiPay payment link by SMS and works only in TenkiPay mode.
+- **Dealers** redeem one catalogue item per session (item and quantity → the farmer's code).
+- **Self-registration** makes a farmer without a co-op (`registeredVia = USSD`), 5 tries a day per phone.
+- **Not done yet:** a real aggregator's field names, a registered short code (`USSD_CODE` is a placeholder), and the Krio review.

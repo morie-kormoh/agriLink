@@ -62,6 +62,8 @@ export function t(locale: string, key: string, vars?: Record<string, string | nu
 }
 
 export { translateText } from "./text";
-export { translateSms } from "./sms";
+export { translateSplits } from "./sms";
+export { smsSize, toGsm, type SmsSize } from "./gsm";
+export * from "./templates";
 
 export { en as enMessages };

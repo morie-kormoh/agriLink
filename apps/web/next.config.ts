@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     "@agrilink/db",
     "@agrilink/payments",
     "@agrilink/finance",
+    "@agrilink/ussd-menu",
   ],
   serverExternalPackages: ["@node-rs/argon2", "pg", "ioredis", "bullmq"],
   turbopack: {

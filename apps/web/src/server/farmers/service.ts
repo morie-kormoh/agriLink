@@ -19,7 +19,7 @@ import { type Actor, can } from "@agrilink/validation/permissions";
 import type { z } from "zod";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { type DuplicateCandidate, findDuplicateCandidates } from "./duplicates";
 import { computeKycTier, namesMatch } from "./kyc";
 import { farmerResource, farmerScope } from "./scope";
@@ -66,7 +66,12 @@ export async function registerFarmer(
   input: RegisterFarmerData,
   channel: RegistrationChannel = channelForActor(actor),
 ): Promise<RegisterResult> {
-  if (!can(actor, "farmer.create")) throw forbidden();
+  // On USSD a person can register themself: only with the phone they dial from (see channel/ussd.ts).
+  const self =
+    channel === "USSD" &&
+    actor.role === "FARMER" &&
+    !!(await prisma.user.findFirst({ where: { id: actor.userId, phone: input.phone } }));
+  if (!self && !can(actor, "farmer.create")) throw forbidden();
 
   if (input.clientRef) {
     const existing = await prisma.farmer.findUnique({ where: { clientRef: input.clientRef } });
@@ -126,7 +131,21 @@ export async function registerFarmer(
       let userId: string | null = null;
       let sharedPhone = false;
       if (!existingUser) {
-        userId = (await tx.user.create({ data: { phone: input.phone, name: input.fullName } })).id;
+        // Starts in the co-op's language; the farmer can change it in the app or on USSD.
+        const coop = cooperativeId
+          ? await tx.cooperative.findUnique({
+              where: { orgId: cooperativeId },
+              select: { defaultLocale: true },
+            })
+          : null;
+        const account = await tx.user.create({
+          data: {
+            phone: input.phone,
+            name: input.fullName,
+            locale: coop?.defaultLocale ?? "en",
+          },
+        });
+        userId = account.id;
       } else if (!existingUser.farmer && existingUser._count.memberships === 0) {
         userId = existingUser.id;
       } else {
@@ -202,11 +221,12 @@ export async function registerFarmer(
     });
 
     if (result.sharedPhone) warnings.push("SHARED_PHONE");
-    await sendSms(
-      input.phone,
-      `Welcome to AgriLink, ${result.farmer.fullName}. Your AgriLink ID is ${result.farmer.agrilinkId}. Keep this ID for payments, savings and loans.`,
-      "welcome",
-    );
+    await notify({
+      phone: input.phone,
+      template: "farmer.welcome",
+      vars: { name: result.farmer.fullName, id: result.farmer.agrilinkId },
+      dedupeKey: `farmer.welcome:${result.farmer.id}`,
+    });
 
     return {
       created: true,

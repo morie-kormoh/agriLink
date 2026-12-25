@@ -5,6 +5,7 @@ import { Button } from "@agrilink/ui/components/button";
 import { PageHeader, StatCard, StatusBadge } from "@agrilink/ui/components/blocks";
 import { formatLe } from "@agrilink/validation";
 import { NeedProfile } from "@/components/dealer/dealer-client";
+import { HomeCharts } from "@/components/analytics/analytics-page";
 import { requirePortal } from "@/server/auth/actor";
 import { dealerRedemptions } from "@/server/credit/dealers";
 import { SettlementsTable } from "./settlements/table";
@@ -47,6 +48,16 @@ export default async function DealerHome() {
             <StatCard label={t("pending")} value={formatLe(r.totals.pendingLe)} icon={ClockIcon} />
           </div>
           {!r.dealer.verified ? <StatusBadge tone="warning">{t("notVerified")}</StatusBadge> : null}
+          <div className="mb-6">
+            <HomeCharts
+              actor={actor}
+              picks={[
+                ["vouchers", 0],
+                ["market", 0],
+              ]}
+              href="/dealer/analytics"
+            />
+          </div>
           <SettlementsTable items={r.items.slice(0, 10)} />
         </>
       )}

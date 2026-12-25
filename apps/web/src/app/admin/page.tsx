@@ -6,6 +6,7 @@ import { cn } from "@agrilink/ui/lib/utils";
 import { StatsGrid } from "@/components/stats-grid";
 import { formatLe } from "@/lib/format";
 import { platformStats } from "@/server/admin/service";
+import { HomeCharts } from "@/components/analytics/analytics-page";
 import { requirePortal } from "@/server/auth/actor";
 
 const PIPELINE = ["PENDING", "PROCESSING", "SUCCESS", "PARTIAL", "FAILED"] as const;
@@ -77,6 +78,16 @@ export default async function AdminHome() {
         </ol>
       </section>
 
+      <HomeCharts
+        actor={actor}
+        picks={[
+          ["payments", 0],
+          ["farmers", 0],
+          ["credit", 0],
+          ["market", 0],
+        ]}
+        href="/admin/analytics"
+      />
       <StatsGrid stats={stats} />
     </>
   );

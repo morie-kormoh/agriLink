@@ -1,0 +1,4 @@
+{
+  "extends": "@agrilink/config/tsconfig/node.json",
+  "include": ["src"]
+}

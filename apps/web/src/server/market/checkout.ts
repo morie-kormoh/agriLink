@@ -10,7 +10,7 @@ import { can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { env } from "../env";
 import { AppError, forbidden } from "../errors";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { listContexts } from "../auth/actor";
 import { activeAccountFor, tenkipayAdapter } from "../payments/accounts";
 import { paymentMode } from "../payments/adapters";
@@ -208,6 +208,22 @@ export async function placeOrders(user: MarketUser, input: CheckoutInput) {
     { timeout: 20_000 },
   );
 
+  // Remember the first delivery address, so the next checkout is quicker.
+  const delivery = plans.find((p) => p.choice.fulfilment === "DELIVERY")?.choice;
+  if (delivery)
+    await prisma.marketAddress
+      .createMany({
+        data: [
+          {
+            userId: user.userId,
+            districtId: delivery.deliveryDistrictId!,
+            address: delivery.deliveryAddress!.trim(),
+          },
+        ],
+        skipDuplicates: true,
+      })
+      .catch((e: Error) => console.error("[market] address not saved:", e.message));
+
   // After the commit: payment links and messages (network calls stay outside the transaction).
   for (const order of created.orders) {
     if (order.payMethod === "CASH_ON_PICKUP") {
@@ -263,11 +279,16 @@ export async function createOrderCheckout(orderId: string) {
       },
     });
     if (updated.checkoutUrl)
-      await sendSms(
-        order.customerPhone,
-        `AgriLink Market: pay ${formatLe(order.totalLe)} for ${order.ref} with TenkiPay: ${updated.checkoutUrl} We hold your order for ${PAY_HOLD_MINUTES} minutes.`,
-        "general",
-      );
+      await notify({
+        phone: order.customerPhone,
+        template: "market.pay",
+        vars: {
+          amount: formatLe(order.totalLe),
+          ref: order.ref,
+          url: updated.checkoutUrl,
+          minutes: PAY_HOLD_MINUTES,
+        },
+      });
     return updated.checkoutUrl;
   } catch (e) {
     await prisma.collection.update({

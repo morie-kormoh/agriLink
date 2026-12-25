@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeftRightIcon,
+  DownloadIcon,
   LogOutIcon,
+  MessageCircleIcon,
   ShieldCheckIcon,
   ShoppingBasketIcon,
   UsersIcon,
@@ -18,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@agrilink/ui/components/dropdown-menu";
+import { installApp, useCanInstall } from "@/components/pwa/install";
 import { logoutAction } from "@/app/actions/auth";
 
 export function UserMenu({
@@ -36,6 +39,7 @@ export function UserMenu({
   multipleContexts: boolean;
 }) {
   const t = useTranslations();
+  const canInstall = useCanInstall();
   const initials = name
     .split(/\s+/)
     .map((p) => p[0])
@@ -84,6 +88,16 @@ export function UserMenu({
             <ShieldCheckIcon /> {t("nav.security")}
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/messages">
+            <MessageCircleIcon /> {t("nav.messages")}
+          </Link>
+        </DropdownMenuItem>
+        {canInstall ? (
+          <DropdownMenuItem onSelect={installApp}>
+            <DownloadIcon /> {t("install.button")}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={() => void logoutAction()}>
           <LogOutIcon /> {t("common.signOut")}

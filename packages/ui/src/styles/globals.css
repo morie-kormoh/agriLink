@@ -35,11 +35,12 @@
   --border: #e3e5ef;
   --input: #d5d8e6;
   --ring: #0f6e8c;
-  --chart-1: #1f2a6b;
-  --chart-2: #f2b33d;
-  --chart-3: #0f6e8c;
+  /* Checked for colour blindness and contrast on --card; keep the order */
+  --chart-1: #3b4cb8;
+  --chart-2: #d9921a;
+  --chart-3: #0f86a8;
   --chart-4: #2e9e5b;
-  --chart-5: #6d4ab8;
+  --chart-5: #8a5fd0;
   --sidebar: #1f2a6b;
   --sidebar-foreground: #e8eaf5;
   --sidebar-accent: #2c3a8a;
@@ -91,6 +92,11 @@
   --border: rgb(255 255 255 / 0.1);
   --input: rgb(255 255 255 / 0.16);
   --ring: #3aa6c8;
+  --chart-1: #6b7ce0;
+  --chart-2: #c9861a;
+  --chart-3: #1b87ad;
+  --chart-4: #3aaf5a;
+  --chart-5: #a07ce0;
   --sidebar: #0c0f24;
   --sidebar-foreground: #e8eaf5;
   --sidebar-accent: #1f2a6b;

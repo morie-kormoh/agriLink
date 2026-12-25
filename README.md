@@ -2,7 +2,7 @@
 
 **Empowering Farmers Through Digital Finance.** A digital agricultural financial-inclusion platform for Sierra Leone: farmer registration, farm records, payments, savings and responsible credit on any phone.
 
-Implemented so far: **Module 00 (Foundation), Module 01 (Identity & Access) and Module 02 (Farmer Registry)**. See `docs/IMPLEMENTATION.md` for details and `docs/module/` for the module plan.
+Implemented so far: **modules 00–12 and 14** (foundation, sign-in, farmer registry, co-ops and purchases, payments with TenkiPay, farm records, savings, financial passport, credit and vouchers, USSD & SMS, notifications, programme analytics, insurance & crowdfunding, AgriLink Market). Still to come: the rest of 13 (admin & compliance). See `docs/IMPLEMENTATION.md` for details and `docs/module/` for the module plan.
 
 ## Stack
 
@@ -10,12 +10,15 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/u
 
 ```
 apps/web      Next.js portals (agent, co-op, admin, farmer…), API routes, offline PWA
-apps/ussd     Fastify USSD/SMS service (skeleton — module 09)
-apps/worker   BullMQ background jobs (SMS now; payments/scoring later)
+apps/ussd     Fastify USSD/SMS gateway service (module 09)
+apps/worker   BullMQ background jobs (SMS, payments, scores, daily jobs)
 packages/db   Prisma schema (one file per module), migrations, seed
 packages/ui   shadcn/ui components + AgriLink theme
 packages/validation  Zod schemas, phone/money helpers, permission matrix
-packages/i18n English + Krio messages, t() for USSD/SMS
+packages/i18n English + Krio messages, SMS templates, GSM-7 helpers
+packages/ussd-menu  USSD menus and engine (used by apps/ussd and the browser simulator)
+packages/finance  scoring, credit and savings rules
+packages/payments  Smart Split waterfall, TenkiPay and mock providers
 packages/config  shared tsconfig / ESLint
 ```
 
@@ -50,9 +53,13 @@ Sign in with the phone number and the code **123456** (set by `DEV_OTP_CODE` in 
 | 076 000 031 | Rokel Community Bank — loan officer                                     |
 | 076 000 040 | Makeni Agro Inputs — agro-dealer (redeems vouchers)                     |
 | 076 000 021 | Buyer — staff (records purchases)                                       |
+| 076 000 070 | Salone Demo Insurance — insurer (enters rain readings)                  |
+| 076 000 071 | FundSalone (demo) — crowdfunding partner                                |
 | 077 100 001 | Farmer — Aminata Sesay (AP-BOM-000001)                                  |
 
-Also seeded: programme officer (076 000 050) — that portal arrives with module 11.
+Also seeded: programme officer (076 000 050), who sees totals for all modules at `/programme`.
+
+`seed:demo` also adds a year of made-up history (`apps/web/scripts/demo-history.ts`): 180 more farmers in six districts, sales, payments, savings, loans, vouchers, insurance, campaigns, market orders, SMS and USSD. It runs once per database; running `seed:demo` again adds nothing twice.
 
 The demo script gives demo farmers who have **no PIN yet** the PIN **2580** (it never changes a PIN someone already set).
 
@@ -76,7 +83,41 @@ Try it: sign in as co-op staff (076 000 004) → **Collections → Record purcha
 3. Agro-dealer **076 000 040** → **Redeem voucher** → enter the code, pick items → the farmer gets an SMS code (123456 in development) → confirm. The dealer is paid the same day.
 4. Record and approve another purchase for the farmer (co-op staff 076 000 004, admin 076 000 002): the loan repayment and savings come out automatically and the farmer keeps at least 30%.
 
-Daily jobs (savings releases, arrears, expiry) run from the worker at 06:00; to run them now: `curl -X POST -H "Authorization: Bearer $INTERNAL_API_TOKEN" localhost:3000/api/internal/jobs/daily`.
+Daily jobs (savings releases, arrears, expiry) run from the worker at 07:00; to run them now: `curl -X POST -H "Authorization: Bearer $INTERNAL_API_TOKEN" localhost:3000/api/internal/jobs/daily`.
+
+### Public pages and messages
+
+- `/about`, `/faqs` and `/contact` are open to everyone. A super admin edits their texts, the contact details and the questions in **Website** (`/admin/site`), in English and Krio. Contact details stay hidden until they are filled in.
+- Anyone can write to the AgriLink team: visitors at `/contact`, signed-in people at `/messages`. Admins answer in **Messages** (`/admin/messages`).
+- Existing database: run `pnpm db:deploy`, then `pnpm db:seed` for the first questions. `seed:demo` adds a few demo conversations.
+
+### Demo insurance & crowdfunding (module 12)
+
+1. Insurer **076 000 070** → **Enter readings** → "Rice Rain Cover (running)", Bombali, a finished month, a low number → check who gets paid → confirm. Farmers are paid and get an SMS.
+2. Open `/fund` without signing in → the demo campaign → pledge. The payment page is a demo; no money moves.
+3. Partner **076 000 071** sees the pledges at `/partner/pledges` and what farmers paid back at `/partner/repayments`.
+
+The insurer and the partner are made up. Real use needs licensed ones.
+
+### USSD & SMS (module 09)
+
+- **In the browser:** open `/simulator` (demo mode only), pick Aminata Sesay (PIN 2580) and press the green key. It runs the real menus; the SMS that phone receives appear next to it. Choose "Another number" to register as a new farmer.
+- **Like a mobile network:** `pnpm dev` starts the gateway service on :4000 (it needs Redis):
+
+  ```bash
+  curl -d "sessionId=1&serviceCode=*789#&phoneNumber=+23277100001" --data-urlencode "text=" localhost:4000/ussd/callback
+  curl -d "from=+23277100001&text=BAL" localhost:4000/sms/inbound
+  ```
+
+- Admin → **USSD sessions**, **SMS log** and **SMS templates** show what happened and let you change the wording.
+
+### Install as an app
+
+AgriLink installs from the browser on Android, iPhone, iPad and computers: **Install app** is on the home page, the sign-in page, the market footer and the user menu. Browsers without their own install window (such as Safari) show the steps instead.
+
+- It needs HTTPS (or `localhost`), so a phone can't install it from `http://192.168…`. Use the deployed site.
+- Offline support runs only in a production build (`pnpm build`), not in `pnpm dev`.
+- Without a connection, only the field agent's pages, the market home page and the last cart open. Other pages are never saved on the phone.
 
 ### Mobile / API (`/api/v1`)
 

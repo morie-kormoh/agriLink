@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MessageSquareTextIcon, SmartphoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -102,7 +103,10 @@ export function PhonePanel() {
               </div>
             ))}
           </div>
-          <div className="border-t p-4">
+          <div className="space-y-3 border-t p-4">
+            <Link href="/simulator" className="text-primary block text-sm font-semibold underline">
+              {t("simulator")}
+            </Link>
             <ResetDemoButton />
           </div>
         </SheetContent>

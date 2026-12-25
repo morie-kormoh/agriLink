@@ -5,6 +5,7 @@ import { Button } from "@agrilink/ui/components/button";
 import { EmptyState } from "@agrilink/ui/components/blocks";
 import { formatLe } from "@agrilink/validation";
 import { AcceptPrice, CartLineControls } from "@/components/market/cart-client";
+import { OfflineCart } from "@/components/market/offline-cart";
 import { ProductPhoto } from "@/components/market/product-card";
 import { currentCartOwner, getMarketUser } from "@/server/market/actor";
 import { getCart } from "@/server/market/cart";
@@ -36,6 +37,11 @@ export default async function CartPage() {
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-6">
         <h1 className="font-display text-ink text-3xl font-bold">{t("cart")}</h1>
+        <OfflineCart
+          version={cart.groups
+            .flatMap((g) => g.lines.map((l) => `${l.productId}:${l.qty}:${l.priceLe}`))
+            .join()}
+        />
         {cart.groups.length > 1 ? (
           <p className="text-slate text-sm">{t("splitNote", { count: cart.groups.length })}</p>
         ) : null}

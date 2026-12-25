@@ -4,6 +4,7 @@ import { productSchema, type ProductInput } from "@agrilink/validation";
 import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
+import { sendStockAlerts } from "./alerts";
 import { requireShop, uniqueSlug } from "./sellers";
 
 /** Listings (module 14 §7.2). */
@@ -170,7 +171,7 @@ export async function setProductStatus(
       "CONFLICT",
       `AgriLink hid this listing: ${product.hiddenReason}. Contact AgriLink to show it again.`,
     );
-  return prisma.$transaction(async (tx) => {
+  const updated = await prisma.$transaction(async (tx) => {
     const p = await tx.marketProduct.update({ where: { id }, data: { status } });
     await audit(tx, {
       actor,
@@ -182,6 +183,8 @@ export async function setProductStatus(
     });
     return p;
   });
+  if (status === "ACTIVE") await sendStockAlerts([id]);
+  return updated;
 }
 
 /** Admin: hide or show a listing (moderation). */
@@ -205,6 +208,43 @@ export async function setProductHidden(actor: Actor, id: string, reason: string 
     });
     return updated;
   });
+}
+
+/** Admin: every listing, for moderation. */
+export async function adminListProducts(
+  actor: Actor,
+  filters: { q?: string; state?: string; page?: number } = {},
+) {
+  if (!can(actor, "market.admin")) throw forbidden();
+  const take = 50;
+  const page = Math.max(1, filters.page ?? 1);
+  const q = filters.q?.trim();
+  const where: Prisma.MarketProductWhereInput = {
+    ...(filters.state === "hidden"
+      ? { hiddenReason: { not: null } }
+      : filters.state === "active"
+        ? { status: "ACTIVE", hiddenReason: null }
+        : { status: { not: "ARCHIVED" } }),
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { seller: { displayName: { contains: q, mode: "insensitive" } } },
+          ],
+        }
+      : {}),
+  };
+  const [products, total] = await Promise.all([
+    prisma.marketProduct.findMany({
+      where,
+      include: { category: true, seller: { select: { id: true, displayName: true } } },
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * take,
+      take,
+    }),
+    prisma.marketProduct.count({ where }),
+  ]);
+  return { products, total, page, pages: Math.max(1, Math.ceil(total / take)) };
 }
 
 /** Add a photo sent as a data URL (the browser compresses it first). */

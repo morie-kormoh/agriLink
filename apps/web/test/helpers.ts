@@ -8,7 +8,8 @@ import { resetMemoryRateLimits } from "@/server/rate-limit";
 /** Wipe transactional tables (reference data is re-created by `ensureReference`). */
 export async function resetDb() {
   await prisma.$executeRawUnsafe(`
-    TRUNCATE TABLE "MarketOrderEvent", "MarketOrderItem", "MarketOrder", "MarketCartItem", "MarketCart",
+    TRUNCATE TABLE "SupportMessage", "SupportThread", "FaqItem", "SiteContent", "PartnerEvent", "Pledge", "Campaign", "Claim", "TriggerEvent", "PremiumPayment", "Policy", "InsuranceProduct", "PartnerProfile", "Notification", "NotificationTemplate", "InboundSms", "UssdSessionLog", "UssdSessionState",
+      "MarketStockAlert", "MarketAddress", "MarketOrderEvent", "MarketOrderItem", "MarketOrder", "MarketCartItem", "MarketCart",
       "MarketStockMove", "MarketPhoto", "MarketProduct", "MarketSeller", "AuditLog", "LedgerEntry", "LedgerAccount", "ProviderInstruction", "PaymentSplit", "Payment",
       "Collection", "OrgPaymentAccount", "ProviderCallback", "ReconciliationRun", "SplitRule", "FarmRecord", "SeasonSummary", "Purchase", "PurchaseBatch",
       "PriceList", "CollectionPoint", "Cooperative", "Buyer", "RefreshToken",
@@ -92,7 +93,15 @@ export async function addMember(orgId: string, role: Role) {
 }
 
 export async function makeOrgWithMember(
-  type: "COOPERATIVE" | "PLATFORM" | "LENDER" | "BUYER" | "AGRO_DEALER",
+  type:
+    | "COOPERATIVE"
+    | "PLATFORM"
+    | "PROGRAMME"
+    | "LENDER"
+    | "BUYER"
+    | "AGRO_DEALER"
+    | "INSURER"
+    | "CROWDFUND_PARTNER",
   role: Role,
   name = `${type} ${Math.random().toString(36).slice(2, 7)}`,
 ) {

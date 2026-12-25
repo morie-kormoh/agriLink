@@ -4,12 +4,13 @@ import type { Prisma } from "@agrilink/db";
 import { type ConsentScope, type Db, prisma } from "@agrilink/db";
 import { RULES_V1, type ScoreResult, canonicalInputs, score } from "@agrilink/finance";
 import { isYouth } from "@agrilink/validation";
+import { t } from "@agrilink/i18n";
 import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { forbidden, notFound } from "../errors";
 import { queue } from "../queues";
 import { computeSeasonTotals } from "../records/service";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { buildScoreInputs } from "./inputs";
 
 export const BAND_LABEL: Record<string, string> = {
@@ -65,11 +66,15 @@ export async function computeScore(farmerId: string, opts: { notify?: boolean; n
     });
     const tip = result.factors.find((f) => f.tip)?.tip;
     if (farmer) {
-      await sendSms(
-        farmer.phone,
-        `AgriLink: your score is now ${row.score} (${BAND_LABEL[row.band]}).${tip ? ` Open AgriLink to see how to add points.` : ""}`,
-        "general",
-      );
+      await notify({
+        phone: farmer.phone,
+        template: "score.changed",
+        vars: {
+          score: row.score,
+          band: { en: BAND_LABEL[row.band] ?? row.band, kri: t("kri", `band.${row.band}`) },
+          tip: tip ? "yes" : "no",
+        },
+      });
     }
   }
   return row;
@@ -232,11 +237,14 @@ export async function getPassportForLender(actor: Actor, farmerId: string) {
       where: { id: actor.orgId },
       select: { name: true },
     });
-    await sendSms(
-      farmer.phone,
-      `AgriLink: ${org?.name ?? "A lender"} viewed your AgriLink passport (you allowed this until ${consent.expiresAt!.toLocaleDateString("en-GB", { timeZone: "UTC" })}). You can stop it anytime in AgriLink.`,
-      "general",
-    );
+    await notify({
+      phone: farmer.phone,
+      template: "passport.viewed",
+      vars: {
+        org: org?.name ?? "A lender",
+        date: consent.expiresAt!.toLocaleDateString("en-GB", { timeZone: "UTC" }),
+      },
+    });
   }
 
   const summary = {

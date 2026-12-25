@@ -6,6 +6,7 @@ import { AdminCancelOrder } from "@/components/market/admin-client";
 import { OrderStatusBadge } from "@/components/market/order-status";
 import { requirePortal } from "@/server/auth/actor";
 import { OPEN_STATUSES, adminListOrders } from "@/server/market/orders";
+import { listSellersForAdmin } from "@/server/market/sellers";
 
 const STATUSES = [
   "PENDING_PAYMENT",
@@ -19,17 +20,31 @@ const STATUSES = [
   "REFUNDED",
 ];
 
+/** yyyy-mm-dd from a date field; anything else is ignored. */
+function day(v: string | undefined) {
+  const d = v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00Z`) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : undefined;
+}
+
 export default async function AdminMarketOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; seller?: string; from?: string; to?: string }>;
 }) {
   const { actor } = await requirePortal("/admin");
   const t = await getTranslations("market.admin");
   const tm = await getTranslations("market");
-  const { status } = await searchParams;
+  const { status, seller, from, to } = await searchParams;
   const valid = status && STATUSES.includes(status) ? status : undefined;
-  const { orders } = await adminListOrders(actor, { status: valid });
+  const [{ orders }, sellers] = await Promise.all([
+    adminListOrders(actor, {
+      status: valid,
+      sellerId: seller || undefined,
+      from: day(from),
+      to: day(to),
+    }),
+    listSellersForAdmin(actor),
+  ]);
   return (
     <>
       <PageHeader
@@ -40,7 +55,7 @@ export default async function AdminMarketOrdersPage({
           </Link>
         }
       />
-      <form className="mb-4 flex items-center gap-2 text-sm">
+      <form className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <label htmlFor="st" className="text-slate">
           {t("status")}
         </label>
@@ -57,6 +72,33 @@ export default async function AdminMarketOrdersPage({
             </option>
           ))}
         </select>
+        <label htmlFor="se" className="text-slate">
+          {t("seller")}
+        </label>
+        <select
+          id="se"
+          name="seller"
+          defaultValue={seller ?? ""}
+          className="border-input bg-card min-h-10 rounded-lg border px-2"
+        >
+          <option value="">{t("any")}</option>
+          {sellers.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.displayName}
+            </option>
+          ))}
+        </select>
+        {(["from", "to"] as const).map((k) => (
+          <label key={k} className="text-slate flex items-center gap-2">
+            {t(k)}
+            <input
+              type="date"
+              name={k}
+              defaultValue={(k === "from" ? from : to) ?? ""}
+              className="border-input bg-card text-ink min-h-10 rounded-lg border px-2"
+            />
+          </label>
+        ))}
         <button className="bg-primary text-primary-foreground min-h-10 rounded-lg px-3 font-semibold">
           {t("filter")}
         </button>
@@ -64,6 +106,11 @@ export default async function AdminMarketOrdersPage({
       <div className="bg-card overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
           <tbody className="divide-y">
+            {orders.length ? null : (
+              <tr>
+                <td className="text-slate px-4 py-8 text-center">{t("noOrders")}</td>
+              </tr>
+            )}
             {orders.map((o) => (
               <tr key={o.id}>
                 <td className="px-4 py-3 font-mono font-semibold">{o.ref}</td>

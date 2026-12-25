@@ -1,0 +1,26 @@
+{
+  "name": "@agrilink/ussd-menu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sign": "./src/sign.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agrilink/i18n": "workspace:*",
+    "@agrilink/validation": "workspace:*"
+  },
+  "devDependencies": {
+    "@agrilink/config": "workspace:*",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.36.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

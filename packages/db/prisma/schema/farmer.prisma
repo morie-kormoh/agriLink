@@ -88,6 +88,7 @@ model Farmer {
   consentRequests    ConsentRequest[]
   loans              Loan[]
   vouchers           InputVoucher[]
+  policies           Policy[]
 
   @@index([districtId, chiefdomId])
   @@index([cooperativeId])

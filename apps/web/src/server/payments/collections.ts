@@ -8,10 +8,13 @@ import { audit } from "../audit";
 import { recordManualRepayment } from "../credit/loans";
 import { env } from "../env";
 import { AppError, forbidden, notFound } from "../errors";
+import { afterPremium } from "../insurance/policies";
+import { applyPremium, premiumOutstanding } from "../insurance/premium";
 import { recordContribution } from "../savings/groups";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 import { activeAccountFor, tenkipayAdapter } from "./accounts";
 import { paymentMode } from "./adapters";
+import { accountCodes, postJournal } from "./ledger";
 
 /**
  * Pay-ins through TenkiPay Checkout (module 04 §10): a farmer repays a loan or pays a group
@@ -19,7 +22,7 @@ import { paymentMode } from "./adapters";
  * the link goes to the farmer by SMS, and the webhook (or a status check) applies the payment.
  */
 export const createCollectionSchema = z.object({
-  purpose: z.enum(["LOAN_REPAYMENT", "GROUP_CONTRIBUTION"]),
+  purpose: z.enum(["LOAN_REPAYMENT", "GROUP_CONTRIBUTION", "INSURANCE_PREMIUM"]),
   targetId: z.string().min(1),
   amountLe: z.coerce.number().positive().max(100_000_000),
   periodNo: z.coerce.number().int().min(1).max(520).optional(),
@@ -36,7 +39,7 @@ export async function createCollection(
   let payeeOrgId: string;
   let farmerId: string;
   let phone: string;
-  let what: string;
+  let what: Record<"en" | "kri", string>;
   if (data.purpose === "LOAN_REPAYMENT") {
     const loan = await prisma.loan.findUnique({
       where: { id: data.targetId },
@@ -49,7 +52,29 @@ export async function createCollection(
     payeeOrgId = loan.lenderOrgId;
     farmerId = loan.farmerId;
     phone = loan.farmer.phone;
-    what = `loan ${loan.ref} (${loan.lenderOrg.name})`;
+    what = {
+      en: `loan ${loan.ref} (${loan.lenderOrg.name})`,
+      kri: `lɔn ${loan.ref} (${loan.lenderOrg.name})`,
+    };
+  } else if (data.purpose === "INSURANCE_PREMIUM") {
+    const policy = await prisma.policy.findUnique({
+      where: { id: data.targetId },
+      include: { farmer: true, product: { include: { insurerOrg: true } } },
+    });
+    if (!policy) throw notFound("Policy");
+    if (actor.role !== "FARMER" || actor.farmerId !== policy.farmerId) throw forbidden();
+    const left = await premiumOutstanding(prisma, policy.id);
+    if (policy.premiumMode !== "SALES" || !left || left.lte(0))
+      throw new AppError("CONFLICT", "There is no premium to pay for this cover.");
+    if (!left.equals(data.amountLe))
+      throw new AppError("VALIDATION", `Pay the full ${formatLe(left.toFixed(2))} that is left.`);
+    payeeOrgId = policy.product.insurerOrgId;
+    farmerId = policy.farmerId;
+    phone = policy.farmer.phone;
+    what = {
+      en: `insurance ${policy.ref} (${policy.product.insurerOrg.name})`,
+      kri: `inshɔrans ${policy.ref} (${policy.product.insurerOrg.name})`,
+    };
   } else {
     const group = await prisma.savingsGroup.findUnique({ where: { id: data.targetId } });
     if (!group) throw notFound("Savings group");
@@ -68,7 +93,10 @@ export async function createCollection(
     payeeOrgId = group.cooperativeId;
     farmerId = fid;
     phone = member.farmer.phone;
-    what = `${group.name}, period ${data.periodNo}`;
+    what = {
+      en: `${group.name}, period ${data.periodNo}`,
+      kri: `${group.name}, pɛriɔd ${data.periodNo}`,
+    };
   }
   const account = await activeAccountFor(prisma, payeeOrgId);
   if (!account)
@@ -117,11 +145,16 @@ export async function createCollection(
       after: { ref, purpose: data.purpose, amountLe: collection.amountLe.toFixed(2) },
     });
     if (updated.checkoutUrl) {
-      await sendSms(
-        phone,
-        `AgriLink: pay ${formatLe(collection.amountLe.toFixed(2))} for ${what} with TenkiPay: ${updated.checkoutUrl} Ref ${ref}`,
-        "general",
-      );
+      await notify({
+        phone: phone,
+        template: "pay.link",
+        vars: {
+          amount: formatLe(collection.amountLe.toFixed(2)),
+          what,
+          url: updated.checkoutUrl,
+          ref,
+        },
+      });
     }
     return updated;
   } catch (e) {
@@ -131,6 +164,48 @@ export async function createCollection(
     });
     throw new AppError("CONFLICT", "TenkiPay could not create the payment link. Try again.");
   }
+}
+
+/** The farmer paid the insurer directly by link: cover, ledger and (when too late) the refund. */
+async function recordPremiumFromLink(
+  policyId: string,
+  amountLe: Prisma.Decimal,
+  reference: string,
+) {
+  const effect = await prisma.$transaction(async (tx) => {
+    const p = await tx.policy.findUniqueOrThrow({
+      where: { id: policyId },
+      include: { farmer: true },
+    });
+    const e = await applyPremium(tx, {
+      policyId,
+      amountLe,
+      source: "PAY_LINK",
+      reference,
+      sentAt: new Date(),
+    });
+    const memo = `${p.ref} · ${reference}`;
+    await postJournal(tx, [
+      {
+        accountCode: accountCodes.farmerWallet(p.farmer.agrilinkId),
+        ownerType: "FARMER",
+        ownerId: p.farmerId,
+        name: `${p.farmer.fullName} wallet`,
+        debitLe: amountLe.toFixed(2),
+        memo,
+      },
+      {
+        accountCode: accountCodes.policy(policyId),
+        ownerType: "POLICY",
+        ownerId: policyId,
+        name: "Insurance",
+        creditLe: amountLe.toFixed(2),
+        memo,
+      },
+    ]);
+    return e;
+  });
+  await afterPremium(effect);
 }
 
 /** Apply a checkout result (webhook or status check). Applies the payment exactly once. */
@@ -190,6 +265,8 @@ export async function applyCollectionResult(
         orgId: c.payeeAccount.orgId,
       } as Actor;
       await recordManualRepayment(actor, c.targetId, { amountLe, reference });
+    } else if (c.purpose === "INSURANCE_PREMIUM") {
+      await recordPremiumFromLink(c.targetId, c.amountLe, reference);
     } else {
       const ctx = (c.context ?? {}) as { periodNo?: number };
       const actor = {

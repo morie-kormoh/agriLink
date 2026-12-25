@@ -5,7 +5,7 @@ import { isDemoMode } from "../demo/flags";
 import { AppError } from "../errors";
 import { hmac, randomDigits, safeEqual } from "../crypto";
 import { hitRateLimit } from "../rate-limit";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 export const OTP_LENGTH = 6;
 export const OTP_TTL_MS = 5 * 60 * 1000;
@@ -83,11 +83,7 @@ export async function requestOtp(
   const code = await issueOtpCode(phone, purpose);
 
   const locale = opts.locale ?? user.locale;
-  const body =
-    locale === "kri"
-      ? `AgriLink kod: ${code}. I go dɔn na 5 minit. Nɔ sheb am wit ɛnibɔdi.`
-      : `Your AgriLink code is ${code}. It expires in 5 minutes. Never share it with anyone.`;
-  await sendSms(phone, body, "otp");
+  await notify({ phone, locale, template: "auth.otp", vars: { code } });
   if (process.env.NODE_ENV === "development") {
     console.info(`🔐 [dev] OTP for ${phone}: ${code}  (${t("en", "auth.devHint")})`);
   }

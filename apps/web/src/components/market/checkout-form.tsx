@@ -81,12 +81,14 @@ export function CheckoutForm({
   defaultPhone,
   canBuyForOrg,
   orgName,
+  savedAddress,
 }: {
   sellers: CheckoutSeller[];
   defaultName: string;
   defaultPhone: string;
   canBuyForOrg: boolean;
   orgName: string | null;
+  savedAddress: { districtId: string; address: string } | null;
 }) {
   const t = useTranslations("market");
   const router = useRouter();
@@ -103,8 +105,11 @@ export function CheckoutForm({
         {
           fulfilment: "PICKUP",
           payMethod: s.tenkipay ? "TENKIPAY" : "CASH_ON_PICKUP",
-          deliveryDistrictId: s.deliversTo[0]?.id ?? "",
-          deliveryAddress: "",
+          deliveryDistrictId:
+            s.deliversTo.find((d) => d.id === savedAddress?.districtId)?.id ??
+            s.deliversTo[0]?.id ??
+            "",
+          deliveryAddress: savedAddress?.address ?? "",
         },
       ]),
     ),

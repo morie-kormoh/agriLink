@@ -106,3 +106,20 @@ UI components: `StatCard`, Recharts line/bar charts via shadcn chart wrapper, `D
 
 - Unit: each KPI query on fixtures; suppression utility.
 - Integration: MV refresh; report generation end to end.
+
+## 12. Implementation notes (December 2026)
+
+**Built**
+
+- One set of KPI definitions for all roles: `apps/web/src/server/analytics/kpis.ts`. `scope.ts` decides which modules a role sees and limits every query to its organisation.
+- Pages: `/programme` and `/<portal>/analytics`. Period (12 months, 13 weeks, 30 days), district and module are in the URL. Every chart also has a table view.
+- `analytics.read` was given to agents, agro-dealers, insurers and crowdfunding partners, for their own records only. Co-op, buyer and lender staff don't have it; their admins do.
+- Hiding small groups: 1 to 4 people show as "<5". If only one group would be hidden, the next smallest is hidden too, so it can't be worked out from the total.
+- CSV exports are audited (`analytics.exported`) and end with who exported and when.
+
+**Different from the plan**
+
+- Charts are plain HTML and SVG; no chart library was added.
+- Numbers are read live. There are no materialised views and no `DailyMetric` snapshots: past figures change if the source rows change. Add them when the pages get slow.
+
+**Not built**: quarterly PDF report and `ReportRun`, district map, fairness alert (the score gap is shown, nobody is alerted).

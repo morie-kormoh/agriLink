@@ -4,6 +4,7 @@ if (!process.env.DATABASE_URL_TEST) {
 }
 process.env.DATABASE_URL = process.env.DATABASE_URL_TEST;
 process.env.SMS_PROVIDER = "memory";
+process.env.SMS_WEBHOOK_SECRET = "webhook-secret-for-tests";
 process.env.RATE_LIMIT_STORE = "memory";
 process.env.PAYMENT_PROVIDER_MODE = "mock";
 process.env.AUTH_SECRET ??= "test-secret-test-secret-test-secret";

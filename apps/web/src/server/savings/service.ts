@@ -19,7 +19,7 @@ import { emit } from "../events";
 import { confirmFarmerPin, lenderOrgId, scopedFarmer } from "../finance/common";
 import { accountCodes, balanceOf } from "../payments/ledger";
 import { createDirectPayment, dispatchPayments } from "../payments/service";
-import { sendSms } from "../sms";
+import { notify } from "../notify/service";
 
 /** Savings deductions run after loan repayment (priority 1) and before co-op dues (90). */
 export const SAVINGS_PRIORITY = 20;
@@ -208,13 +208,23 @@ async function openAccount(
     });
     return acc;
   });
-  await sendSms(
-    farmer.phone,
-    product.type === "HARVEST_LOCK"
-      ? `AgriLink: Harvest Lock opened. ${o.pct}% of each sale will be saved with ${product.name}${lockedUntil ? ` and unlocks ${fmtDate(lockedUntil)} for planting` : ""}. Ref ${account.ref}`
-      : `AgriLink: Savings goal "${o.goalLabel}" (${formatLe(o.goalLe!)}) opened. ${o.pct}% of each sale will be saved. Ref ${account.ref}`,
-    "general",
-  );
+  if (product.type === "HARVEST_LOCK")
+    await notify({
+      phone: farmer.phone,
+      template: "savings.lockOpened",
+      vars: {
+        pct: o.pct,
+        product: product.name,
+        date: lockedUntil ? fmtDate(lockedUntil) : "none",
+        ref: account.ref,
+      },
+    });
+  else
+    await notify({
+      phone: farmer.phone,
+      template: "savings.goalOpened",
+      vars: { goal: o.goalLabel ?? "", amount: formatLe(o.goalLe!), pct: o.pct, ref: account.ref },
+    });
   return account;
 }
 
@@ -407,11 +417,17 @@ export async function runScheduledReleases(now = new Date()) {
     });
     if (marked.count !== 1) continue;
     notices++;
-    await sendSms(
-      a.farmer!.phone,
-      `AgriLink: your savings of ${formatLe(a.balanceLe.toFixed(2))} (${a.ref}) will be paid to your mobile money on ${fmtDate(a.lockedUntil!)} for planting.`,
-      "general",
-    );
+    await notify({
+      phone: a.farmer!.phone,
+      template: "savings.releaseSoon",
+      vars: {
+        amount: formatLe(a.balanceLe.toFixed(2)),
+        ref: a.ref,
+        date: fmtDate(a.lockedUntil!),
+      },
+      dedupeKey: `savings.releaseSoon:${a.id}:${a.lockedUntil!.toISOString().slice(0, 10)}`,
+      now,
+    });
   }
 
   // 2. Releases.
@@ -618,12 +634,36 @@ export async function notifySavingsMovement(e: {
   if (!a?.farmer) return;
   const name =
     a.product.type === "HARVEST_LOCK" ? "Harvest Lock" : `"${a.goalLabel ?? a.product.name}"`;
-  const body =
-    e.kind === "CREDIT"
-      ? `AgriLink: ${formatLe(e.amountLe)} saved to ${name}. Total ${formatLe(e.balanceLe)}.${a.lockedUntil ? ` Unlocks ${fmtDate(a.lockedUntil)} for planting.` : ""}${e.goalReached ? " Goal reached — well done!" : ""}`
-      : e.kind === "RELEASE"
-        ? `AgriLink: ${formatLe(e.amountLe)} from your ${name} savings has been paid to your mobile money. Good luck with planting!`
-        : `AgriLink: early withdrawal of ${formatLe(e.amountLe)} paid to your mobile money (fee ${formatLe(e.feeLe ?? "0")}). Savings left: ${formatLe(e.balanceLe)}.`;
-  await sendSms(a.farmer.phone, body, "general");
+  if (e.kind === "CREDIT")
+    await notify({
+      phone: a.farmer.phone,
+      template: "savings.credit",
+      vars: {
+        amount: formatLe(e.amountLe),
+        name: name === "Harvest Lock" ? { en: name, kri: "Avɛst Lɔk" } : name,
+        total: formatLe(e.balanceLe),
+        unlocks: a.lockedUntil ? fmtDate(a.lockedUntil) : "none",
+        goal: e.goalReached ? "yes" : "no",
+      },
+    });
+  else {
+    const label = name === "Harvest Lock" ? { en: name, kri: "Avɛst Lɔk" } : name;
+    if (e.kind === "RELEASE")
+      await notify({
+        phone: a.farmer.phone,
+        template: "savings.released",
+        vars: { amount: formatLe(e.amountLe), name: label },
+      });
+    else
+      await notify({
+        phone: a.farmer.phone,
+        template: "savings.early",
+        vars: {
+          amount: formatLe(e.amountLe),
+          fee: formatLe(e.feeLe ?? "0"),
+          left: formatLe(e.balanceLe),
+        },
+      });
+  }
   await emit("score.stale", { farmerId: a.farmer.id });
 }

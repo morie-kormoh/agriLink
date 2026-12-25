@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma, type SplitType, type Tx } from "@agrilink/db";
 import { nextReleaseDate } from "@agrilink/finance";
+import { type PremiumEffect, applyPremium } from "../insurance/premium";
 import { accountCodes, postJournal } from "./ledger";
 
 /**
@@ -35,13 +36,17 @@ export type SplitEffect =
       balanceLe: string;
       early: boolean;
     }
-  | { kind: "DEALER_SETTLED"; redemptionId: string; amountLe: string };
+  | { kind: "DEALER_SETTLED"; redemptionId: string; amountLe: string }
+  | PremiumEffect
+  | { kind: "PREMIUM_REFUNDED"; policyId: string; amountLe: string }
+  | { kind: "CLAIM_PAID"; claimId: string };
 
 interface PaymentLike {
   id: string;
   type: string;
   ref: string;
   payerOrgId: string | null;
+  createdAt: Date;
   context: Prisma.JsonValue | null;
 }
 interface SplitLike {
@@ -59,6 +64,28 @@ export async function onSplitSucceeded(
   const ctx = (payment.context ?? {}) as Record<string, string | boolean | undefined>;
   if (split.type === "SAVINGS") return creditSavings(tx, payment, split);
   if (split.type === "LOAN_REPAYMENT") return applyRepayment(tx, payment, split);
+  if (split.type === "INSURANCE_PREMIUM")
+    return applyPremium(tx, {
+      policyId: split.targetId,
+      amountLe: split.amountLe,
+      source: payment.type === "INSURANCE_PREMIUM" ? "LENDER" : "HARVEST_SPLIT",
+      paymentId: payment.id,
+      splitId: split.id,
+      sentAt: payment.createdAt,
+    });
+  if (payment.type === "PREMIUM_REFUND" && typeof ctx.policyId === "string")
+    return {
+      kind: "PREMIUM_REFUNDED",
+      policyId: ctx.policyId,
+      amountLe: split.amountLe.toFixed(2),
+    };
+  if (payment.type === "CLAIM_PAYOUT" && typeof ctx.claimId === "string") {
+    await tx.claim.update({
+      where: { id: ctx.claimId },
+      data: { status: "PAID", paidAt: new Date(), note: null },
+    });
+    return { kind: "CLAIM_PAID", claimId: ctx.claimId };
+  }
   if (
     split.type === "FARMER_WALLET" &&
     payment.type === "SAVINGS_RELEASE" &&

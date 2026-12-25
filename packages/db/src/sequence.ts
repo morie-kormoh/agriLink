@@ -1,13 +1,13 @@
 import type { Db } from "./client";
 
 /**
- * Atomically increments and returns the next value of a named counter.
+ * Atomically increments (by `count`, for a block of numbers) and returns the next value of a named counter.
  * Safe under concurrency: a single INSERT … ON CONFLICT … RETURNING statement.
  */
-export async function nextSequenceValue(db: Db, key: string): Promise<number> {
+export async function nextSequenceValue(db: Db, key: string, count = 1): Promise<number> {
   const rows = await db.$queryRaw<{ value: number }[]>`
-    INSERT INTO "IdSequence" ("key", "value") VALUES (${key}, 1)
-    ON CONFLICT ("key") DO UPDATE SET "value" = "IdSequence"."value" + 1
+    INSERT INTO "IdSequence" ("key", "value") VALUES (${key}, ${count}::int)
+    ON CONFLICT ("key") DO UPDATE SET "value" = "IdSequence"."value" + ${count}::int
     RETURNING "value"
   `;
   const value = rows[0]?.value;

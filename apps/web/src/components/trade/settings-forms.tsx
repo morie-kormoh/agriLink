@@ -37,6 +37,7 @@ export function TradeSettingsForm({
     duesPct?: string;
     duesFlatLe?: string;
     registrationNo?: string;
+    defaultLocale?: string;
     type?: string;
   };
   canManage: boolean;
@@ -60,6 +61,7 @@ export function TradeSettingsForm({
               duesPct: f.duesPct || null,
               duesFlatLe: f.duesFlatLe || null,
               registrationNo: f.registrationNo || null,
+              defaultLocale: f.defaultLocale === "kri" ? "kri" : "en",
             })
           : await updateBuyerSettingsAction({ ...common, type: (f.type ?? "AGGREGATOR") as never });
       if (!r.ok)
@@ -109,6 +111,22 @@ export function TradeSettingsForm({
                   value={f.registrationNo ?? ""}
                   onChange={(e) => setF({ ...f, registrationNo: e.target.value })}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("trade.memberLanguage")}</Label>
+                <Select
+                  value={f.defaultLocale ?? "en"}
+                  onValueChange={(v) => setF({ ...f, defaultLocale: v })}
+                >
+                  <SelectTrigger aria-label={t("trade.memberLanguage")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="kri">Krio</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">{t("trade.memberLanguageHint")}</p>
               </div>
             </>
           ) : (

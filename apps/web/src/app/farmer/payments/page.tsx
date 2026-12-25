@@ -4,8 +4,11 @@ import { EmptyState, PageHeader } from "@agrilink/ui/components/blocks";
 import { MoneyCard, MoneyFigure } from "@agrilink/ui/components/money";
 import { SplitRibbon } from "@agrilink/ui/components/split-ribbon";
 import { Card, CardContent } from "@agrilink/ui/components/card";
+import { ChartCard } from "@/components/analytics/chart";
+import { toView } from "@/components/analytics/view";
 import { PaymentStatus } from "@/components/trade/status-badges";
 import { formatDateTime, formatLe } from "@/lib/format";
+import { myMoney } from "@/server/analytics/mine";
 import { requirePortal } from "@/server/auth/actor";
 import { farmerStatement } from "@/server/payments/service";
 
@@ -30,6 +33,12 @@ export default async function FarmerPaymentsPage() {
         <p className="text-sm text-white/75">{t("payments.totalReceived")}</p>
         <MoneyFigure amountLe={s.totalReceivedLe} className="mt-1" />
       </MoneyCard>
+      {s.payments.length ? (
+        <ChartCard
+          className="mb-6"
+          chart={await toView(await myMoney(actor), { bucket: "month" })}
+        />
+      ) : null}
       {s.payments.length === 0 ? (
         <EmptyState icon={WalletIcon} title={t("payments.noPayments")} />
       ) : (

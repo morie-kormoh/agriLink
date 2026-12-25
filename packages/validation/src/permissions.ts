@@ -50,6 +50,15 @@ export type Action =
   | "market.stock.add"
   | "market.order.fulfil"
   | "market.admin"
+  | "insurance.buy"
+  | "insurance.product.manage"
+  | "insurance.trigger"
+  | "insurance.report"
+  | "campaign.create"
+  | "campaign.read"
+  | "campaign.review"
+  | "campaign.service"
+  | "partner.manage"
   | "audit.read"
   | "admin.all";
 
@@ -78,9 +87,11 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "loan.read",
     "loan.apply",
     "market.buy",
+    "insurance.buy",
   ],
   // Agents can help a farmer open savings, but every such action is confirmed with the farmer's own PIN.
   AGENT: [
+    "analytics.read",
     "farmer.create",
     "farmer.read",
     "farmer.update",
@@ -122,6 +133,8 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "market.product.edit",
     "market.stock.add",
     "market.order.fulfil",
+    "campaign.create",
+    "campaign.read",
   ],
   COOP_STAFF: [
     "farmer.create",
@@ -138,6 +151,7 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "market.buy",
     "market.stock.add",
     "market.order.fulfil",
+    "campaign.read",
   ],
   BUYER_ADMIN: [
     "member.invite",
@@ -169,6 +183,8 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "paymentAccount.manage",
     "analytics.read",
     "market.buy",
+    "campaign.read",
+    "campaign.review",
   ],
   LENDER_OFFICER: [
     "passport.read",
@@ -178,8 +194,10 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "loan.approve",
     "savings.read",
     "market.buy",
+    "campaign.read",
   ],
   AGRO_DEALER: [
+    "analytics.read",
     "voucher.redeem",
     "dealer.manage",
     "paymentAccount.manage",
@@ -214,6 +232,26 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "dealer.manage",
     "market.buy",
     "market.admin",
+    "insurance.product.manage",
+    "insurance.report",
+    "campaign.read",
+    "partner.manage",
+  ],
+  // Licensed insurer (module 12): its own products, readings, claims and reports.
+  INSURER: [
+    "analytics.read",
+    "insurance.trigger",
+    "insurance.report",
+    "paymentAccount.manage",
+    "market.buy",
+  ],
+  // Licensed crowdfunding partner (module 12): holds backers' money, approves and reports on campaigns.
+  FUNDING_PARTNER: [
+    "analytics.read",
+    "campaign.read",
+    "campaign.review",
+    "campaign.service",
+    "market.buy",
   ],
   // AgriLink Market shoppers (module 14): no organisation, only their own cart and orders.
   CUSTOMER: ["market.buy"],
@@ -254,6 +292,8 @@ export function can(actor: Actor, action: Action, resource?: ResourceContext): b
     case "BUYER_ADMIN":
     case "BUYER_STAFF":
     case "AGRO_DEALER":
+    case "INSURER":
+    case "FUNDING_PARTNER":
       return !!actor.orgId && resource.orgId === actor.orgId;
     case "LENDER_ADMIN":
     case "LENDER_OFFICER":
@@ -285,6 +325,8 @@ export const ROLE_HOME: Record<Role, string> = {
   AGRO_DEALER: "/dealer",
   PROGRAMME_OFFICER: "/programme",
   SUPER_ADMIN: "/admin",
+  INSURER: "/insurer",
+  FUNDING_PARTNER: "/partner",
   CUSTOMER: "/market",
 };
 
@@ -297,6 +339,8 @@ export const PORTAL_ROLES: Record<string, readonly Role[]> = {
   "/lender": ["LENDER_ADMIN", "LENDER_OFFICER", "SUPER_ADMIN"],
   "/dealer": ["AGRO_DEALER", "SUPER_ADMIN"],
   "/programme": ["PROGRAMME_OFFICER", "SUPER_ADMIN"],
+  "/insurer": ["INSURER"],
+  "/partner": ["FUNDING_PARTNER"],
   "/admin": ["SUPER_ADMIN"],
   // AgriLink Market: browsing is public; checkout and orders accept any signed-in person.
   "/market": [
@@ -311,6 +355,8 @@ export const PORTAL_ROLES: Record<string, readonly Role[]> = {
     "LENDER_OFFICER",
     "AGRO_DEALER",
     "PROGRAMME_OFFICER",
+    "INSURER",
+    "FUNDING_PARTNER",
     "SUPER_ADMIN",
   ],
 };
@@ -331,6 +377,8 @@ export const INVITABLE_ROLES: Partial<Record<Role, readonly Role[]>> = {
     "LENDER_OFFICER",
     "AGRO_DEALER",
     "PROGRAMME_OFFICER",
+    "INSURER",
+    "FUNDING_PARTNER",
   ],
 };
 
@@ -339,4 +387,6 @@ export const SHORT_SESSION_ROLES: readonly Role[] = [
   "SUPER_ADMIN",
   "LENDER_ADMIN",
   "LENDER_OFFICER",
+  "INSURER",
+  "FUNDING_PARTNER",
 ];

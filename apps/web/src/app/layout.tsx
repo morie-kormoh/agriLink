@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Toaster } from "@agrilink/ui/components/sonner";
+import { CATCH_INSTALL_PROMPT } from "@/components/pwa/catch-prompt";
+import { InstallHost } from "@/components/pwa/install";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
   description: "AgriLink Salone — Empowering Farmers Through Digital Finance.",
   applicationName: "AgriLink Salone",
   appleWebApp: { capable: true, title: "AgriLink", statusBarStyle: "default" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -23,9 +25,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale === "kri" ? "en" : locale} suppressHydrationWarning>
       <body className="min-h-dvh font-sans">
+        <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL_PROMPT }} />
         <NextIntlClientProvider>
           {children}
           <Toaster />
+          <InstallHost />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -6,6 +6,7 @@ import { PageHeader } from "@agrilink/ui/components/blocks";
 import { StatsGrid } from "@/components/stats-grid";
 import { TradeStats } from "@/components/trade/trade-stats";
 import { platformStats } from "@/server/admin/service";
+import { HomeCharts } from "@/components/analytics/analytics-page";
 import { requirePortal } from "@/server/auth/actor";
 
 export default async function CoopHome() {
@@ -27,6 +28,14 @@ export default async function CoopHome() {
       />
       <div className="space-y-6">
         <TradeStats actor={actor} base="/coop" />
+        <HomeCharts
+          actor={actor}
+          picks={[
+            ["trade", 0],
+            ["payments", 0],
+          ]}
+          href="/coop/analytics"
+        />
         <StatsGrid stats={stats} />
       </div>
     </>

@@ -1,0 +1,128 @@
+import { getTranslations } from "next-intl/server";
+import { MessageSquareTextIcon } from "lucide-react";
+import { EmptyState, PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
+import { Input } from "@agrilink/ui/components/input";
+import { formatSlPhone } from "@agrilink/validation";
+import { ResendButton } from "@/components/notifications/admin-client";
+import { Pagination } from "@/components/pagination";
+import { formatDateTime } from "@/lib/format";
+import { requirePortal } from "@/server/auth/actor";
+import { NOTIFICATION_STATUSES, searchNotifications } from "@/server/notify/service";
+
+const TONE = {
+  QUEUED: "warning",
+  SENT: "info",
+  DELIVERED: "success",
+  FAILED: "destructive",
+  SUPPRESSED: "muted",
+} as const;
+
+/** SMS log for support: find what a person received, and send it again. */
+export default async function NotificationLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ phone?: string; status?: string; page?: string }>;
+}) {
+  const { actor } = await requirePortal("/admin");
+  const t = await getTranslations("notifications.log");
+  const sp = await searchParams;
+  const r = await searchNotifications(actor, {
+    phone: sp.phone,
+    status: sp.status,
+    page: Number(sp.page) || 1,
+  });
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("subtitle")} />
+      <p className="text-slate mb-4 text-sm">
+        {t("week")}:{" "}
+        {NOTIFICATION_STATUSES.map((s) => `${t(`s_${s}`)} ${r.week[s] ?? 0}`).join(" · ")} ·{" "}
+        {t("parts", { count: r.weekSegments })}
+      </p>
+      <form className="mb-4 flex flex-wrap items-end gap-3 text-sm">
+        <div className="space-y-1">
+          <label htmlFor="phone">{t("phone")}</label>
+          <Input id="phone" name="phone" inputMode="tel" defaultValue={sp.phone ?? ""} />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor="status" className="block">
+            {t("status")}
+          </label>
+          <select
+            id="status"
+            name="status"
+            defaultValue={sp.status ?? ""}
+            className="border-input bg-card min-h-10 rounded-lg border px-2"
+          >
+            <option value="">{t("any")}</option>
+            {NOTIFICATION_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`s_${s}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button className="bg-primary text-primary-foreground min-h-10 rounded-lg px-4 font-semibold">
+          {t("search")}
+        </button>
+      </form>
+      {r.rows.length ? (
+        <div className="bg-card overflow-x-auto rounded-xl border">
+          <table className="w-full text-sm">
+            <thead className="text-slate border-b text-left">
+              <tr>
+                <th className="px-4 py-3 font-semibold">{t("time")}</th>
+                <th className="px-4 py-3 font-semibold">{t("to")}</th>
+                <th className="px-4 py-3 font-semibold">{t("message")}</th>
+                <th className="px-4 py-3 font-semibold">{t("status")}</th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">{t("resend")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {r.rows.map((n) => (
+                <tr key={n.id} className="align-top">
+                  <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(n.createdAt)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {n.phone ? formatSlPhone(n.phone) : ""}
+                  </td>
+                  <td className="min-w-64 px-4 py-3">
+                    <span className="break-words">{n.renderedBody}</span>
+                    <span className="text-slate block font-mono text-xs">{n.templateKey}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge tone={TONE[n.status]}>{t(`s_${n.status}`)}</StatusBadge>
+                    {n.status === "QUEUED" && n.sendAfter > n.createdAt ? (
+                      <span className="text-slate block text-xs">
+                        {t("waitsUntil", { time: formatDateTime(n.sendAfter) })}
+                      </span>
+                    ) : null}
+                    {n.error ? <span className="text-kola block text-xs">{n.error}</span> : null}
+                    {n.attempts > 1 ? (
+                      <span className="text-slate block text-xs">
+                        {t("attempts")}: {n.attempts}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-3">
+                    {!n.sensitive && n.status !== "QUEUED" ? <ResendButton id={n.id} /> : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState icon={MessageSquareTextIcon} title={t("none")} />
+      )}
+      <Pagination
+        page={r.page}
+        pages={r.pages}
+        total={r.total}
+        searchParams={sp}
+        basePath="/admin/notifications"
+      />
+    </>
+  );
+}
