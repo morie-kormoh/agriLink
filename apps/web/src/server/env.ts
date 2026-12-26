@@ -14,7 +14,7 @@ const schema = z.object({
   SMS_EXECUTION: z.enum(["inline", "queue"]).default("inline"),
   SMS_API_URL: z.string().url().optional(),
   SMS_API_KEY: z.string().optional(),
-  SMS_SENDER_ID: z.string().max(11).default("AgriLink"),
+  SMS_SENDER_ID: z.string().max(11).default("SaloneFarm"),
   /** The aggregator sends this with delivery reports and incoming SMS */
   SMS_WEBHOOK_SECRET: z.string().min(16).optional(),
   /** Short code people dial, shown in SMS and in the simulator */

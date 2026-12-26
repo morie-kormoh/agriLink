@@ -15,7 +15,7 @@ import { notify, notifyBell } from "../notify/service";
 import { hitRateLimit } from "../rate-limit";
 
 /**
- * Messages between people and the AgriLink team: one conversation per person. Someone without an
+ * Messages between people and the SaloneFarm team: one conversation per person. Someone without an
  * account is known by a signed token (cookie, or the link in the SMS that says we answered).
  */
 export type Person = { userId: string } | { threadId: string };

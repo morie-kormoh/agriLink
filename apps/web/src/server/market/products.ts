@@ -168,7 +168,7 @@ export async function setProductStatus(
   if (status === "ACTIVE" && product.hiddenReason)
     throw new AppError(
       "CONFLICT",
-      `AgriLink hid this listing: ${product.hiddenReason}. Contact AgriLink to show it again.`,
+      `SaloneFarm hid this listing: ${product.hiddenReason}. Contact SaloneFarm to show it again.`,
     );
   const updated = await prisma.$transaction(async (tx) => {
     const p = await tx.marketProduct.update({ where: { id }, data: { status } });

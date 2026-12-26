@@ -1,9 +1,9 @@
-/* AgriLink service worker — offline shell for field agents (module 02) and the market cart (module 14).
+/* SaloneFarm service worker — offline shell for field agents (module 02) and the market cart (module 14).
  *  - Static assets (/_next/static, icons): cache-first (they are content-hashed).
  *  - Page navigations: network-first, falling back to a saved copy if the page may be kept, then /offline.
  *  - API calls are never cached here (registrations queue in IndexedDB instead).
  */
-const VERSION = "agrilink-v4";
+const VERSION = "salonefarm-v1";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const AGENT_PAGES = ["/agent", "/agent/farmers/new", "/agent/farmers", "/agent/sync"];
@@ -28,7 +28,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -86,7 +88,9 @@ self.addEventListener("fetch", (event) => {
           // The installed app starts at /open, which needs the server; agents can go straight to work.
           if (url.pathname === "/open" && (await cache.match("/agent")))
             return Response.redirect("/agent");
-          return (await cache.match(url.pathname)) || (await cache.match("/offline")) || Response.error();
+          return (
+            (await cache.match(url.pathname)) || (await cache.match("/offline")) || Response.error()
+          );
         }
       })(),
     );

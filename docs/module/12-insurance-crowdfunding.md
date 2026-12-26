@@ -2,12 +2,12 @@
 
 ## 1. Purpose
 
-Extend AgriLink with two TOR use cases once the core is piloted:
+Extend SaloneFarm with two TOR use cases once the core is piloted:
 
 - **Digitally enabled agri-insurance**: weather-index or area-yield micro-insurance bundled with input loans, underwritten by a **licensed insurer**.
 - **Crowdfunded input finance**: individuals (including diaspora) co-fund cooperative input-loan pools through a regulated partner, repaid through the same harvest waterfall.
 
-AgriLink acts as **distribution and servicing platform only**; it does not underwrite risk or hold investor funds.
+SaloneFarm acts as **distribution and servicing platform only**; it does not underwrite risk or hold investor funds.
 
 ## 2. Scope
 
@@ -102,7 +102,7 @@ model Pledge {
 - Insurance enrolment needs simple disclosure (what is covered, premium, cover dates, how payout works) + farmer PIN.
 - Premium collection: added to loan (financed) **or** as a `SplitRule` `INSURANCE_PREMIUM`; never deducted without consent.
 - Index-trigger payouts are automatic to all active policies in the affected district/period via module 04, with SMS.
-- Crowdfunding: funds collected and held by the partner; campaigns show risk disclosure; AgriLink shows aggregated, anonymised farmer impact only; repayments from loans in the pool distributed by the partner.
+- Crowdfunding: funds collected and held by the partner; campaigns show risk disclosure; SaloneFarm shows aggregated, anonymised farmer impact only; repayments from loans in the pool distributed by the partner.
 
 ## 6. Step-by-step implementation
 
@@ -146,10 +146,10 @@ The software is built. **Going live still needs the contracts and approvals in Â
 **Crowdfunding**
 
 - Co-op drafts a campaign (`/coop/campaigns`), partner and lender both approve, then it is public at `/fund`.
-- The risk statement must be accepted before a pledge. The backer pays at the partner's checkout; AgriLink never holds the money. `/fund/checkout/[ref]` is a stand-in for the partner's page and exists only in demo mode.
+- The risk statement must be accepted before a pledge. The backer pays at the partner's checkout; SaloneFarm never holds the money. `/fund/checkout/[ref]` is a stand-in for the partner's page and exists only in demo mode.
 - Public pages show totals, never farmers' names. Pledges and farmer repayments have their own pages, both with filters and CSV:
   - `/partner/pledges`, `/admin/pledges`, `/coop/pledges`: co-ops see amounts, not backers' names.
-  - `/partner/repayments`, `/admin/repayments`, `/coop/repayments`, `/lender/repayments`: the lender and AgriLink admins see each payment with the farmer; partners and co-ops see monthly totals. Co-ops don't see totals of fewer than five farmers.
+  - `/partner/repayments`, `/admin/repayments`, `/coop/repayments`, `/lender/repayments`: the lender and SaloneFarm admins see each payment with the farmer; partners and co-ops see monthly totals. Co-ops don't see totals of fewer than five farmers.
 
 **Webhooks**
 

@@ -16,7 +16,7 @@ import { oncePerEvent } from "../partners/service";
 import { hitRateLimit } from "../rate-limit";
 import { campaignScope, publicCampaign } from "./campaigns";
 
-/** Backers (module 12). AgriLink notes the pledge and sends the person to the partner to pay. */
+/** Backers (module 12). SaloneFarm notes the pledge and sends the person to the partner to pay. */
 
 const newRef = () => `PLG-${randomBytes(5).toString("hex").toUpperCase()}`;
 
@@ -173,7 +173,7 @@ export interface PledgeFilter {
   status?: string;
   page?: number;
 }
-/** Who gave the money is known to the partner that holds it (and AgriLink), not to the co-op. */
+/** Who gave the money is known to the partner that holds it (and SaloneFarm), not to the co-op. */
 export const seesBackers = (actor: Actor) =>
   can(actor, "campaign.service") || actor.role === "SUPER_ADMIN";
 

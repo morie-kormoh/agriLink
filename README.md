@@ -1,8 +1,8 @@
-# AgriLink Salone
+# SaloneFarm
 
 **Empowering Farmers Through Digital Finance.** A digital agricultural financial-inclusion platform for Sierra Leone: farmer registration, farm records, payments, savings and responsible credit on any phone.
 
-Implemented so far: **modules 00–12 and 14** (foundation, sign-in, farmer registry, co-ops and purchases, payments with TenkiPay, farm records, savings, financial passport, credit and vouchers, USSD & SMS, notifications, programme analytics, insurance & crowdfunding, AgriLink Market). Still to come: the rest of 13 (admin & compliance). See `docs/IMPLEMENTATION.md` for details and `docs/module/` for the module plan.
+Implemented so far: **modules 00–12 and 14** (foundation, sign-in, farmer registry, co-ops and purchases, payments with TenkiPay, farm records, savings, financial passport, credit and vouchers, USSD & SMS, notifications, programme analytics, insurance & crowdfunding, SaloneFarm Market). Still to come: the rest of 13 (admin & compliance). See `docs/IMPLEMENTATION.md` for details and `docs/module/` for the module plan.
 
 ## Stack
 
@@ -13,7 +13,7 @@ apps/web      Next.js portals (agent, co-op, admin, farmer…), API routes, offl
 apps/ussd     Fastify USSD/SMS gateway service (module 09)
 apps/worker   BullMQ background jobs (SMS, payments, scores, daily jobs)
 packages/db   Prisma schema (one file per module), migrations, seed
-packages/ui   shadcn/ui components + AgriLink theme
+packages/ui   shadcn/ui components + SaloneFarm theme
 packages/validation  Zod schemas, phone/money helpers, permission matrix
 packages/i18n English + Krio messages, SMS templates, GSM-7 helpers
 packages/ussd-menu  USSD menus and engine (used by apps/ussd and the browser simulator)
@@ -88,7 +88,7 @@ Daily jobs (savings releases, arrears, expiry) run from the worker at 07:00; to 
 ### Public pages and messages
 
 - `/about`, `/faqs` and `/contact` are open to everyone. A super admin edits their texts, the contact details and the questions in **Website** (`/admin/site`), in English and Krio. Contact details stay hidden until they are filled in.
-- Anyone can write to the AgriLink team: visitors at `/contact`, signed-in people at `/messages`. Admins answer in **Messages** (`/admin/messages`).
+- Anyone can write to the SaloneFarm team: visitors at `/contact`, signed-in people at `/messages`. Admins answer in **Messages** (`/admin/messages`).
 - Existing database: run `pnpm db:deploy`, then `pnpm db:seed` for the first questions. `seed:demo` adds a few demo conversations.
 
 ### Demo insurance & crowdfunding (module 12)
@@ -113,7 +113,7 @@ The insurer and the partner are made up. Real use needs licensed ones.
 
 ### Install as an app
 
-AgriLink installs from the browser on Android, iPhone, iPad and computers: **Install app** is on the home page, the sign-in page, the market footer and the user menu. Browsers without their own install window (such as Safari) show the steps instead.
+SaloneFarm installs from the browser on Android, iPhone, iPad and computers: **Install app** is on the home page, the sign-in page, the market footer and the user menu. Browsers without their own install window (such as Safari) show the steps instead.
 
 - It needs HTTPS (or `localhost`), so a phone can't install it from `http://192.168…`. Use the deployed site.
 - Offline support runs only in a production build (`pnpm build`), not in `pnpm dev`.

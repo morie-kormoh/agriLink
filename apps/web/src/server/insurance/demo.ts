@@ -88,7 +88,7 @@ export async function ensurePartnerDemo(): Promise<InsuranceProduct | null> {
       targetLe: "20000",
       expectedReturnPct: 4,
       riskDisclosure:
-        "You can lose some or all of your money. The harvest can fail and farmers may then be unable to repay. Nobody guarantees repayment: not AgriLink, not the co-op, not the lender. You can't take your money out early.",
+        "You can lose some or all of your money. The harvest can fail and farmers may then be unable to repay. Nobody guarantees repayment: not SaloneFarm, not the co-op, not the lender. You can't take your money out early.",
       partnerOrgId: partner.orgId!,
       loanProductId: loanProduct.id,
       opensAt: new Date(now.getTime() - DAY),

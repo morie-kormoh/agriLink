@@ -21,7 +21,7 @@ import { CASH_HOLD_HOURS, PAY_HOLD_MINUTES, confirmCashOrder } from "./orders";
 /**
  * Checkout (module 14 §7.6–7.8): the cart becomes one order per seller. Stock is held with a
  * conditional update so two people can't buy the last bag, and each TenkiPay order is paid into the
- * seller's own TenkiPay account (AgriLink never holds the money).
+ * seller's own TenkiPay account (SaloneFarm never holds the money).
  */
 
 /** Can this seller take TenkiPay right now? (mock mode: simulated payments are always available) */

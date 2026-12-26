@@ -63,7 +63,7 @@ export async function buildScoreInputs(
     seasons.set(r.season, s);
   }
 
-  // Verified sales = purchases actually paid through AgriLink.
+  // Verified sales = purchases actually paid through SaloneFarm.
   const recent = paidSales.filter((p) => p.recordedAt >= since);
   const salesLe = recent.reduce((s, p) => s.plus(p.netLe), new Prisma.Decimal(0));
   const saleMonths = new Set(recent.map((p) => monthKey(p.recordedAt))).size;

@@ -23,7 +23,7 @@ export const JOBS = {
   "voucher-expiry": (now: Date) => expireVouchers(now),
   "scores-nightly": () => recomputeAllScores(),
   "payments-reconcile": () => reconcileTenkiPayAccounts(),
-  // AgriLink Market: release stock of unpaid orders (run every 5 minutes where the host allows it).
+  // SaloneFarm Market: release stock of unpaid orders (run every 5 minutes where the host allows it).
   "market-expire-holds": (now: Date) => expireUnpaid(now),
   // SMS retries and reminders waiting for the morning (worker: every minute).
   "sms-due": (now: Date) => deliverDue(now),

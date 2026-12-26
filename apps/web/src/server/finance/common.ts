@@ -24,7 +24,7 @@ export async function confirmFarmerPin(farmerId: string, pin: string) {
   if (!farmer.userId || !farmer.user?.pinHash) {
     throw new AppError(
       "VALIDATION",
-      "The farmer must set an AgriLink PIN first (in the app or on USSD).",
+      "The farmer must set a SaloneFarm PIN first (in the app or on USSD).",
       "finance.errors.noPin",
     );
   }
@@ -67,7 +67,7 @@ export function lenderOrgId(actor: Actor): string {
   throw forbidden();
 }
 
-/** Find a farmer by AgriLink ID or exact phone (organisations without registry access cannot browse). */
+/** Find a farmer by SaloneFarm ID or exact phone (organisations without registry access cannot browse). */
 export async function findFarmerByIdOrPhone(db: Db, q: string) {
   const s = q.trim();
   if (/^AP-[A-Z]{3}-\d{6}$/i.test(s))
@@ -75,7 +75,7 @@ export async function findFarmerByIdOrPhone(db: Db, q: string) {
   const phone = normalizeSlPhone(s);
   if (!phone) return null;
   const matches = await db.farmer.findMany({ where: { phone, status: "ACTIVE" }, take: 2 });
-  // A shared family phone is ambiguous: ask for the AgriLink ID instead.
+  // A shared family phone is ambiguous: ask for the SaloneFarm ID instead.
   return matches.length === 1 ? matches[0]! : null;
 }
 

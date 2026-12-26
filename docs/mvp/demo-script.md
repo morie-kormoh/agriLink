@@ -31,7 +31,7 @@ _Co-op staff → Collections → Record purchase._
 
 - Show the payment: **Smart Split**, with the farmer's share paid straight to her Orange Money, **15% saved in her Harvest Lock**, and co-op dues taken out.
 
-> "AgriLink never holds the money. Each share goes directly from the co-op's account to where it belongs."
+> "SaloneFarm never holds the money. Each share goes directly from the co-op's account to where it belongs."
 
 - Show the SMS receipt Aminata got.
 
@@ -72,7 +72,7 @@ _Co-op records Aminata's next sale → approve → open the payment._
 
 - **Loan repayment comes out first, then savings, then her share.** Her loan is repaid, her score goes up and her limit grows to Le 1,500.
 
-> "One harvest sale paid her, saved for her and repaid her loan, with no cash and no extra trips. That's AgriLink."
+> "One harvest sale paid her, saved for her and repaid her loan, with no cash and no extra trips. That's SaloneFarm."
 
 ### Close (15 s)
 
@@ -98,7 +98,7 @@ Record the screen with a voice-over. Same order, shorter:
 | Question                                  | Short answer                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | "Isn't this just mobile money?"           | No. We use mobile money as the rail. We add harvest-linked splitting, savings, records and a credit passport, which MMOs don't offer.                              |
-| "Who holds the money?"                    | Licensed partners only: MMOs, the bank or the custodian. AgriLink sends instructions and keeps the records.                                                        |
+| "Who holds the money?"                    | Licensed partners only: MMOs, the bank or the custodian. SaloneFarm sends instructions and keeps the records.                                                      |
 | "What about farmers without smartphones?" | SMS today for receipts, vouchers and confirmations. USSD menus are next on the roadmap. Agents and co-ops can assist, but the farmer's own PIN is always required. |
 | "How do you make money?"                  | See application-checklist.md: business model.                                                                                                                      |
 | "What if the farmer can't repay?"         | Repayment is capped per sale, the farmer always keeps 30%, there are no late fees, and the first loans are small and grow only after repaying on time.             |

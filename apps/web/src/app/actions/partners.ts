@@ -63,7 +63,7 @@ export async function cancelPolicyAction(policyId: string, pin: string) {
   return run((a) => cancelPolicy(a, policyId, { pin }).then(done));
 }
 
-// --- AgriLink admin ------------------------------------------------------------
+// --- SaloneFarm admin ------------------------------------------------------------
 export async function savePartnerProfileAction(orgId: string, input: PartnerProfileInput) {
   return run((a) => savePartnerProfile(a, orgId, input).then(done));
 }

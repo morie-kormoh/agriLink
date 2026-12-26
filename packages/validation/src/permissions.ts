@@ -1,7 +1,7 @@
 import type { Role } from "@agrilink/db/enums";
 
 /**
- * AgriLink permission model.
+ * SaloneFarm permission model.
  * 1) Role → allowed actions (this matrix).
  * 2) Resource scope (org / ownership / consent) checked by `can()` with the context the caller supplies.
  * Shared by the web app, USSD service and worker.
@@ -253,7 +253,7 @@ export const PERMISSIONS: Record<Role, readonly Action[]> = {
     "campaign.service",
     "market.buy",
   ],
-  // AgriLink Market shoppers (module 14): no organisation, only their own cart and orders.
+  // SaloneFarm Market shoppers (module 14): no organisation, only their own cart and orders.
   CUSTOMER: ["market.buy"],
 };
 
@@ -342,7 +342,7 @@ export const PORTAL_ROLES: Record<string, readonly Role[]> = {
   "/insurer": ["INSURER"],
   "/partner": ["FUNDING_PARTNER"],
   "/admin": ["SUPER_ADMIN"],
-  // AgriLink Market: browsing is public; checkout and orders accept any signed-in person.
+  // SaloneFarm Market: browsing is public; checkout and orders accept any signed-in person.
   "/market": [
     "CUSTOMER",
     "FARMER",

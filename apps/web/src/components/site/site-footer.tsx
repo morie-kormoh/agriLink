@@ -50,7 +50,7 @@ export async function SiteFooter({ note, className }: { note?: string; className
   const t = await getTranslations("site");
   const columns = [
     {
-      title: "AgriLink",
+      title: t("aboutUs"),
       links: [
         { href: "/about", label: t("about") },
         { href: "/faqs", label: t("faqs") },
@@ -71,7 +71,7 @@ export async function SiteFooter({ note, className }: { note?: string; className
     <footer className={cn("bg-indigo gara text-white", className)}>
       <div className={cn(SITE_WIDTH, "grid grid-cols-2 gap-8 py-10 lg:grid-cols-4")}>
         <div className="col-span-2 space-y-4 sm:col-span-1">
-          <p className="font-display text-lg font-bold">AgriLink Salone</p>
+          <p className="font-display text-lg font-bold">SaloneFarm</p>
           <p className="text-sm text-white/75">{t("tagline")}</p>
           <InstallButton
             size="sm"

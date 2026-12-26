@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { prisma } from "./helpers";
 
-/** Public pages (about, FAQs, contact), the chat with the AgriLink team, and one header and footer. */
+/** Public pages (about, FAQs, contact), the chat with the SaloneFarm team, and one header and footer. */
 test.skip(process.env.E2E_DEMO !== "1", "Needs a server started with DEMO_MODE=true");
 test.use({ actionTimeout: 10_000 });
 test.afterAll(() => prisma.$disconnect());
@@ -138,17 +138,17 @@ for (const [name, width] of [
     const seen: Record<string, unknown> = {};
     for (const path of PAGES) {
       await page.goto(path);
-      const header = await page.getByRole("link", { name: "AgriLink home page" }).boundingBox();
+      const header = await page.getByRole("link", { name: "SaloneFarm home page" }).boundingBox();
       const footer = await page
         .getByRole("contentinfo")
-        .getByText("AgriLink Salone")
+        .getByText("SaloneFarm")
         .first()
         .boundingBox();
       const wide = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
       const bar = await page
-        .getByRole("link", { name: "AgriLink home page" })
+        .getByRole("link", { name: "SaloneFarm home page" })
         .evaluate((a) => a.parentElement!.getBoundingClientRect().height);
       seen[path] = { headerX: header!.x, footerX: footer!.x, wide, bar };
       await shot(page, `${name.replace(" ", "-")}${path.replace("/", "-")}`);

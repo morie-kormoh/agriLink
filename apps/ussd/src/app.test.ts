@@ -51,7 +51,7 @@ describe("gateway", () => {
     const { app, client, dial } = setup();
     const res = await dial("");
     expect(res.headers["content-type"]).toContain("text/plain");
-    expect(res.body).toMatch(/^CON AgriLink: Aminata/);
+    expect(res.body).toMatch(/^CON SaloneFarm: Aminata/);
     expect((await dial("4")).body).toContain("Add expense");
     expect((await dial("4*1")).body).toContain("Transport");
     await app.close(); // sends the waiting logs
@@ -74,7 +74,7 @@ describe("gateway", () => {
 
   it("still answers when the session store is down", async () => {
     const down = { ...memoryStore(), get: () => Promise.reject(new Error("redis")) };
-    expect((await setup({ store: down }).dial("")).body).toMatch(/^END AgriLink has a problem/);
+    expect((await setup({ store: down }).dial("")).body).toMatch(/^END SaloneFarm has a problem/);
   });
 
   it("passes SMS on, with the aggregator's id", async () => {

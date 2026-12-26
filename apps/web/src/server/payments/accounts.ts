@@ -16,7 +16,7 @@ import { env, isProd } from "../env";
 import { AppError, forbidden, notFound } from "../errors";
 
 /**
- * Organisations' own TenkiPay business accounts (module 04 §5, §7). AgriLink signs requests with an
+ * Organisations' own TenkiPay business accounts (module 04 §5, §7). SaloneFarm signs requests with an
  * organisation's keys; the money stays in that organisation's account. Secrets are encrypted at rest
  * and never leave the server.
  */
@@ -207,7 +207,7 @@ export async function ensurePlatformSandboxAccount(orgId: string, createdById: s
         ? encryptSecret(process.env.TENKIPAY_PLATFORM_WEBHOOK_SECRET, key)
         : null,
       walletNumber: process.env.TENKIPAY_PLATFORM_WALLET ?? null,
-      label: "AgriLink demo sandbox",
+      label: "SaloneFarm demo sandbox",
       createdById,
     },
     update: {},

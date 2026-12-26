@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Turn platform data into decisions for each audience — co-ops, buyers, lenders, government/donor programmes and the AgriLink team — and produce the **impact metrics required for the challenge's quarterly reports**, disaggregated by gender, youth and disability.
+Turn platform data into decisions for each audience — co-ops, buyers, lenders, government/donor programmes and the SaloneFarm team — and produce the **impact metrics required for the challenge's quarterly reports**, disaggregated by gender, youth and disability.
 
 ## 2. Scope
 
@@ -15,21 +15,21 @@ Turn platform data into decisions for each audience — co-ops, buyers, lenders,
 
 ## 4. KPI catalogue
 
-| KPI                            | Definition                                                    | Disaggregation                                    |
-| ------------------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
-| Farmers registered             | `Farmer.status=ACTIVE`                                        | gender, youth (18–35), disability, district, crop |
-| First digital transaction      | farmers whose first ever successful payment came via AgriLink | gender, youth                                     |
-| Digital farmer payments        | count & value of successful BUYER_TO_FARMER payments          | district, crop, co-op                             |
-| Cash-to-digital share          | digital payment value ÷ total purchase value per co-op        | co-op                                             |
-| Time to pay                    | median minutes from purchase approval to farmer split success | provider                                          |
-| Savers                         | farmers with ≥ 1 savings credit in period                     | gender, youth                                     |
-| Savings balance & released     | totals                                                        | district                                          |
-| Passport bands                 | distribution of current scores                                | gender, youth (fairness monitor)                  |
-| Loans facilitated              | count, value, % first-time borrowers                          | gender, youth, lender                             |
-| Repayment rate / PAR30 / PAR90 | standard portfolio metrics                                    | lender, crop, district                            |
-| Vouchers redeemed              | count, value, dealers active                                  | district                                          |
-| Jobs created                   | agents & staff active                                         | gender, youth                                     |
-| USSD completion rate           | completed ÷ started sessions                                  | menu                                              |
+| KPI                            | Definition                                                      | Disaggregation                                    |
+| ------------------------------ | --------------------------------------------------------------- | ------------------------------------------------- |
+| Farmers registered             | `Farmer.status=ACTIVE`                                          | gender, youth (18–35), disability, district, crop |
+| First digital transaction      | farmers whose first ever successful payment came via SaloneFarm | gender, youth                                     |
+| Digital farmer payments        | count & value of successful BUYER_TO_FARMER payments            | district, crop, co-op                             |
+| Cash-to-digital share          | digital payment value ÷ total purchase value per co-op          | co-op                                             |
+| Time to pay                    | median minutes from purchase approval to farmer split success   | provider                                          |
+| Savers                         | farmers with ≥ 1 savings credit in period                       | gender, youth                                     |
+| Savings balance & released     | totals                                                          | district                                          |
+| Passport bands                 | distribution of current scores                                  | gender, youth (fairness monitor)                  |
+| Loans facilitated              | count, value, % first-time borrowers                            | gender, youth, lender                             |
+| Repayment rate / PAR30 / PAR90 | standard portfolio metrics                                      | lender, crop, district                            |
+| Vouchers redeemed              | count, value, dealers active                                    | district                                          |
+| Jobs created                   | agents & staff active                                           | gender, youth                                     |
+| USSD completion rate           | completed ÷ started sessions                                    | menu                                              |
 
 All KPI SQL lives in one place (`server/analytics/kpis.ts`) with tests against seeded data.
 

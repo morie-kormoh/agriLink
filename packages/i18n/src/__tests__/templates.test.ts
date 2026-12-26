@@ -52,7 +52,7 @@ describe("SMS templates", () => {
         ref: "PUR-1",
       }),
     ).toBe(
-      "AgriLink: Co-op bought 10kg Rice @ Le 4 = Le 40. Net Le 40. Reply 1 to confirm, 2 to report a problem. Ref PUR-1",
+      "SaloneFarm: Co-op bought 10kg Rice @ Le 4 = Le 40. Net Le 40. Reply 1 to confirm, 2 to report a problem. Ref PUR-1",
     );
   });
 

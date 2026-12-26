@@ -35,7 +35,7 @@ import {
 import { ShopImages } from "./shop-images";
 
 /**
- * Seller side of AgriLink Market (module 14 §9.3), shared by the co-op (/coop/market) and
+ * Seller side of SaloneFarm Market (module 14 §9.3), shared by the co-op (/coop/market) and
  * agro-dealer (/dealer/market) portals. These pages use the normal portal layout plus a sub-navbar.
  */
 export type SellerPrefix = "/coop" | "/dealer";

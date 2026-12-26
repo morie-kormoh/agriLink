@@ -66,7 +66,7 @@ export const DATA: { [A in ActionName]: ActionOutput<A> } = {
           `${LONG}: Rice fertiliser loan`,
           "You receive an input voucher worth Le 3,500 (valid 60 days).",
           "Fee: Le 350. Total to repay: Le 3,850.",
-          "Repayment: up to 50% of each sale paid through AgriLink until repaid. You always keep at least 30%.",
+          "Repayment: up to 50% of each sale paid through SaloneFarm until repaid. You always keep at least 30%.",
           "You can cancel within 24 hours if you have not used the voucher.",
         ],
       },

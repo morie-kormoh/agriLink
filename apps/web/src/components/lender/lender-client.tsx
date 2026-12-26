@@ -852,7 +852,7 @@ export function ReconcileSavingsForm() {
           </p>
           {result.mismatched.map((m) => (
             <p key={m.ref} className="text-destructive sm:col-span-4">
-              {m.ref}: AgriLink {m.ours} ≠ {m.theirs}
+              {m.ref}: SaloneFarm {m.ours} ≠ {m.theirs}
             </p>
           ))}
         </div>

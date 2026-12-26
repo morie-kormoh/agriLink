@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { prisma } from "./helpers";
 
 /**
- * AgriLink Market (module 14) on the demo build: reset stocks the shops → a customer buys rice from
+ * SaloneFarm Market (module 14) on the demo build: reset stocks the shops → a customer buys rice from
  * the co-op (mobile money, simulated) and fertiliser from the agro-dealer (cash) → the co-op hands
  * the rice over with the customer's pickup code.
  */
@@ -33,7 +33,7 @@ test("customer buys from two shops; the co-op hands over with the pickup code", 
   // A visitor browses the market with its own header and tabs.
   await page.context().clearCookies();
   await page.goto("/market");
-  await expect(page.getByRole("link", { name: "AgriLink home page" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "SaloneFarm home page" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Market menu" })).toBeVisible();
   await expect(page.getByText(/From 1 farmer in Bombali/).first()).toBeVisible();
   await shot(page, "01-market-home-mobile");
@@ -121,7 +121,7 @@ test("desktop header and seller overview", async ({ browser }) => {
   await page.getByRole("button", { name: /Makeni Agro Inputs/ }).click();
   await page.waitForURL(/\/dealer/);
   await page.goto("/dealer/market");
-  await expect(page.getByRole("heading", { name: "AgriLink Market" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "SaloneFarm Market" })).toBeVisible();
   await shot(page, "12-dealer-market-desktop");
   await page.goto("/dealer/market/products");
   await shot(page, "13-dealer-products-desktop");

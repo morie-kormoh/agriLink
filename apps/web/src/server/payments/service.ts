@@ -330,7 +330,7 @@ async function destinationFor(
 
 /**
  * Create the payment for an approved purchase (idempotent on the purchase).
- * Each split becomes one provider instruction straight from the payer to its destination — AgriLink never pools funds.
+ * Each split becomes one provider instruction straight from the payer to its destination — SaloneFarm never pools funds.
  */
 export async function createPaymentForPurchase(tx: Tx, purchaseId: string, approvedById: string) {
   const idempotencyKey = `purchase:${purchaseId}`;
@@ -357,7 +357,7 @@ export async function createPaymentForPurchase(tx: Tx, purchaseId: string, appro
   });
   const payer = await payerFunding(tx, purchase.buyerOrgId);
   const ref = `PAY-${String(await nextSequenceValue(tx, "payment")).padStart(6, "0")}`;
-  const narration = `AgriLink ${purchase.ref} ${purchase.crop.name}`;
+  const narration = `SaloneFarm ${purchase.ref} ${purchase.crop.name}`;
 
   const splitsData = [];
   for (const s of wf.splits) {
@@ -1400,7 +1400,7 @@ export async function quoteBatch(actor: Actor, batchId: string) {
         to: wallet.msisdn,
         network: wallet.provider,
         amountLe: p.netLe.toFixed(2),
-        narration: `AgriLink ${p.ref}`,
+        narration: `SaloneFarm ${p.ref}`,
       });
       fees = fees.plus(q.feeLe);
     } catch (e) {

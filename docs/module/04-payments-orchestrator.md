@@ -2,18 +2,18 @@
 
 ## 1. Purpose
 
-Move money **safely and traceably** between buyers, farmers, savings custodians, lenders, co-ops and agro-dealers, and apply the **Smart Split waterfall** that makes AgriLink different from a wallet.
+Move money **safely and traceably** between buyers, farmers, savings custodians, lenders, co-ops and agro-dealers, and apply the **Smart Split waterfall** that makes SaloneFarm different from a wallet.
 
-All mobile money goes through **one integration: TenkiPay**, a Sierra Leonean payment gateway (Korlie Limited). TenkiPay gives AgriLink a single API, a single signing scheme and a single set of webhooks for the three networks farmers use:
+All mobile money goes through **one integration: TenkiPay**, a Sierra Leonean payment gateway (Korlie Limited). TenkiPay gives SaloneFarm a single API, a single signing scheme and a single set of webhooks for the three networks farmers use:
 
-| Network                                    | AgriLink `WalletNetwork` | TenkiPay destination | Status in TenkiPay's public docs (Nov 2026)  |
-| ------------------------------------------ | ------------------------ | -------------------- | -------------------------------------------- |
-| Orange Money                               | `ORANGE_MONEY`           | `ORANGE_MONEY`       | Documented                                   |
-| Qcell Money (QMoney)                       | `QMONEY`                 | `QMONEY`             | Documented                                   |
-| Africell Money (formerly Afrimoney)        | `AFRIMONEY`              | `AFRICELL_MONEY`     | **Not yet listed — confirm with TenkiPay** ⚠ |
-| TenkiPay wallet (co-ops, lenders, dealers) | `TENKIPAY`               | `TENKIPAY`           | Documented                                   |
+| Network                                    | SaloneFarm `WalletNetwork` | TenkiPay destination | Status in TenkiPay's public docs (Nov 2026)  |
+| ------------------------------------------ | -------------------------- | -------------------- | -------------------------------------------- |
+| Orange Money                               | `ORANGE_MONEY`             | `ORANGE_MONEY`       | Documented                                   |
+| Qcell Money (QMoney)                       | `QMONEY`                   | `QMONEY`             | Documented                                   |
+| Africell Money (formerly Afrimoney)        | `AFRIMONEY`                | `AFRICELL_MONEY`     | **Not yet listed — confirm with TenkiPay** ⚠ |
+| TenkiPay wallet (co-ops, lenders, dealers) | `TENKIPAY`                 | `TENKIPAY`           | Documented                                   |
 
-AgriLink **never holds customer funds**. Every transfer is made from the paying organisation's **own TenkiPay business account**; AgriLink only instructs TenkiPay on its behalf and keeps a **double-entry ledger** that mirrors what TenkiPay confirms.
+SaloneFarm **never holds customer funds**. Every transfer is made from the paying organisation's **own TenkiPay business account**; SaloneFarm only instructs TenkiPay on its behalf and keeps a **double-entry ledger** that mirrors what TenkiPay confirms.
 
 The same code runs against the **TenkiPay sandbox** in development and test, and against **TenkiPay live** in production. Only the keys change.
 
@@ -55,7 +55,7 @@ Farmer / group member (pay-in)
    └── TenkiPay Checkout session or invoice → lender / group account     (manual loan repayment, contributions)
 ```
 
-Each split is a **separate TenkiPay transfer** from the payer to its destination. Funds are never pooled in an AgriLink account.
+Each split is a **separate TenkiPay transfer** from the payer to its destination. Funds are never pooled in a SaloneFarm account.
 
 ## 5. Environments and configuration
 
@@ -105,7 +105,7 @@ stringToSign = timestamp + "\n" + METHOD + "\n" + path + "\n" + rawBody
 - `rawBody` is the exact JSON string sent. For a GET it is empty, so the string ends with `"\n"`.
 - Serialise the body **once** and use the same string for signing and sending.
 
-### 6.2 Endpoints used by AgriLink
+### 6.2 Endpoints used by SaloneFarm
 
 | Purpose                         | Endpoint                                | Notes                                            |
 | ------------------------------- | --------------------------------------- | ------------------------------------------------ |
@@ -119,17 +119,17 @@ stringToSign = timestamp + "\n" + METHOD + "\n" + path + "\n" + rawBody
 
 ### 6.3 Status mapping
 
-| TenkiPay status                                      | AgriLink `ProviderStatus` | Notes                                                 |
-| ---------------------------------------------------- | ------------------------- | ----------------------------------------------------- |
-| Transfer `QUEUED`, `PROCESSING`                      | `PENDING`                 |                                                       |
-| Transfer `READY_FOR_PICKUP`                          | `PENDING`                 | agent cash pickup only; not used for farmer splits    |
-| Transfer `COMPLETED`                                 | `SUCCESS`                 |                                                       |
-| Transfer `FAILED`                                    | `FAILED`                  | `retryable` from the error code                       |
-| Transfer `REVERSED`                                  | `REVERSED`                | posts a reversing ledger journal and alerts the co-op |
-| Checkout `AUTH_PENDING`                              | `PENDING`                 |                                                       |
-| Checkout `ACSC`                                      | `SUCCESS`                 | the **only** success status                           |
-| Checkout `RJCT`, `FAILED`, `EXPIRED`, `CANCELLED`    | `FAILED`                  | not retryable; create a new session                   |
-| HTTP `409` (same key, different body or in progress) | —                         | never re-send; call `getStatus` and wait              |
+| TenkiPay status                                      | SaloneFarm `ProviderStatus` | Notes                                                 |
+| ---------------------------------------------------- | --------------------------- | ----------------------------------------------------- |
+| Transfer `QUEUED`, `PROCESSING`                      | `PENDING`                   |                                                       |
+| Transfer `READY_FOR_PICKUP`                          | `PENDING`                   | agent cash pickup only; not used for farmer splits    |
+| Transfer `COMPLETED`                                 | `SUCCESS`                   |                                                       |
+| Transfer `FAILED`                                    | `FAILED`                    | `retryable` from the error code                       |
+| Transfer `REVERSED`                                  | `REVERSED`                  | posts a reversing ledger journal and alerts the co-op |
+| Checkout `AUTH_PENDING`                              | `PENDING`                   |                                                       |
+| Checkout `ACSC`                                      | `SUCCESS`                   | the **only** success status                           |
+| Checkout `RJCT`, `FAILED`, `EXPIRED`, `CANCELLED`    | `FAILED`                    | not retryable; create a new session                   |
+| HTTP `409` (same key, different body or in progress) | —                           | never re-send; call `getStatus` and wait              |
 
 ### 6.4 Webhooks
 
@@ -261,7 +261,7 @@ The `ProviderResult` status gains `"REVERSED"`.
 - `TenkiPayAdapter` (new, `packages/payments/src/tenkipay/`):
   - `signing.ts`: `buildStringToSign`, `sign`, `verifyWebhook`. Pure functions with test vectors.
   - `client.ts`: fetch wrapper. Serialises the body once, adds the four headers, sets a 15 s timeout, and maps `409`, `401`, `422` and `5xx` to `ProviderResult` codes.
-  - `adapter.ts`: implements `PaymentAdapter` and maps the AgriLink network to the TenkiPay destination type.
+  - `adapter.ts`: implements `PaymentAdapter` and maps the SaloneFarm network to the TenkiPay destination type.
   - `mapping.ts`: status and error-code mapping (section 6.3).
 - `routeProvider(wallet)` returns `TENKIPAY` for every mobile money network when `PAYMENT_PROVIDER_MODE=tenkipay`, and `MOCK` otherwise. The network is kept on the instruction.
 
@@ -306,10 +306,10 @@ purchase.approved (maker–checker passed)
 
 1. The farmer taps "Pay now", or the co-op sends a pay link.
 2. `POST /checkout/sessions` (or `/invoices`) is created in the **payee's** TenkiPay account.
-3. AgriLink SMSes the `checkout_url`.
+3. SaloneFarm SMSes the `checkout_url`.
 4. The farmer pays with the TenkiPay app, web login, Orange Money or QMoney.
 5. The `checkout.payment_completed` webhook arrives (status `ACSC`).
-6. AgriLink applies the repayment or contribution and posts it to the ledger.
+6. SaloneFarm applies the repayment or contribution and posts it to the ledger.
 
 ## 11. Failure handling
 
@@ -334,7 +334,7 @@ purchase.approved (maker–checker passed)
 ## 13. Reconciliation
 
 - **Daily job, per `OrgPaymentAccount`:**
-  1. List AgriLink instructions finished in the last 48 h.
+  1. List SaloneFarm instructions finished in the last 48 h.
   2. Re-query each via `GET /transfers/{id}`.
   3. Compare status, amount and fee.
   4. Write a `ReconciliationRun` row with matched, mismatched and missing counts.
@@ -408,7 +408,7 @@ purchase.approved (maker–checker passed)
 ## 16. Open questions to confirm with TenkiPay before go-live
 
 1. **Africell Money (Afrimoney)** as a transfer destination and checkout method. The public docs list only Orange Money, QMoney, TenkiPay wallets and agent cash.
-2. **Connected or platform accounts:** can AgriLink act for many organisations with one integration, or does each organisation create its own API app and keys, as this design assumes?
+2. **Connected or platform accounts:** can SaloneFarm act for many organisations with one integration, or does each organisation create its own API app and keys, as this design assumes?
 3. **Account name lookup** for a mobile number before paying, by network.
 4. **Refunds and reversals** through the API (not documented).
 5. **Sandbox test numbers and simulator triggers** for success, failure, reversal and timeout, per network.

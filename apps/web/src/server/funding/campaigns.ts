@@ -9,7 +9,7 @@ import { licensed } from "../partners/service";
 
 /**
  * Crowdfunded input pools (module 12). The licensed partner takes, holds and repays backers' money;
- * the lender lends it. AgriLink shows the campaign and mirrors what the partner reports.
+ * the lender lends it. SaloneFarm shows the campaign and mirrors what the partner reports.
  */
 export const PUBLIC_STATUSES = ["LIVE", "FUNDED", "DEPLOYED", "REPAYING", "CLOSED"] as const;
 /** Fewer farmers than this could be recognised: show no numbers about them. */

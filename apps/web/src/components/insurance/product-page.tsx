@@ -11,7 +11,7 @@ import { InsuranceProductForm } from "./insurer-client";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** New or existing insurance product (AgriLink admin). Read-only once farmers agreed to it. */
+/** New or existing insurance product (SaloneFarm admin). Read-only once farmers agreed to it. */
 export async function InsuranceProductPage({ actor, id }: { actor: Actor; id?: string }) {
   const t = await getTranslations("insurance");
   const [p, ref, insurers, loanProducts] = await Promise.all([

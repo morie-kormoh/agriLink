@@ -142,7 +142,7 @@ export function ReconcileForm() {
             {[
               ...report.mismatched.map((m) => `${m.providerRef}: ${m.reason}`),
               ...report.missing.map((m) => `${m.providerRef} (${m.payment}): missing`),
-              ...report.unknown.map((u) => `${u.providerRef}: not in AgriLink`),
+              ...report.unknown.map((u) => `${u.providerRef}: not in SaloneFarm`),
             ].map((line) => (
               <p key={line} className="font-mono text-xs">
                 {line}

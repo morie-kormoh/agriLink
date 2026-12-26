@@ -370,7 +370,7 @@ export async function requestEarlyWithdrawal(
       amountLe: quote.netLe,
       idempotencyKey: `savings-early:${acc.id}:${season}`,
       split: { type: "FARMER_WALLET", targetType: "WALLET", targetId: wallet.id },
-      narration: `AgriLink ${acc.ref} early withdrawal`,
+      narration: `SaloneFarm ${acc.ref} early withdrawal`,
       sourceAccountCode: accountCodes.savings(acc.id),
       fromAccount: acc.custodianAccountRef,
       context: { savingsAccountId: acc.id, feeLe: quote.feeLe, early: true },
@@ -473,7 +473,7 @@ export async function runScheduledReleases(now = new Date()) {
         amountLe: available.toFixed(2),
         idempotencyKey: key,
         split: { type: "FARMER_WALLET", targetType: "WALLET", targetId: wallet.id },
-        narration: `AgriLink ${a.ref} savings release`,
+        narration: `SaloneFarm ${a.ref} savings release`,
         sourceAccountCode: accountCodes.savings(a.id),
         fromAccount: a.custodianAccountRef,
         context: { savingsAccountId: a.id, feeLe: "0", early: false },
@@ -586,7 +586,7 @@ export async function custodianAccounts(actor: Actor) {
   };
 }
 
-/** Compare the custodian's statement (ref, balance) with AgriLink's mirror. */
+/** Compare the custodian's statement (ref, balance) with SaloneFarm's mirror. */
 export async function reconcileSavings(actor: Actor, rows: { ref: string; balanceLe: string }[]) {
   const { rows: ours } = await custodianAccounts(actor);
   const byRef = new Map(ours.map((o) => [o.ref, o]));

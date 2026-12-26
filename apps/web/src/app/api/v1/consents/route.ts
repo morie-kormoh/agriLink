@@ -7,7 +7,7 @@ export const GET = v1(async ({ current }) => ({ data: await listFarmerConsents(c
   roles: ["FARMER"],
 });
 
-/** POST (lender) ask a farmer — by AgriLink ID or exact phone — for consent → 201 */
+/** POST (lender) ask a farmer — by SaloneFarm ID or exact phone — for consent → 201 */
 export const POST = v1(
   async ({ current, body }) => {
     const r = await requestConsent(current.actor, requestConsentSchema.parse(await body()));

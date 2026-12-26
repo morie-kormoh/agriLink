@@ -242,7 +242,7 @@ export async function applyCollectionResult(
   });
   if (claimed.count !== 1) return true;
   if (c.purpose === "MARKET_ORDER") {
-    // AgriLink Market (module 14): the order becomes PAID and the pickup code goes out.
+    // SaloneFarm Market (module 14): the order becomes PAID and the pickup code goes out.
     const { markOrderPaid } = await import("../market/orders");
     try {
       await markOrderPaid(c.targetId, `TenkiPay ${c.ref}`);

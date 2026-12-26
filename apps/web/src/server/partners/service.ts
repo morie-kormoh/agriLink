@@ -10,13 +10,13 @@ import { AppError, forbidden, notFound } from "../errors";
 import { encryptionKey } from "../payments/accounts";
 
 /**
- * Licensed partners of module 12: insurers and crowdfunding platforms. Only AgriLink can say that a
+ * Licensed partners of module 12: insurers and crowdfunding platforms. Only SaloneFarm can say that a
  * licence was checked, and nothing of a partner without a checked licence can be sold or funded.
  */
 const PARTNER_TYPES: OrgType[] = ["INSURER", "CROWDFUND_PARTNER"];
 const MAX_AGE_MS = 5 * 60_000;
 
-/** Prisma filter: an active partner organisation whose licence AgriLink has checked. */
+/** Prisma filter: an active partner organisation whose licence SaloneFarm has checked. */
 export const licensed = {
   active: true,
   partnerProfile: { is: { licenceNo: { not: null }, licenceVerifiedAt: { not: null } } },

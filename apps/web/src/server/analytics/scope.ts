@@ -47,7 +47,7 @@ export const modulesFor = (actor: Actor): readonly ModuleKey[] =>
 
 export interface Scope {
   period: Period;
-  /** All of AgriLink: may be split by organisation */
+  /** All of SaloneFarm: may be split by organisation */
   platform: boolean;
   /** Hide groups under five people */
   mask: boolean;

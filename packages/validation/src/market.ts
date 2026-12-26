@@ -2,7 +2,7 @@ import { z } from "zod";
 import { moneyLe } from "./money";
 import { phoneSL } from "./phone";
 
-/** AgriLink Market (module 14) inputs. Shared by forms, server actions and the API. */
+/** SaloneFarm Market (module 14) inputs. Shared by forms, server actions and the API. */
 
 const qty = z.union([z.string(), z.number()]).transform((v, ctx) => {
   const n = Number(typeof v === "string" ? v.replace(/[,\s]/g, "") : v);

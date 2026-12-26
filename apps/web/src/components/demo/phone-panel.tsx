@@ -23,7 +23,7 @@ interface Sms {
 }
 
 /**
- * Demo only: a floating "Phone" that shows the SMS AgriLink just sent (receipts, voucher codes,
+ * Demo only: a floating "Phone" that shows the SMS SaloneFarm just sent (receipts, voucher codes,
  * confirmation codes), because the audience cannot see feature phones or server logs.
  */
 export function PhonePanel() {

@@ -50,7 +50,7 @@ export const PERSONAS: Persona[] = [
     phone: "+23276000060",
     role: "CUSTOMER",
     name: "Hawa Conteh",
-    description: "Buys in AgriLink Market",
+    description: "Buys in SaloneFarm Market",
   },
   {
     key: "insurer",

@@ -307,7 +307,7 @@ describe("registering by USSD", () => {
     await p.dial();
     await p.press("1", "1", "1", "Mariama Kamara", "1");
     const end = await p.press("1", "1", "Makarie", "1", "2.5");
-    expect(end).toMatch(/^END Registered. AgriLink ID: AP-/);
+    expect(end).toMatch(/^END Registered. SaloneFarm ID: AP-/);
     const f = await prisma.farmer.findFirstOrThrow({ where: { phone: number } });
     expect(f).toMatchObject({ registeredVia: "USSD", cooperativeId: null, status: "ACTIVE" });
     expect(await p.dial()).toContain("2 Krio"); // now chooses a PIN

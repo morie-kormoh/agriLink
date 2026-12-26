@@ -13,7 +13,7 @@ export const GET = api(async (request: Request) => {
   return r.names
     ? csvResponse(
         "campaign-repayments",
-        ["date", "agrilink_id", "farmer", "campaign", "loan", "amount_le"],
+        ["date", "salonefarm_id", "farmer", "campaign", "loan", "amount_le"],
         r.items.map((p) => [
           p.createdAt,
           p.loan.farmer.agrilinkId,

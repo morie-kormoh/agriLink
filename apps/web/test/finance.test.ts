@@ -303,7 +303,7 @@ describe("module 07 — passport & consent", () => {
     expect(mine.accessLog).toHaveLength(1);
     expect(
       smsOutbox().filter(
-        (m) => m.to === w.phone && m.body.includes("viewed your AgriLink passport"),
+        (m) => m.to === w.phone && m.body.includes("viewed your SaloneFarm passport"),
       ),
     ).toHaveLength(1);
 

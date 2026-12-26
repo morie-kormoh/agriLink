@@ -38,18 +38,18 @@ describe("Krio", () => {
   });
 });
 
-describe("AgriLink Market SMS in Krio", () => {
+describe("SaloneFarm Market SMS in Krio", () => {
   it("writes the pickup code and order messages", () => {
     const vars = { ref: "MKT-000001", code: "482913", delivery: "no", place: "Makeni Agro" };
     expect(renderTemplate("market.pickupCode", "kri", vars)).toBe(
-      "AgriLink Makit: MKT-000001 dɔn kɔnfɔm. Yu pikɔp kod na 482913. Sho am na Makeni Agro. Nɔ gi ɛnibɔdi bifo yu gɛt yu tin dɛn.",
+      "SaloneFarm Makit: MKT-000001 dɔn kɔnfɔm. Yu pikɔp kod na 482913. Sho am na Makeni Agro. Nɔ gi ɛnibɔdi bifo yu gɛt yu tin dɛn.",
     );
     const cancelled = { ref: "MKT-000002", reason: "Out of stock", shop: "Bo Co-op" };
     expect(renderTemplate("market.cancelled", "kri", { ...cancelled, refund: "Le 1,650" })).toBe(
-      "AgriLink Makit: MKT-000002 kansul: Out of stock. Bo Co-op go gi yu Le 1,650 bak.",
+      "SaloneFarm Makit: MKT-000002 kansul: Out of stock. Bo Co-op go gi yu Le 1,650 bak.",
     );
     expect(renderTemplate("market.cancelled", "en", { ...cancelled, refund: "none" })).toBe(
-      "AgriLink Market: MKT-000002 was cancelled: Out of stock.",
+      "SaloneFarm Market: MKT-000002 was cancelled: Out of stock.",
     );
   });
 });

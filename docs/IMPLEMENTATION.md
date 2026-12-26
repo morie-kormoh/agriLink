@@ -34,7 +34,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 - **Messages to the team:** `server/support/service.ts`, one conversation per account; visitors keep theirs through a signed cookie or the link in the SMS. An open chat asks `/api/support` every 5 s (no websockets, so it works on Vercel). One SMS per unread answer, none while the person is reading. No e-mail is sent. Message texts are not in the audit log.
 - **Installable app:** `app/manifest.ts`, PNG icons made from `public/icons/*.svg`, install button (`components/pwa/install.tsx`). The app starts at `/open`, which leads to the person's own portal. `public/sw.js` lists the only pages that may be saved on a device.
 - `POST /api/sync/farmers`: idempotent per `clientRef`, per-record results.
-- AgriLink IDs `AP-{DISTRICT}-{000123}`; KYC tiers 1–3; wallet name verification (mock provider until module 04).
+- SaloneFarm IDs `AP-{DISTRICT}-{000123}`; KYC tiers 1–3; wallet name verification (mock provider until module 04).
 - Duplicate detection: same NIN, same phone + similar name (pg_trgm), near-identical name in the same chiefdom with compatible DOB; shared-phone handling; co-op review screen.
 - Co-op portal: dashboard (women/youth/disability/district), members list with search & filters, profiles with ID card, CSV import (template → dry-run preview → commit, idempotent), CSV export, duplicates.
 - PostGIS: `FarmPlot.geom` kept in sync from lat/lng by trigger, GIST index.
@@ -50,7 +50,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 ## Module 04 — Payments Orchestrator & Ledger ✅
 
 - `packages/payments`: Smart Split waterfall (priority rules, % of gross/remaining, fixed, outstanding balance capped at 60%, 30% farmer floor), provider adapter interface, mock provider with HMAC callbacks.
-- Each split is paid **directly from the payer to its destination** — AgriLink never holds funds.
+- Each split is paid **directly from the payer to its destination** — SaloneFarm never holds funds.
 - Instructions: atomic claim, status check before any resend, backoff 1m/5m/15m/1h/6h, max 5 attempts, webhook `/api/webhooks/payments/[provider]`, worker tick every minute.
 - Double-entry ledger posted only on success; DB triggers make it append-only and reject unbalanced journals.
 - Farmer SMS receipt exactly once; farmer statement; admin instructions (retry / mark failed) and reconciliation.
@@ -65,7 +65,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 
 ## Module 06 — Savings ✅
 
-- Harvest Lock and savings goals held by a licensed custodian (a LENDER org with `FinancialInstitution` settings). AgriLink mirrors balances in the ledger (`SAVINGS:{accountId}`) and on the account, updated in the same transaction as the provider confirmation.
+- Harvest Lock and savings goals held by a licensed custodian (a LENDER org with `FinancialInstitution` settings). SaloneFarm mirrors balances in the ledger (`SAVINGS:{accountId}`) and on the account, updated in the same transaction as the provider confirmation.
 - Opening, changing %, pausing and emergency withdrawals always need the **farmer's own PIN** (also when an agent or co-op staff helps).
 - Auto-save is a Smart Split rule (priority after loan repayment, before dues). Pausing removes it from the next payment.
 - Daily job: SMS 7 days before release, then the full balance is paid to the farmer's wallet; the lock rolls to next season. Goals release when reached.
@@ -77,7 +77,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 
 - `packages/finance` scoring `rules-v1.0`: identity, co-op standing, records, verified sales, savings, repayment, buyer relationship = 100 points; bands Building / Fair / Good / Strong. Pure and reproducible (inputs hash stored); gender, age, disability and location are not inputs.
 - Recomputed after payments, savings movements, repayments, records and nightly (debounced via the worker with `SCORE_EXECUTION=queue`); SMS when the band changes.
-- Consent: lender requests by AgriLink ID or exact phone → farmer grants/declines with PIN → can revoke any time. Scopes: summary ⊂ detailed ⊂ full records. 12-month default; unanswered requests expire after 30 days.
+- Consent: lender requests by SaloneFarm ID or exact phone → farmer grants/declines with PIN → can revoke any time. Scopes: summary ⊂ detailed ⊂ full records. 12-month default; unanswered requests expire after 30 days.
 - Lender passport view: 403 without consent, every view logged and shown to the farmer (SMS at most once a day per lender), watermarked with viewer and time. Eligible-farmer search shows only consented farmers, plus an anonymised count (hidden below 5).
 - Fairness monitoring: score distribution by gender and youth (aggregates only, small groups suppressed) for module 11.
 
@@ -125,7 +125,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 - Crowdfunding: co-op campaign, approval by partner and lender, public pages at `/fund`, pledges paid at the partner, partner portal `/partner`; pledges and farmer repayments each have their own page with filters and CSV.
 - Details, webhook format and limits: `docs/module/12-insurance-crowdfunding.md` §9.
 
-## Module 14 — AgriLink Market ✅
+## Module 14 — SaloneFarm Market ✅
 
 - Public shop for co-op produce and dealer inputs: search, cart, checkout per seller, pickup or delivery, pickup codes, stock holds, seller and admin pages. Details in `docs/module/14-marketplace.md` §18.
 - Added after §18 was written:
@@ -182,7 +182,7 @@ The worker runs `/api/internal/jobs/daily` at 07:00 (consent & voucher expiry, l
 
 ## Next
 
-- **Go live on phones:** a contract with an SMS/USSD aggregator (sender ID "AgriLink" and a short code registered with the operators), then the two adapters above.
+- **Go live on phones:** a contract with an SMS/USSD aggregator (sender ID "SaloneFarm" and a short code registered with the operators), then the two adapters above.
 - **TenkiPay:** a full batch in their sandbox, then live keys.
 - **Krio:** review by native speakers; USSD and SMS texts are drafts.
 - **Insurance and crowdfunding:** an agreement with a licensed insurer and its weather data, and a licensed crowdfunding partner or Bank of Sierra Leone approval.

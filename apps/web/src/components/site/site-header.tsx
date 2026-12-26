@@ -29,10 +29,10 @@ export async function SiteHeader({ dark = false }: { dark?: boolean }) {
         <Link
           href="/"
           aria-label={t("home")}
-          className="font-display flex shrink-0 items-center gap-2.5 text-lg font-bold"
+          className="font-display flex shrink-0 items-center gap-2 text-base font-bold sm:gap-2.5 sm:text-lg"
         >
           <BrandMark className={cn("size-9", dark && "rounded-[10px] ring-1 ring-white/15")} />
-          AgriLink
+          SaloneFarm
         </Link>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <SiteLinks items={links} label={t("menu")} />

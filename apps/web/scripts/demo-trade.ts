@@ -448,7 +448,7 @@ async function support() {
     {
       name: "Demo visitor",
       contact: "visitor@example.com",
-      body: "I grow cassava near Bo. How can I join a co-op on AgriLink?",
+      body: "I grow cassava near Bo. How can I join a co-op on SaloneFarm?",
     },
     null,
   );

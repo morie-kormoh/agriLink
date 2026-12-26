@@ -27,7 +27,7 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 describe("offline queue", () => {
-  it("syncs pending records and stores the AgriLink ID", async () => {
+  it("syncs pending records and stores the SaloneFarm ID", async () => {
     const ref = await enqueueFarmer(payload("Aminata") as never, OWNER, null, db);
     const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       const { records } = JSON.parse(String(init?.body)) as { records: { clientRef: string }[] };

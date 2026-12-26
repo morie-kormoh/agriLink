@@ -9,16 +9,16 @@ const T = {
   more: ["98 More", "98 Mɔ"],
   badChoice: ["Not on the list. Try again.", "I nɔ de na di list. Tray bak."],
   serviceDown: [
-    "AgriLink has a problem now. Please dial again in a few minutes.",
-    "AgriLink gɛt prɔblɛm naw. Duya dayal bak insay smɔl minit.",
+    "SaloneFarm has a problem now. Please dial again in a few minutes.",
+    "SaloneFarm gɛt prɔblɛm naw. Duya dayal bak insay smɔl minit.",
   ],
   blocked: [
-    "Your AgriLink account is stopped. Please contact your co-op or AgriLink.",
-    "Dɛn dɔn stɔp yu AgriLink akawnt. Duya tɔk to yu ko-op ɔ AgriLink.",
+    "Your SaloneFarm account is stopped. Please contact your co-op or SaloneFarm.",
+    "Dɛn dɔn stɔp yu SaloneFarm akawnt. Duya tɔk to yu ko-op ɔ SaloneFarm.",
   ],
   useApp: [
-    "This menu is for farmers, agents and agro-dealers. Please use the AgriLink website.",
-    "Dis mɛnyu na fɔ fama, ejɛnt ɛn agro-dila. Duya yuz di AgriLink wɛbsayt.",
+    "This menu is for farmers, agents and agro-dealers. Please use the SaloneFarm website.",
+    "Dis mɛnyu na fɔ fama, ejɛnt ɛn agro-dila. Duya yuz di SaloneFarm wɛbsayt.",
   ],
   resume: ["Continue where you stopped?", "Yu want go bifo usay yu stɔp?"],
   yes: ["Yes", "Yɛs"],
@@ -28,25 +28,25 @@ const T = {
   tooShort: ["Too short. Try again.", "I tu shɔt. Tray bak."],
 
   // Start
-  lang: ["Welcome to AgriLink. Kushe!", "Wɛlkɔm na AgriLink. Kushɛ!"],
+  lang: ["Welcome to SaloneFarm. Kushe!", "Wɛlkɔm na SaloneFarm. Kushɛ!"],
   langEn: ["English", "English"],
   langKri: ["Krio", "Krio"],
   langSaved: ["Language changed. Dial again.", "Langwej dɔn chenj. Dayal bak."],
-  asWho: ["{name}, use AgriLink as:", "{name}, yuz AgriLink lɛk:"],
+  asWho: ["{name}, use SaloneFarm as:", "{name}, yuz SaloneFarm lɛk:"],
   roleFARMER: ["Farmer", "Fama"],
   roleAGRO_DEALER: ["Agro-dealer", "Agro-dila"],
   roleAGENT: ["Agent", "Ejɛnt"],
 
   // PIN
-  pinEnter: ["Enter your AgriLink PIN:", "Put yu AgriLink PIN:"],
+  pinEnter: ["Enter your SaloneFarm PIN:", "Put yu SaloneFarm PIN:"],
   pinWrong: ["Wrong PIN. {n} tries left.", "Rɔng PIN. {n} tray lɛf."],
   pinLocked: [
     "Your PIN is locked for 30 minutes after 3 wrong tries. If this wasn't you, call your co-op.",
     "Yu PIN dɔn lɔk fɔ 30 minit afta 3 rɔng tray. If nɔto yu, kɔl yu ko-op.",
   ],
   pinNew: [
-    "Choose a secret PIN of 4 or 5 numbers. Never share it, also not with AgriLink:",
-    "Pik wan sikrit PIN, 4 ɔ 5 nɔmba. Nɔ tɛl ɛnibɔdi, nɔto AgriLink sɛf:",
+    "Choose a secret PIN of 4 or 5 numbers. Never share it, also not with SaloneFarm:",
+    "Pik wan sikrit PIN, 4 ɔ 5 nɔmba. Nɔ tɛl ɛnibɔdi, nɔto SaloneFarm sɛf:",
   ],
   pinRepeat: ["Type the same PIN again:", "Rayt di sem PIN bak:"],
   pinDiffers: ["The two PINs differ. Choose again.", "Di tu PIN nɔto di sem. Pik bak."],
@@ -59,12 +59,12 @@ const T = {
   pinSaved: ["Your new PIN is saved.", "Yu nyu PIN dɔn sev."],
 
   // Farmer home
-  home: ["AgriLink: {name}", "AgriLink: {name}"],
+  home: ["SaloneFarm: {name}", "SaloneFarm: {name}"],
   mMoney: ["My Money", "Mi Mɔni"],
   mSavings: ["Savings", "Sev"],
   mLoans: ["Loans, insurance", "Lɔn, inshɔrans"],
   mFarm: ["My Farm", "Mi Fam"],
-  mScore: ["AgriLink Score", "AgriLink Skɔ"],
+  mScore: ["SaloneFarm Score", "SaloneFarm Skɔ"],
   mProfile: ["My Profile", "Mi Profayl"],
   mHelp: ["Help", "Ɛp"],
 
@@ -198,13 +198,13 @@ const T = {
 
   // Score
   score: [
-    "Your AgriLink score: {score} of 100, {band}.",
-    "Yu AgriLink skɔ: {score} pan 100, {band}.",
+    "Your SaloneFarm score: {score} of 100, {band}.",
+    "Yu SaloneFarm skɔ: {score} pan 100, {band}.",
   ],
   scoreTip: ["Tip: {tip}", "Advays: {tip}"],
   noScore: [
-    "No score yet. Sell and save through AgriLink to build it.",
-    "No skɔ yet. Sɛl ɛn sev tru AgriLink fɔ bil am.",
+    "No score yet. Sell and save through SaloneFarm to build it.",
+    "No skɔ yet. Sɛl ɛn sev tru SaloneFarm fɔ bil am.",
   ],
   scRequests: ["Requests ({n})", "Dɛn aks ({n})"],
   scViewers: ["Who viewed", "Udat luk am"],
@@ -238,25 +238,25 @@ const T = {
   prLang: ["Language", "Langwej"],
   none: ["none", "nɔn"],
   help: [
-    "Help: call {coop} on {phone}. AgriLink never asks for your PIN by phone.",
-    "Ɛp: kɔl {coop} na {phone}. AgriLink nɔ de ɛva aks fɔ yu PIN na fon.",
+    "Help: call {coop} on {phone}. SaloneFarm never asks for your PIN by phone.",
+    "Ɛp: kɔl {coop} na {phone}. SaloneFarm nɔ de ɛva aks fɔ yu PIN na fon.",
   ],
   helpNone: [
-    "Ask your co-op or AgriLink agent. AgriLink never asks for your PIN by phone.",
-    "Aks yu ko-op ɔ AgriLink ejɛnt. AgriLink nɔ de ɛva aks fɔ yu PIN na fon.",
+    "Ask your co-op or SaloneFarm agent. SaloneFarm never asks for your PIN by phone.",
+    "Aks yu ko-op ɔ SaloneFarm ejɛnt. SaloneFarm nɔ de ɛva aks fɔ yu PIN na fon.",
   ],
 
   // Register
-  guest: ["Welcome to AgriLink.", "Wɛlkɔm na AgriLink."],
+  guest: ["Welcome to SaloneFarm.", "Wɛlkɔm na SaloneFarm."],
   guRegister: ["Register as a farmer", "Rejista lɛk fama"],
   guAgent: ["Find an agent", "Fɛn ejɛnt"],
   regConsent: [
-    "AgriLink keeps your name, phone, place and farm details to serve you. Do you agree?",
-    "AgriLink go kip yu nem, fon, say ɛn fam fɔ ɛp yu. Yu gri?",
+    "SaloneFarm keeps your name, phone, place and farm details to serve you. Do you agree?",
+    "SaloneFarm go kip yu nem, fon, say ɛn fam fɔ ɛp yu. Yu gri?",
   ],
   regConsentAgent: [
-    "Has the farmer agreed that AgriLink keeps their name, phone, place and farm details?",
-    "Di fama gri mek AgriLink kip in nem, fon, say ɛn fam?",
+    "Has the farmer agreed that SaloneFarm keeps their name, phone, place and farm details?",
+    "Di fama gri mek SaloneFarm kip in nem, fon, say ɛn fam?",
   ],
   regDeclined: ["Nothing was saved. Thank you.", "Wi nɔ sev natin. Tɛnki."],
   regPhone: ["Farmer's phone number:", "Di fama in fon nɔmba:"],
@@ -271,12 +271,12 @@ const T = {
   regCrop: ["Main crop:", "Men plant:"],
   regAcres: ["Farm size in acres:", "Ɔmɔs eka di fam big:"],
   regDone: [
-    "Registered. AgriLink ID: {id}. Dial again to use AgriLink.",
-    "I dɔn rejista. AgriLink ID: {id}. Dayal bak fɔ yuz AgriLink.",
+    "Registered. SaloneFarm ID: {id}. Dial again to use SaloneFarm.",
+    "I dɔn rejista. SaloneFarm ID: {id}. Dayal bak fɔ yuz SaloneFarm.",
   ],
   regDoneAgent: [
-    "{name} is registered. AgriLink ID: {id}.",
-    "{name} dɔn rejista. AgriLink ID: {id}.",
+    "{name} is registered. SaloneFarm ID: {id}.",
+    "{name} dɔn rejista. SaloneFarm ID: {id}.",
   ],
   noAgents: [
     "No agent in this district yet. Ask the nearest co-op.",
@@ -313,7 +313,7 @@ const T = {
   agRegister: ["Register farmer", "Rejista fama"],
   agStatus: ["Check farmer", "Chɛk fama"],
   agStats: ["My registrations", "Di wan we a rejista"],
-  agAsk: ["Farmer's phone or AgriLink ID:", "Di fama in fon ɔ AgriLink ID:"],
+  agAsk: ["Farmer's phone or SaloneFarm ID:", "Di fama in fon ɔ SaloneFarm ID:"],
   agResult: [
     "{name}\n{id}\nStatus: {status}\nWallet: {wallet}",
     "{name}\n{id}\nStetɔs: {status}\nWɔlɛt: {wallet}",

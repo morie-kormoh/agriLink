@@ -17,7 +17,7 @@ export const GET = api(async () => {
   const { actor } = await requireActor(["BUYER_ADMIN", "BUYER_STAFF", "COOP_ADMIN"]);
   const rows = await supplierReport(actor);
   const header = [
-    "agrilink_id",
+    "salonefarm_id",
     "full_name",
     "district",
     "chiefdom",
@@ -56,7 +56,7 @@ export const GET = api(async () => {
   return new Response(`${header.join(",")}\n${lines.join("\n")}\n`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="agrilink-suppliers-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="salonefarm-suppliers-${new Date().toISOString().slice(0, 10)}.csv"`,
     },
   });
 });

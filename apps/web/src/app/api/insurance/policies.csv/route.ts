@@ -23,7 +23,7 @@ export const GET = api(async () => {
     [
       "policy",
       "product",
-      "agrilink_id",
+      "salonefarm_id",
       "farmer",
       "district",
       "status",

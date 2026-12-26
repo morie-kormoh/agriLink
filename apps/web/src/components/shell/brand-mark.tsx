@@ -1,6 +1,6 @@
 import { cn } from "@agrilink/ui/lib/utils";
 
-/** AgriLink mark: a sprout over a split ribbon (gold saved, green to the farmer). */
+/** SaloneFarm mark: a sprout over a split ribbon (gold saved, green to the farmer). */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={cn("shrink-0", className)}>

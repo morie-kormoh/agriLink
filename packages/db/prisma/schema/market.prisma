@@ -1,4 +1,4 @@
-// Module 14 — AgriLink Market (docs/module/14-marketplace.md)
+// Module 14 — SaloneFarm Market (docs/module/14-marketplace.md)
 
 enum SellerKind {
   COOPERATIVE

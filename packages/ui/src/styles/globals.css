@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AgriLink theme — "Gara & Paddy" (docs/ui/AgriLink_UI_UX_Design.md)
+ * SaloneFarm theme — "Gara & Paddy" (docs/ui/SaloneFarm_UI_UX_Design.md)
  * Gara Indigo #1F2A6B (brand, navigation) · Ink #14183A (text) · Mist #F6F7FB (background)
  * Field Green #1E7F45 (actions) · Paddy Green #2E9E5B (money in, fills only) · Harvest Gold #F2B33D (savings, fills only)
  * Lagoon Teal #0F6E8C (information, dues) · Kola Red #C2362B (errors, late) · Slate #5A6080 (secondary text)

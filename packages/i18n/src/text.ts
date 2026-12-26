@@ -42,7 +42,7 @@ const KRI_PATTERNS: [RegExp, string][] = [
   [/^(\d{4}-\d{2}) is not over yet\.$/, "$1 nɔ dɔn yet."],
   [/^(\S+) is outside the cover of (.+)\.$/, "$1 nɔ de insay di kɔva fɔ $2."],
   [/^(.+) is not sold in (.+)\.$/, "Dɛn nɔ de sɛl $1 na $2."],
-  // AgriLink Market (module 14)
+  // SaloneFarm Market (module 14)
   [/^The minimum order is (.+)\.$/, "Di smɔl pas we yu kin bay na $1."],
   [/^Order in steps of (.+)\.$/, "Bay $1 $1."],
   [/^Only (.+) available\.$/, "Na $1 nɔmɔ de."],

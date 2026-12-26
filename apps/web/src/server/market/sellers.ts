@@ -6,7 +6,7 @@ import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { notify } from "../notify/service";
 
-/** Shops in AgriLink Market (module 14 §7.1): one per co-op or agro-dealer, approved by an admin. */
+/** Shops in SaloneFarm Market (module 14 §7.1): one per co-op or agro-dealer, approved by an admin. */
 
 export function slugify(text: string): string {
   return (
@@ -61,7 +61,7 @@ async function sellerKindFor(actor: Actor) {
     if (!org.agroDealer?.verified)
       throw new AppError(
         "CONFLICT",
-        "Your agro-dealer shop must be verified by AgriLink before you can sell in the market.",
+        "Your agro-dealer shop must be verified by SaloneFarm before you can sell in the market.",
         "market.errors.dealerNotVerified",
       );
     return { org, kind: "AGRO_DEALER" as const };

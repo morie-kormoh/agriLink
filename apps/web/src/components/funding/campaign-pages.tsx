@@ -24,7 +24,7 @@ import {
 } from "./campaign-client";
 import { campaignTone } from "./tones";
 
-/** The same list for the co-op (its own), the partner and lender (sent to them) and AgriLink. */
+/** The same list for the co-op (its own), the partner and lender (sent to them) and SaloneFarm. */
 export async function CampaignsPage({ actor, base }: { actor: Actor; base: string }) {
   const t = await getTranslations("campaigns");
   const rows = await listCampaigns(actor);

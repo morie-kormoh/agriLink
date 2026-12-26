@@ -1,5 +1,5 @@
 /**
- * AgriLink seed.
+ * SaloneFarm seed.
  *  - Reference data (always): regions, districts, chiefdoms, crops.
  *  - Demo data (skipped in production unless SEED_DEMO=1): platform admin, cooperatives,
  *    partner organisations, staff/agents and 60 demo farmers.
@@ -385,7 +385,7 @@ async function seedFinance(lenderId: string, dealerOrgId: string) {
         lenderOrgId: lenderId,
         name: "Rice & groundnut input loan",
         description:
-          "Seed and fertiliser for the main season, repaid from your harvest sales through AgriLink.",
+          "Seed and fertiliser for the main season, repaid from your harvest sales through SaloneFarm.",
         purpose: "INPUTS",
         minAmountLe: 300,
         firstCycleMaxLe: 1000,
@@ -404,8 +404,8 @@ async function seedFinance(lenderId: string, dealerOrgId: string) {
 }
 
 async function seedDemoData() {
-  const platform = await ensureOrg("PLATFORM", "AgriLink Salone");
-  const admin = await ensureUser("+23276000001", "AgriLink Admin");
+  const platform = await ensureOrg("PLATFORM", "SaloneFarm");
+  const admin = await ensureUser("+23276000001", "SaloneFarm Admin");
   await ensureMember(admin.id, platform.id, "SUPER_ADMIN");
 
   const coopBom = await ensureOrg("COOPERATIVE", "Bombali Rice Farmers Cooperative", "BOM");
@@ -504,7 +504,7 @@ async function seedDemoData() {
 }
 
 // ---------------------------------------------------------------------------
-// AgriLink Market (module 14): three open shops with stock, a demo customer and a few past orders.
+// SaloneFarm Market (module 14): three open shops with stock, a demo customer and a few past orders.
 // Co-op opening stock is dummy data; in the app, co-op stock can only come from paid purchase batches.
 // ---------------------------------------------------------------------------
 type SeedProduct = {

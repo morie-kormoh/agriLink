@@ -34,7 +34,7 @@ export const GET = api(async () => {
     },
   });
   const header = [
-    "agrilink_id",
+    "salonefarm_id",
     "full_name",
     "gender",
     "date_of_birth",
@@ -83,7 +83,7 @@ export const GET = api(async () => {
   return new Response([header.join(","), ...lines].join("\n") + "\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="agrilink-farmers-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="salonefarm-farmers-${new Date().toISOString().slice(0, 10)}.csv"`,
     },
   });
 });

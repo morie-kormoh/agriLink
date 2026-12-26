@@ -30,7 +30,7 @@ afterAll(() => prisma.$disconnect());
 
 const search = { page: 1, pageSize: 50 } as const;
 
-describe("AgriLink IDs", () => {
+describe("SaloneFarm IDs", () => {
   it("are unique and sequential under concurrency", async () => {
     const ids = await Promise.all(Array.from({ length: 25 }, () => nextFarmerId(prisma, "BOM")));
     expect(new Set(ids).size).toBe(25);
@@ -221,7 +221,7 @@ describe("scope", () => {
     expect((await searchFarmers(platform.actor, search)).total).toBe(2);
   });
 
-  it("searches by name, AgriLink ID and phone", async () => {
+  it("searches by name, SaloneFarm ID and phone", async () => {
     const { actor } = await makeOrgWithMember("COOPERATIVE", "COOP_ADMIN");
     const r = await registerFarmer(actor, farmerInput(ref, { fullName: "Kadiatu Turay" }));
     expect((await searchFarmers(actor, { ...search, q: "kadiatu" })).total).toBe(1);

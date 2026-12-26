@@ -6,7 +6,7 @@ import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { isLicensed } from "../partners/service";
 
-/** Products are set up by AgriLink from the signed agreement with the insurer (module 12). */
+/** Products are set up by SaloneFarm from the signed agreement with the insurer (module 12). */
 export async function listInsuranceProducts(actor: Actor) {
   if (!can(actor, "insurance.report")) throw forbidden();
   return prisma.insuranceProduct.findMany({
@@ -100,7 +100,7 @@ const reportOrg = (actor: Actor) => {
 };
 const dec = (v: Prisma.Decimal | null | undefined) => (v ?? new Prisma.Decimal(0)).toFixed(2);
 
-/** Totals and lists for the insurer (own products) or AgriLink (all). */
+/** Totals and lists for the insurer (own products) or SaloneFarm (all). */
 export async function insuranceReport(actor: Actor) {
   const where = reportOrg(actor);
   const claimWhere = { policy: where };

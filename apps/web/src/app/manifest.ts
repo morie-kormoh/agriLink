@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-/** What phones and computers need to install AgriLink as an app. */
+/** What phones and computers need to install SaloneFarm as an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     // The id of copies installed before `start_url` changed: keep it, or they become a second app.
     id: "/agent",
-    name: "AgriLink Salone",
-    short_name: "AgriLink",
+    name: "SaloneFarm",
+    short_name: "SaloneFarm",
     description: "Empowering Farmers Through Digital Finance.",
     lang: "en",
     start_url: "/open",
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "AgriLink Market",
+        name: "SaloneFarm Market",
         short_name: "Market",
         url: "/market",
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],

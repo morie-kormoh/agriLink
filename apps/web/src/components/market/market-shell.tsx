@@ -20,7 +20,7 @@ import { DistrictPicker } from "./district-picker";
 import { AccountMenu, CategoryLinks, MarketSearch, MarketTabs } from "./market-shell-client";
 
 /**
- * AgriLink Market chrome (module 14 §9): its own header, category bar, footer and, on phones,
+ * SaloneFarm Market chrome (module 14 §9): its own header, category bar, footer and, on phones,
  * its own bottom tabs. It never uses the portal side panel, so shopping doesn't feel like a back office.
  */
 export async function MarketShell({ children }: { children: React.ReactNode }) {
@@ -78,7 +78,7 @@ export async function MarketShell({ children }: { children: React.ReactNode }) {
               aria-label={t("homeLabel")}
             >
               <BrandMark className="size-9 rounded-[10px] ring-1 ring-white/15" />
-              <span className="hidden sm:inline">AgriLink</span>
+              <span className="hidden sm:inline">SaloneFarm</span>
               <span className="bg-gold text-ink rounded-full px-2.5 py-0.5 text-sm leading-6">
                 {t("market")}
               </span>

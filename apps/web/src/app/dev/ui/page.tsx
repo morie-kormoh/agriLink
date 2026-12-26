@@ -37,7 +37,7 @@ export default function UiKitPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-10 p-4 sm:p-8">
       <PageHeader
-        title="AgriLink UI kit"
+        title="SaloneFarm UI kit"
         description="shadcn/ui + Radix + Tailwind v4 + Lucide — check at 360px width too."
       />
 
@@ -109,7 +109,7 @@ export default function UiKitPage() {
             <Progress value={62} />
             <Skeleton className="h-6 w-1/2" />
             <dl className="grid grid-cols-2 gap-3">
-              <Field label="AgriLink ID">AP-BOM-000123</Field>
+              <Field label="SaloneFarm ID">AP-BOM-000123</Field>
               <Field label="KYC tier">T2</Field>
             </dl>
           </CardContent>

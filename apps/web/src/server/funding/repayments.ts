@@ -5,7 +5,7 @@ import { MIN_GROUP, campaignScope } from "./campaigns";
 
 /**
  * What farmers paid back on loans that came from a campaign (module 12).
- * The lender (its own loans) and AgriLink see each payment with the farmer; the crowdfunding partner and
+ * The lender (its own loans) and SaloneFarm see each payment with the farmer; the crowdfunding partner and
  * the co-op see totals per month and campaign, never a farmer.
  */
 export interface RepaymentFilter {

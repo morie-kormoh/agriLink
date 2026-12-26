@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { LanguagesIcon } from "lucide-react";
 import { LOCALES, LOCALE_LABELS } from "@agrilink/i18n";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@agrilink/ui/components/select";
+import { cn } from "@agrilink/ui/lib/utils";
 import { setLocaleAction } from "@/app/actions/auth";
 
 export function LanguageSwitcher({
@@ -32,8 +33,13 @@ export function LanguageSwitcher({
         })
       }
     >
-      <SelectTrigger size="sm" className={className} aria-label={t("language")}>
-        <LanguagesIcon className="size-4" />
+      <SelectTrigger
+        size="sm"
+        // On a phone "EN" says enough, and the product name needs the room.
+        className={cn(short && "max-sm:gap-1 max-sm:px-2.5", className)}
+        aria-label={t("language")}
+      >
+        <LanguagesIcon className={cn("size-4", short && "max-sm:hidden")} />
         <span className={short ? "hidden sm:inline" : undefined}>
           {LOCALE_LABELS[locale as keyof typeof LOCALE_LABELS] ?? locale}
         </span>

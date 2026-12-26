@@ -126,7 +126,7 @@ export function Chat({
                   {m.body}
                 </p>
                 <p className="text-muted-foreground mt-1 px-1 text-xs">
-                  {m.fromAdmin ? (m.author ?? "AgriLink") : admin ? t("person") : t("you")} ·{" "}
+                  {m.fromAdmin ? (m.author ?? "SaloneFarm") : admin ? t("person") : t("you")} ·{" "}
                   <time dateTime={m.at}>{formatDateTime(m.at)}</time>
                 </p>
               </li>

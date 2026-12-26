@@ -7,7 +7,7 @@ import { getSessionUser, listContexts } from "../auth/actor";
 import { AppError } from "../errors";
 
 /**
- * Who is shopping in AgriLink Market. Unlike the portals, the market needs only a session, not a
+ * Who is shopping in SaloneFarm Market. Unlike the portals, the market needs only a session, not a
  * chosen workspace: any signed-in person can buy. When their active workspace is an agro-dealer,
  * they may also buy for their shop.
  */

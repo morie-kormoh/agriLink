@@ -146,7 +146,7 @@ describe("recording purchases", () => {
     ).rejects.toThrow(/Deductions/);
   });
 
-  it("buyers find farmers only by exact AgriLink ID or phone, and can buy from them", async () => {
+  it("buyers find farmers only by exact SaloneFarm ID or phone, and can buy from them", async () => {
     const { farmerId } = await coopSetup();
     const farmer = await prisma.farmer.findUniqueOrThrow({ where: { id: farmerId } });
     const { actor: buyerAdmin } = await makeOrgWithMember("BUYER", "BUYER_ADMIN");

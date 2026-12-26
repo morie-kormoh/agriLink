@@ -72,7 +72,7 @@ export default async function AdminMessagesPage({
                       </span>
                     </span>
                     <span className="text-muted-foreground block truncate text-sm">
-                      {last?.fromAdmin ? "AgriLink: " : ""}
+                      {last?.fromAdmin ? "SaloneFarm: " : ""}
                       {last?.body}
                     </span>
                   </span>

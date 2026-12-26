@@ -83,7 +83,7 @@ const MVP_MENU: Partial<Record<Role, string[]>> = {
 export async function navFor(role: Role): Promise<{ title: string; groups: NavGroup[] }> {
   const t = await getTranslations();
   const full = await fullNavFor(role);
-  // Everyone can write to the AgriLink team; admins have the inbox in their own list.
+  // Everyone can write to the SaloneFarm team; admins have the inbox in their own list.
   if (role !== "SUPER_ADMIN") {
     full.items.push({ href: "/messages", label: t("nav.messages"), icon: <MessageCircleIcon /> });
   }
