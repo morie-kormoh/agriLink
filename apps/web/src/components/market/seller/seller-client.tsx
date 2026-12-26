@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@agrilink/ui/components/dialog";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
+import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { OtpInput } from "@agrilink/ui/components/otp-input";
 import { Textarea } from "@agrilink/ui/components/textarea";
 import { toast } from "@agrilink/ui/components/sonner";
@@ -41,10 +42,10 @@ import {
   saveProductAction,
   saveShopAction,
   sellerCancelAction,
+  setMainPhotoAction,
   setProductStatusAction,
 } from "@/app/actions/market";
-
-const selectCls = "border-input bg-card min-h-11 w-full rounded-lg border px-2";
+import { shrinkImage } from "@/lib/image";
 
 function FieldError({ errors, name }: { errors: Record<string, string[]>; name: string }) {
   const e = errors[name];
@@ -137,9 +138,8 @@ export function ShopForm({
       <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
         <div className="space-y-1.5">
           <Label htmlFor="sdist">{t("district")}</Label>
-          <select
+          <NativeSelect
             id="sdist"
-            className={selectCls}
             value={v.districtId}
             onChange={(e) => set("districtId", e.target.value)}
           >
@@ -148,7 +148,7 @@ export function ShopForm({
                 {d.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="saddr">{t("pickupAddress")}</Label>
@@ -257,6 +257,7 @@ export function ProductForm({
   const t = useTranslations("market.seller");
   const router = useRouter();
   const [v, setV] = useState(initial);
+  const [photos, setPhotos] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [pending, start] = useTransition();
   const set = <K extends keyof ProductValues>(k: K, val: ProductValues[K]) =>
@@ -290,7 +291,9 @@ export function ProductForm({
             toast.error(r.error);
             return;
           }
-          toast.success(t("saved"));
+          const failed = id ? null : await sendPhotos(r.data.id, photos, t("photoUnreadable"));
+          if (failed) toast.error(failed);
+          else toast.success(t("saved"));
           if (!id) router.push(`${basePath}/products/${r.data.id}`);
           else router.refresh();
         });
@@ -299,9 +302,8 @@ export function ProductForm({
       {!id && sellerKind === "AGRO_DEALER" && dealerItems.length ? (
         <div className="space-y-1.5">
           <Label htmlFor="pitem">{t("fromCatalogue")}</Label>
-          <select
+          <NativeSelect
             id="pitem"
-            className={selectCls}
             value={v.dealerItemId}
             onChange={(e) => {
               const item = dealerItems.find((i) => i.id === e.target.value);
@@ -330,15 +332,14 @@ export function ProductForm({
                 {i.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="pcat">{t("category")}</Label>
-          <select
+          <NativeSelect
             id="pcat"
-            className={selectCls}
             value={v.categoryId}
             onChange={(e) => set("categoryId", e.target.value)}
           >
@@ -351,7 +352,7 @@ export function ProductForm({
                 {c.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="ptitle">{t("title")}</Label>
@@ -363,9 +364,8 @@ export function ProductForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="pcrop">{t("crop")}</Label>
-            <select
+            <NativeSelect
               id="pcrop"
-              className={selectCls}
               value={v.cropId}
               onChange={(e) => set("cropId", e.target.value)}
             >
@@ -375,7 +375,7 @@ export function ProductForm({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {sellerKind === "COOPERATIVE" ? (
               <p className="text-slate text-xs">{t("cropHint")}</p>
             ) : null}
@@ -451,6 +451,7 @@ export function ProductForm({
           onChange={(e) => set("description", e.target.value)}
         />
       </div>
+      {id ? null : <NewPhotos files={photos} onChange={setPhotos} />}
       <Button type="submit" className="min-h-11" disabled={pending}>
         {pending ? <Loader2Icon className="animate-spin" /> : <SaveIcon />}
         {id ? t("save") : t("createDraft")}
@@ -459,19 +460,79 @@ export function ProductForm({
   );
 }
 
-/** Resize in the browser (max 1200px) and re-encode until it fits the 300 KB limit. */
-async function compress(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  for (const q of [0.82, 0.7, 0.6, 0.5, 0.4]) {
-    const url = canvas.toDataURL("image/jpeg", q);
-    if ((url.length * 3) / 4 < 290 * 1024) return url;
+/** Photos picked while the product is still being made; sent once it is saved. */
+function NewPhotos({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
+  const t = useTranslations("market.seller");
+  const input = useRef<HTMLInputElement>(null);
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const made = files.map((f) => URL.createObjectURL(f));
+    setUrls(made);
+    return () => made.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-ink text-sm font-semibold">{t("photos")}</legend>
+      <p className="text-slate text-sm">{t("photosHint")}</p>
+      {urls.length ? (
+        <ul className="grid grid-cols-4 gap-2 sm:max-w-md">
+          {urls.map((u, i) => (
+            <li key={u} className="relative">
+              <img
+                src={u}
+                alt={t("photoN", { n: i + 1 })}
+                className="aspect-square w-full rounded-lg border object-cover"
+              />
+              <Button
+                type="button"
+                size="icon"
+                variant="secondary"
+                className="absolute top-1 right-1 size-8"
+                aria-label={t("removePhoto", { n: i + 1 })}
+                onClick={() => onChange(files.filter((_, x) => x !== i))}
+              >
+                <XIcon />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={t("choosePhotos")}
+        onChange={(e) => {
+          const picked = [...(e.target.files ?? [])];
+          e.target.value = "";
+          onChange([...files, ...picked].slice(0, 4));
+        }}
+      />
+      {files.length < 4 ? (
+        <Button type="button" variant="outline" onClick={() => input.current?.click()}>
+          <ImagePlusIcon /> {t("addPhoto")}
+        </Button>
+      ) : null}
+    </fieldset>
+  );
+}
+
+/** Shrink and send photos one by one; stops with a message at the first that fails. */
+async function sendPhotos(id: string, files: File[], unreadable: string): Promise<string | null> {
+  for (const f of files) {
+    let url: string;
+    try {
+      url = await shrinkImage(f);
+    } catch {
+      return unreadable;
+    }
+    const r = await addPhotoAction(id, url);
+    if (!r.ok) return r.error;
   }
-  throw new Error("too large");
+  return null;
 }
 
 export function PhotoManager({
@@ -513,6 +574,28 @@ export function PhotoManager({
             >
               <Trash2Icon />
             </Button>
+            {i === 0 ? (
+              <span className="bg-ink absolute bottom-1.5 left-1.5 rounded-md px-2 py-0.5 text-xs font-semibold text-white">
+                {t("mainPhoto")}
+              </span>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="absolute bottom-1 left-1"
+                aria-label={t("makeMainN", { n: i + 1 })}
+                disabled={pending}
+                onClick={() =>
+                  start(async () => {
+                    const r = await setMainPhotoAction(id, i);
+                    if (!r.ok) toast.error(r.error);
+                    router.refresh();
+                  })
+                }
+              >
+                {t("makeMain")}
+              </Button>
+            )}
           </li>
         ))}
       </ul>
@@ -522,21 +605,18 @@ export function PhotoManager({
             ref={input}
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            capture="environment"
+            multiple
+            tabIndex={-1}
+            aria-label={t("choosePhotos")}
             className="sr-only"
             onChange={(e) => {
-              const file = e.target.files?.[0];
+              const files = [...(e.target.files ?? [])].slice(0, 4 - photoCount);
               e.target.value = "";
-              if (!file) return;
+              if (!files.length) return;
               start(async () => {
-                try {
-                  const url = await compress(file);
-                  const r = await addPhotoAction(id, url);
-                  if (!r.ok) toast.error(r.error);
-                  router.refresh();
-                } catch {
-                  toast.error(t("photoTooLarge"));
-                }
+                const failed = await sendPhotos(id, files, t("photoUnreadable"));
+                if (failed) toast.error(failed);
+                router.refresh();
               });
             }}
           />
@@ -641,9 +721,8 @@ export function StockFromBatchForm({
     >
       <div className="min-w-56 flex-1 space-y-1.5">
         <Label htmlFor={`b-${productId}`}>{t("batch")}</Label>
-        <select
+        <NativeSelect
           id={`b-${productId}`}
-          className={selectCls}
           value={batchId}
           onChange={(e) => setBatchId(e.target.value)}
         >
@@ -652,7 +731,7 @@ export function StockFromBatchForm({
               {t("batchOption", { ref: b.ref, kg: Number(b.availableKg).toLocaleString("en") })}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <div className="w-36 space-y-1.5">
         <Label htmlFor={`q-${productId}`}>{t("qtyIn", { unit })}</Label>
@@ -711,15 +790,14 @@ export function AdjustStockForm({
       {canRestock ? (
         <div className="w-40 space-y-1.5">
           <Label htmlFor={`t-${productId}`}>{t("change")}</Label>
-          <select
+          <NativeSelect
             id={`t-${productId}`}
-            className={selectCls}
             value={type}
             onChange={(e) => setType(e.target.value as "RESTOCK" | "ADJUST")}
           >
             <option value="RESTOCK">{t("restock")}</option>
             <option value="ADJUST">{t("remove")}</option>
-          </select>
+          </NativeSelect>
         </div>
       ) : null}
       <div className="w-28 space-y-1.5">

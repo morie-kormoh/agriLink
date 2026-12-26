@@ -3,8 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { ChevronLeftIcon } from "lucide-react";
 import { PageHeader, StatusBadge } from "@agrilink/ui/components/blocks";
 import { formatLe, formatSlPhone } from "@agrilink/validation";
-import { HideProductControl, SellerStatusControls } from "@/components/market/admin-client";
+import {
+  HideProductControl,
+  RemoveShopImageControl,
+  SellerStatusControls,
+} from "@/components/market/admin-client";
 import { OrderStatusBadge } from "@/components/market/order-status";
+import { ShopCover, ShopMark } from "@/components/market/shop-card";
 import { requirePortal } from "@/server/auth/actor";
 import { getSellerForAdmin } from "@/server/market/sellers";
 
@@ -40,6 +45,18 @@ export default async function AdminSellerPage({ params }: { params: Promise<{ id
             ? ` · ${s.org.agroDealer?.verified ? t("dealerVerified") : t("dealerNotVerified")}`
             : ""}
         </p>
+        {s.logoAt || s.coverAt ? (
+          <section className="bg-card overflow-hidden rounded-xl border">
+            <ShopCover shop={s} />
+            <div className="flex flex-wrap items-end gap-3 px-4 pb-4">
+              <ShopMark shop={s} className="ring-card relative -mt-8 size-18 text-2xl ring-4" />
+              <div className="flex flex-1 flex-wrap justify-end gap-2 pt-3">
+                {s.logoAt ? <RemoveShopImageControl id={s.id} kind="LOGO" /> : null}
+                {s.coverAt ? <RemoveShopImageControl id={s.id} kind="COVER" /> : null}
+              </div>
+            </div>
+          </section>
+        ) : null}
         <section className="bg-card relative overflow-x-auto rounded-xl border">
           <h2 className="border-b px-4 py-3 font-semibold">{t("products")}</h2>
           <table className="w-full text-sm">

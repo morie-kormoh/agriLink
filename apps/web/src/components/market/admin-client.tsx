@@ -3,11 +3,20 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { BanIcon, CheckIcon, EyeIcon, EyeOffIcon, Loader2Icon, XIcon } from "lucide-react";
+import {
+  BanIcon,
+  Trash2Icon,
+  CheckIcon,
+  EyeIcon,
+  EyeOffIcon,
+  Loader2Icon,
+  XIcon,
+} from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { toast } from "@agrilink/ui/components/sonner";
 import {
   adminCancelOrderAction,
+  adminRemoveShopImageAction,
   setProductHiddenAction,
   setSellerStatusAction,
 } from "@/app/actions/market";
@@ -60,6 +69,26 @@ export function SellerStatusControls({
         />
       ) : null}
     </div>
+  );
+}
+
+/** Take down a logo or cover that breaks the rules. */
+export function RemoveShopImageControl({ id, kind }: { id: string; kind: "LOGO" | "COVER" }) {
+  const t = useTranslations("market.admin");
+  return (
+    <ReasonDialog
+      trigger={
+        <Button size="sm" variant="outline">
+          <Trash2Icon /> {t(`remove_${kind}`)}
+        </Button>
+      }
+      title={t(`remove_${kind}_title`)}
+      body={t("removeImageBody")}
+      reasonLabel={t("reason")}
+      confirm={t("removeImage")}
+      done={t("imageRemoved")}
+      action={(reason) => adminRemoveShopImageAction(id, kind, reason)}
+    />
   );
 }
 

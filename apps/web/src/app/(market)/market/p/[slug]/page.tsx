@@ -146,7 +146,7 @@ export default async function ProductPage({ params }: Props) {
               aria-labelledby="seller-h"
             >
               <div className="flex items-center gap-3">
-                <ShopMark name={s.displayName} kind={s.kind} className="size-11 text-base" />
+                <ShopMark shop={s} className="size-11 text-base" />
                 <div className="min-w-0">
                   <h2 id="seller-h" className="text-ink truncate font-semibold">
                     <Link href={`/market/s/${s.slug}`} className="hover:underline">

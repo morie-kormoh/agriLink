@@ -3,17 +3,30 @@ import { useTranslations } from "next-intl";
 import { MapPinIcon, TruckIcon } from "lucide-react";
 import { cn } from "@agrilink/ui/lib/utils";
 
-/** The shop's first letters on its colour: co-ops green, agro-dealers indigo. */
-export function ShopMark({
-  name,
-  kind,
-  className,
-}: {
-  name: string;
+export interface ShopLook {
+  id: string;
+  displayName: string;
   kind: "COOPERATIVE" | "AGRO_DEALER";
-  className?: string;
-}) {
-  const letters = name
+  logoAt?: Date | null;
+  coverAt?: Date | null;
+}
+
+const imageUrl = (id: string, kind: "logo" | "cover", at: Date) =>
+  `/market/img/shop/${id}/${kind}?v=${at.getTime()}`;
+
+/** The shop's logo, or its first letters on its colour: co-ops green, agro-dealers indigo. */
+export function ShopMark({ shop: s, className }: { shop: ShopLook; className?: string }) {
+  const cls = cn("size-14 shrink-0 rounded-xl", className);
+  if (s.logoAt)
+    return (
+      <img
+        src={imageUrl(s.id, "logo", s.logoAt)}
+        alt=""
+        decoding="async"
+        className={cn("bg-card object-cover", cls)}
+      />
+    );
+  const letters = s.displayName
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0])
@@ -22,9 +35,9 @@ export function ShopMark({
   return (
     <span
       className={cn(
-        "font-display grid size-14 shrink-0 place-items-center rounded-xl text-xl font-bold text-white",
-        kind === "COOPERATIVE" ? "bg-primary" : "bg-indigo",
-        className,
+        "font-display grid place-items-center text-xl font-bold text-white",
+        s.kind === "COOPERATIVE" ? "bg-primary" : "bg-indigo",
+        cls,
       )}
       aria-hidden
     >
@@ -33,13 +46,29 @@ export function ShopMark({
   );
 }
 
+/** The shop's cover, or the gara pattern on its colour. */
+export function ShopCover({ shop: s }: { shop: ShopLook }) {
+  if (s.coverAt)
+    return (
+      <img
+        src={imageUrl(s.id, "cover", s.coverAt)}
+        alt=""
+        decoding="async"
+        className="bg-secondary aspect-[4/1] w-full object-cover"
+      />
+    );
+  return (
+    <div
+      className={cn("gara h-20 sm:h-28", s.kind === "COOPERATIVE" ? "bg-primary" : "bg-indigo")}
+    />
+  );
+}
+
 export function ShopCard({
   shop: s,
 }: {
-  shop: {
+  shop: ShopLook & {
     slug: string;
-    displayName: string;
-    kind: "COOPERATIVE" | "AGRO_DEALER";
     deliversTo: string[];
     district: { name: string };
     products: number;
@@ -51,7 +80,7 @@ export function ShopCard({
       href={`/market/s/${s.slug}`}
       className="bg-card hover:border-primary flex h-full items-center gap-4 rounded-xl border p-4 transition-colors"
     >
-      <ShopMark name={s.displayName} kind={s.kind} />
+      <ShopMark shop={s} />
       <span className="min-w-0 text-sm">
         <span className="text-ink block truncate text-base font-semibold">{s.displayName}</span>
         <span className="text-slate block">

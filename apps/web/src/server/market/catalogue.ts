@@ -200,6 +200,7 @@ async function listShops(take: number) {
       slug: true,
       displayName: true,
       kind: true,
+      logoAt: true,
       deliversTo: true,
       district: { select: { name: true } },
       _count: { select: { products: { where: visibleProduct } } },

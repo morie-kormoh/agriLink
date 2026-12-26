@@ -16,7 +16,7 @@ import { EmptyState } from "@agrilink/ui/components/blocks";
 import { formatSlPhone } from "@agrilink/validation";
 import { Crumbs } from "@/components/market/crumbs";
 import { ProductGrid } from "@/components/market/product-card";
-import { ShopMark } from "@/components/market/shop-card";
+import { ShopCover, ShopMark } from "@/components/market/shop-card";
 import { AppError } from "@/server/errors";
 import { getShop } from "@/server/market/catalogue";
 
@@ -58,19 +58,10 @@ export default async function ShopPage({ params, searchParams }: Props) {
     <>
       <Crumbs items={[{ label: shop.displayName }]} />
       <header className="bg-card mb-6 overflow-hidden rounded-2xl border">
-        <div
-          className={cn(
-            "gara h-20 sm:h-28",
-            shop.kind === "COOPERATIVE" ? "bg-primary" : "bg-indigo",
-          )}
-        />
+        <ShopCover shop={shop} />
         <div className="space-y-4 px-5 pb-5 sm:px-7 sm:pb-6">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-            <ShopMark
-              name={shop.displayName}
-              kind={shop.kind}
-              className="ring-card -mt-9 size-20 text-2xl ring-4"
-            />
+            <ShopMark shop={shop} className="ring-card relative -mt-9 size-20 text-2xl ring-4" />
             <div className="min-w-0 flex-1 basis-60 pt-3">
               <h1 className="font-display text-ink text-2xl leading-tight font-bold sm:text-3xl">
                 {shop.displayName}

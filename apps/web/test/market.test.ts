@@ -17,11 +17,21 @@ import {
   simulatePayment,
 } from "@/server/market/orders";
 import {
+  addProductPhoto,
   adminListProducts,
   createProduct,
+  getPhoto,
+  removeProductPhoto,
+  setMainPhoto,
   setProductHidden,
   setProductStatus,
 } from "@/server/market/products";
+import {
+  adminRemoveShopImage,
+  getShopImage,
+  removeShopImage,
+  setShopImage,
+} from "@/server/market/images";
 import { saveShop, setSellerStatus } from "@/server/market/sellers";
 import { addStockFromBatch, adjustStock, availableKgFromBatch } from "@/server/market/stock";
 import { approveBatch, submitBatch } from "@/server/trade/batches";
@@ -494,5 +504,62 @@ describe("AgriLink Market — back in stock, resale, address, admin (module 14)"
     expect(await count({ sellerId: dealer.shop.id, from: today, to: today })).toBe(1);
     expect(await count({ to: yesterday })).toBe(0);
     expect(await count({ sellerId: "someone-else" })).toBe(0);
+  });
+});
+
+describe("pictures", () => {
+  /** A tiny "JPEG": the right first bytes, then a mark to tell pictures apart. */
+  const jpeg = (mark: number) =>
+    `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, mark]).toString("base64")}`;
+  const mark = (p: { data: Uint8Array } | null) => p?.data[3];
+
+  it("sets, replaces and removes a shop's logo and cover", async () => {
+    const { shop, coopAdmin, staff } = await coopWithRice();
+    await setShopImage(coopAdmin, "LOGO", jpeg(1));
+    await setShopImage(coopAdmin, "LOGO", jpeg(2));
+    await setShopImage(coopAdmin, "COVER", jpeg(3));
+    expect(mark(await getShopImage(shop.id, "LOGO"))).toBe(2);
+    expect(mark(await getShopImage(shop.id, "COVER"))).toBe(3);
+
+    // Only the shop's own admin can change them.
+    const dealer = await dealerShop();
+    await expect(setShopImage(staff, "LOGO", jpeg(4))).rejects.toThrow();
+    await setShopImage(dealer.actor, "LOGO", jpeg(5));
+    expect(mark(await getShopImage(shop.id, "LOGO"))).toBe(2);
+
+    // Editing the shop's details keeps the pictures.
+    await saveShop(coopAdmin, shopInput("New name"));
+    await removeShopImage(coopAdmin, "LOGO");
+    const after = await prisma.marketSeller.findUniqueOrThrow({ where: { id: shop.id } });
+    expect(after.logoAt).toBeNull();
+    expect(after.coverAt).not.toBeNull();
+    expect(await getShopImage(shop.id, "LOGO")).toBeNull();
+
+    await expect(adminRemoveShopImage(coopAdmin, shop.id, "COVER", "no")).rejects.toThrow();
+    await adminRemoveShopImage(admin, shop.id, "COVER", "Not your shop");
+    expect(await getShopImage(shop.id, "COVER")).toBeNull();
+  });
+
+  it("refuses files that are not pictures or are too large", async () => {
+    const { actor } = await dealerShop();
+    const png = (b: Buffer) => `data:image/png;base64,${b.toString("base64")}`;
+    await expect(setShopImage(actor, "LOGO", png(Buffer.from("<script>")))).rejects.toThrow(/JPEG/);
+    await expect(setShopImage(actor, "LOGO", "data:image/svg+xml;base64,PHN2Zz4=")).rejects.toThrow(
+      /JPEG/,
+    );
+    const big = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(301 * 1024)]);
+    await expect(setShopImage(actor, "COVER", png(big))).rejects.toThrow(/too large/);
+  });
+
+  it("puts a chosen product photo first", async () => {
+    const { actor, product } = await dealerShop();
+    for (const n of [1, 2, 3]) await addProductPhoto(actor, product.id, jpeg(n));
+    await setMainPhoto(actor, product.id, 2);
+    const order = async () =>
+      Promise.all([0, 1, 2].map(async (i) => mark(await getPhoto(product.id, i))));
+    expect(await order()).toEqual([3, 2, 1]);
+    await setMainPhoto(actor, product.id, 9);
+    await removeProductPhoto(actor, product.id, 0);
+    expect(await order()).toEqual([2, 1, undefined]);
   });
 });
