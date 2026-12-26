@@ -44,8 +44,8 @@ export function computePurchaseAmounts(
 // ---------------------------------------------------------------------------
 
 /**
- * Co-ops search their own members (name, phone, AgriLink ID).
- * Buyers can only find a farmer by an exact AgriLink ID or phone number — they never browse the registry.
+ * Co-ops search their own members (name, phone, SaloneFarm ID).
+ * Buyers can only find a farmer by an exact SaloneFarm ID or phone number — they never browse the registry.
  */
 export async function findFarmersForPurchase(actor: Actor, q: string) {
   if (!can(actor, "purchase.create")) throw forbidden();

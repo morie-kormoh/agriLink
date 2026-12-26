@@ -390,7 +390,7 @@ const ENDPOINTS: Endpoint[] = [
     tag: "Payments",
     summary: "Pay-in status (re-checked with TenkiPay)",
   },
-  // AgriLink Market (module 14)
+  // SaloneFarm Market (module 14)
   {
     method: "get",
     path: "/market/categories",
@@ -621,7 +621,7 @@ const ENDPOINTS: Endpoint[] = [
     method: "post",
     path: "/consents",
     tag: "Passport",
-    summary: "Ask a farmer (AgriLink ID or phone) for consent",
+    summary: "Ask a farmer (SaloneFarm ID or phone) for consent",
     body: requestConsentSchema,
     status: 201,
     roles: "LENDER_ADMIN, LENDER_OFFICER",
@@ -912,10 +912,10 @@ export function buildOpenApi(serverUrl: string) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "AgriLink Salone API",
+      title: "SaloneFarm API",
       version: "1.0.0",
       description:
-        "API for the AgriLink mobile app, USSD service and partners. Sign in with POST /auth/otp/request then /auth/otp/verify, " +
+        "API for the SaloneFarm mobile app, USSD service and partners. Sign in with POST /auth/otp/request then /auth/otp/verify, " +
         "send `Authorization: Bearer <accessToken>` (valid 15 minutes) and refresh with /auth/refresh. " +
         "If you belong to several workspaces, choose one with POST /me/context (otherwise 409 CONTEXT_REQUIRED). " +
         "Money is a string in Leones with 2 decimals. Send a `clientRef` UUID when creating farmers or purchases offline.",

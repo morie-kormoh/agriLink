@@ -100,7 +100,7 @@ async function usableVoucher(dealer: { id: string; verified: boolean }, rawCode:
   if (!dealer.verified)
     throw new AppError(
       "FORBIDDEN",
-      "Your shop must be verified by AgriLink before redeeming vouchers.",
+      "Your shop must be verified by SaloneFarm before redeeming vouchers.",
       "dealer.errors.notVerified",
     );
   if (!isValidVoucherCode(rawCode))
@@ -304,7 +304,7 @@ export async function redeemVoucher(actor: Actor, input: RedeemVoucherInput) {
       amountLe: amount.toFixed(2),
       idempotencyKey: `redemption:${r.id}`,
       split: { type: "DEALER_SETTLEMENT", targetType: "DEALER", targetId: dealer.id },
-      narration: `AgriLink voucher ${r.ref}`,
+      narration: `SaloneFarm voucher ${r.ref}`,
       context: { redemptionId: r.id, loanId: v.loanId },
       approvedById: actor.userId,
     });

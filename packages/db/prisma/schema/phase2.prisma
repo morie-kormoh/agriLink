@@ -1,4 +1,4 @@
-// Module 12 — Insurance & crowdfunding. AgriLink distributes and services only: a licensed insurer carries
+// Module 12 — Insurance & crowdfunding. SaloneFarm distributes and services only: a licensed insurer carries
 // the risk, and a licensed crowdfunding partner holds the backers' money.
 
 enum InsuranceType {
@@ -57,7 +57,7 @@ enum PledgeStatus {
 model PartnerProfile {
   orgId             String               @id
   org               Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  /// Nothing can go live without a licence that AgriLink has checked
+  /// Nothing can go live without a licence that SaloneFarm has checked
   licenceNo         String?
   licenceVerifiedAt DateTime?
   fundingProvider   MobileMoneyProvider?

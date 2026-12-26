@@ -69,9 +69,9 @@ To move real money through Orange Money, Africell Money and Qcell Money via Tenk
    afterwards or stored keys can't be read). Run `pnpm --filter @agrilink/db exec prisma migrate deploy`.
 2. Each co-op, buyer or lender admin opens **Settings → Payments** and pastes their TenkiPay keys.
    `pk_test_`/`sk_test_` = sandbox; `pk_live_`/`sk_live_` = live (accepted only when `DEMO_MODE` is not `true`).
-   AgriLink checks the keys with a balance call and shows the result.
+   SaloneFarm checks the keys with a balance call and shows the result.
 3. Copy the **Webhook URL** shown there (`https://<project>.vercel.app/api/webhooks/tenkipay/<id>`) into the
-   TenkiPay dashboard, and paste TenkiPay's webhook secret (`whsec_…`) into AgriLink. Without it, payments
+   TenkiPay dashboard, and paste TenkiPay's webhook secret (`whsec_…`) into SaloneFarm. Without it, payments
    only update through the daily reconciliation.
 4. Before going live: test a full batch in sandbox, confirm fees on the approval screen, top up the TenkiPay
    balance, then replace the keys with live ones.
@@ -79,7 +79,7 @@ To move real money through Orange Money, Africell Money and Qcell Money via Tenk
 ## 4. Try it
 
 Open `/login`, click **Reset demo**, then use the one-click personas (or any demo number with code `123456`).
-Open `/simulator` to use AgriLink like a farmer with a simple phone (Aminata Sesay, PIN 2580).
+Open `/simulator` to use SaloneFarm like a farmer with a simple phone (Aminata Sesay, PIN 2580).
 Follow `docs/mvp/demo-script.md`; the **SMS** button bottom-right shows what each person received.
 API docs: `https://<project>.vercel.app/api/v1/docs`.
 

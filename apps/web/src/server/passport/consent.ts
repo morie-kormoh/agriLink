@@ -23,14 +23,14 @@ import { notify } from "../notify/service";
 
 export const REQUEST_TTL_DAYS = 30;
 const SCOPE_TEXT: Record<ConsentScope, { en: string; kri: string }> = {
-  PASSPORT_SUMMARY: { en: "your AgriLink score", kri: "yu AgriLink skɔ" },
+  PASSPORT_SUMMARY: { en: "your SaloneFarm score", kri: "yu SaloneFarm skɔ" },
   PASSPORT_DETAILED: {
-    en: "your AgriLink passport (score, sales, savings and repayments)",
-    kri: "yu AgriLink paspɔt (skɔ, sɛl, sev ɛn pe-bak)",
+    en: "your SaloneFarm passport (score, sales, savings and repayments)",
+    kri: "yu SaloneFarm paspɔt (skɔ, sɛl, sev ɛn pe-bak)",
   },
   RECORDS_FULL: {
-    en: "your AgriLink passport and all your farm records",
-    kri: "yu AgriLink paspɔt ɛn ɔl yu fam rɛkɔd",
+    en: "your SaloneFarm passport and all your farm records",
+    kri: "yu SaloneFarm paspɔt ɛn ɔl yu fam rɛkɔd",
   },
 };
 
@@ -44,7 +44,7 @@ async function nextRef(tx: Tx) {
   return `CON-${String(await nextSequenceValue(tx, "consent")).padStart(6, "0")}`;
 }
 
-/** A lender asks a farmer for consent. The farmer is found by AgriLink ID or exact phone only. */
+/** A lender asks a farmer for consent. The farmer is found by SaloneFarm ID or exact phone only. */
 export async function requestConsent(actor: Actor, input: RequestConsentInput) {
   if (!can(actor, "consent.request")) throw forbidden();
   const orgId = lenderOrgId(actor);
@@ -53,7 +53,7 @@ export async function requestConsent(actor: Actor, input: RequestConsentInput) {
   if (!farmer || farmer.status !== "ACTIVE")
     throw new AppError(
       "NOT_FOUND",
-      "No farmer found with that AgriLink ID or phone. For shared phones use the AgriLink ID.",
+      "No farmer found with that SaloneFarm ID or phone. For shared phones use the SaloneFarm ID.",
     );
   const existing = await prisma.consentRequest.findFirst({
     where: {

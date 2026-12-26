@@ -1,6 +1,6 @@
-# AgriLink Salone — Implementation Modules
+# SaloneFarm — Implementation Modules
 
-This folder breaks the AgriLink Salone platform (see `../../AgriLink_Salone_Concept_Note.md`) into **15 implementation modules**. Each module file follows the same template so it can be picked up as a work package:
+This folder breaks the SaloneFarm platform (see `../../AgriPay_Salone_Concept_Note.md`) into **15 implementation modules**. Each module file follows the same template so it can be picked up as a work package:
 
 1. Purpose
 2. Scope (in / out)
@@ -32,7 +32,7 @@ This folder breaks the AgriLink Salone platform (see `../../AgriLink_Salone_Conc
 | 11  | Programme & Analytics Dashboards          | `11-programme-analytics.md`        | MVP (basic) → Pilot |
 | 12  | Insurance & Crowdfunding Integrations     | `12-insurance-crowdfunding.md`     | Phase 2             |
 | 13  | Admin, Audit & Compliance                 | `13-admin-audit-compliance.md`     | MVP (core)          |
-| 14  | AgriLink Market (marketplace)             | `14-marketplace.md`                | Pilot               |
+| 14  | SaloneFarm Market (marketplace)           | `14-marketplace.md`                | Pilot               |
 
 ## Dependency graph
 

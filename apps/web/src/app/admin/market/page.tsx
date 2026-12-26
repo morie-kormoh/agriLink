@@ -7,7 +7,7 @@ import { requirePortal } from "@/server/auth/actor";
 import { adminListOrders } from "@/server/market/orders";
 import { listSellersForAdmin } from "@/server/market/sellers";
 
-/** AgriLink Market admin: approve shops, see flagged orders. */
+/** SaloneFarm Market admin: approve shops, see flagged orders. */
 export default async function AdminMarketPage() {
   const { actor } = await requirePortal("/admin");
   const t = await getTranslations("market.admin");

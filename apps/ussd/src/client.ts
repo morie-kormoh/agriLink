@@ -24,7 +24,7 @@ export function httpClient(baseUrl: string, token: string): AgriLinkClient {
       signal: AbortSignal.timeout(8_000),
     });
     // The body may repeat what was sent, so only the status goes into the error.
-    if (!res.ok) throw new Error(`AgriLink API ${path} answered ${res.status}`);
+    if (!res.ok) throw new Error(`SaloneFarm API ${path} answered ${res.status}`);
     return (await res.json()) as Record<string, unknown>;
   }
   return {

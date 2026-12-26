@@ -17,7 +17,7 @@ const optional = (max: number) =>
 const id = z.string().min(1).max(64);
 const day = z.coerce.date();
 
-/** Set by AgriLink (SUPER_ADMIN) after checking the licence. */
+/** Set by SaloneFarm (SUPER_ADMIN) after checking the licence. */
 export const partnerProfileSchema = z.object({
   licenceNo: optional(60),
   licenceChecked: z.boolean().default(false),

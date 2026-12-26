@@ -51,7 +51,7 @@ import {
   resetDb,
 } from "./helpers";
 
-/** Module 14: AgriLink Market — shops, stock from batches, cart, checkout, payment, hand-over. */
+/** Module 14: SaloneFarm Market — shops, stock from batches, cart, checkout, payment, hand-over. */
 let ref: Ref;
 let admin: Actor;
 beforeAll(async () => {
@@ -151,7 +151,7 @@ async function dealerShop() {
 
 const key = () => `test-${crypto.randomUUID()}`;
 
-describe("AgriLink Market (module 14)", () => {
+describe("SaloneFarm Market (module 14)", () => {
   it("co-op stock comes only from paid batches, never more than was bought", async () => {
     const { staff, product, batchId } = await coopWithRice();
     expect(
@@ -392,7 +392,7 @@ describe("AgriLink Market (module 14)", () => {
   });
 });
 
-describe("AgriLink Market — back in stock, resale, address, admin (module 14)", () => {
+describe("SaloneFarm Market — back in stock, resale, address, admin (module 14)", () => {
   it("tells people once when a sold-out product is back", async () => {
     const dealer = await dealerShop();
     const buyer = await customer();

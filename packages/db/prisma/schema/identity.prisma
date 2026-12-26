@@ -14,7 +14,7 @@ enum Role {
   SUPER_ADMIN
   INSURER // licensed insurer (module 12)
   FUNDING_PARTNER // licensed crowdfunding partner (module 12)
-  CUSTOMER // AgriLink Market shopper, no organisation (module 14)
+  CUSTOMER // SaloneFarm Market shopper, no organisation (module 14)
 }
 
 enum OrgType {

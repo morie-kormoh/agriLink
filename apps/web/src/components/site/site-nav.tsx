@@ -67,7 +67,7 @@ export function SiteMenu({
       </SheetTrigger>
       <SheetContent aria-describedby={undefined}>
         <SheetHeader className="border-b">
-          <SheetTitle>AgriLink</SheetTitle>
+          <SheetTitle>SaloneFarm</SheetTitle>
         </SheetHeader>
         <nav aria-label={label} className="flex flex-col gap-1 px-3">
           {items.map((i) => (

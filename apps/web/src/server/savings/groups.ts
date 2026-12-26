@@ -24,7 +24,7 @@ import { notify } from "../notify/service";
 
 /**
  * Group savings (VSLA / Osusu) — module 06. The group's cash stays with the group (or its mobile money
- * account); AgriLink keeps the books: members, contributions per period, rotating payouts and statements.
+ * account); SaloneFarm keeps the books: members, contributions per period, rotating payouts and statements.
  */
 
 async function loadGroup(id: string) {

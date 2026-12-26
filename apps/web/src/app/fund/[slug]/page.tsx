@@ -12,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const c = await publicCampaign((await params).slug);
-  return { title: c?.title ?? "AgriLink" };
+  return { title: c?.title ?? "SaloneFarm" };
 }
 
 /** One campaign for the public: who, what for, what can go wrong, and what became of the money. */

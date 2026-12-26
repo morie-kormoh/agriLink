@@ -1,4 +1,4 @@
-// Shared ESLint flat config for all AgriLink packages.
+// Shared ESLint flat config for all SaloneFarm packages.
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";

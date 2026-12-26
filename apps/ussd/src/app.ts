@@ -75,7 +75,7 @@ export function buildApp(deps: AppDeps) {
       } catch (err) {
         // For example Redis is down
         req.log.error({ err }, "ussd");
-        text = "END AgriLink has a problem now. Please dial again in a few minutes.";
+        text = "END SaloneFarm has a problem now. Please dial again in a few minutes.";
       }
     }
     const out = adapter.reply(text);

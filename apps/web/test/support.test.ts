@@ -45,7 +45,7 @@ const away = (id: string) =>
 const bells = (userId: string, templateKey: string) =>
   prisma.notification.count({ where: { userId, templateKey, channel: "IN_APP" } });
 
-describe("messages to the AgriLink team", () => {
+describe("messages to the SaloneFarm team", () => {
   it("keeps one conversation per account, also when first messages arrive together", async () => {
     const me = { userId: coop.userId };
     await Promise.all(Array.from({ length: 8 }, (_, i) => sendToAdmin(me, { body: `${i}` }, IP)));

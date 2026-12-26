@@ -85,7 +85,7 @@ function Many({
 }
 
 // ---------------------------------------------------------------------------
-// Insurance product (AgriLink admin)
+// Insurance product (SaloneFarm admin)
 // ---------------------------------------------------------------------------
 
 export interface InsuranceProductValue {
@@ -425,7 +425,7 @@ export function ProductSwitch({
 }
 
 // ---------------------------------------------------------------------------
-// Partner details and licence (AgriLink admin)
+// Partner details and licence (SaloneFarm admin)
 // ---------------------------------------------------------------------------
 
 export function PartnerForm({

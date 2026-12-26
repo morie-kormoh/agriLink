@@ -16,7 +16,7 @@ export function csvResponse(name: string, header: string[], rows: unknown[][]) {
     {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="agrilink-${name}-${day}.csv"`,
+        "Content-Disposition": `attachment; filename="salonefarm-${name}-${day}.csv"`,
       },
     },
   );

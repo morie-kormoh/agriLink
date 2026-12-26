@@ -136,7 +136,7 @@ describe("TenkiPay adapter (stubbed HTTP)", () => {
     from: "TP-COOP",
     to: "+23276123456",
     amountLe: "3320",
-    narration: "AgriLink PUR-1 Rice",
+    narration: "SaloneFarm PUR-1 Rice",
     network: "ORANGE_MONEY" as const,
   };
 

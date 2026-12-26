@@ -1,5 +1,5 @@
 /**
- * What the USSD menus need from AgriLink (module 09). The menus hold no business rules: every value
+ * What the USSD menus need from SaloneFarm (module 09). The menus hold no business rules: every value
  * and every action comes from here. apps/ussd calls it over HTTP, the browser simulator directly.
  * Money is a string in Leones, dates are ISO strings.
  */

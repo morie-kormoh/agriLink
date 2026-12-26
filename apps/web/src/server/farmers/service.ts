@@ -423,7 +423,7 @@ export async function addWallet(
     where: { provider_msisdn: { provider: data.provider, msisdn: data.msisdn } },
   });
   if (taken)
-    throw new AppError("CONFLICT", "This mobile money number is already registered on AgriLink.");
+    throw new AppError("CONFLICT", "This mobile money number is already registered on SaloneFarm.");
   return prisma.$transaction(async (tx) => {
     const count = await tx.wallet.count({ where: { farmerId } });
     const isPrimary = data.isPrimary || count === 0;

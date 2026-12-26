@@ -384,7 +384,7 @@ async function build(tx: Tx, now: Date) {
         data: {
           lenderOrgId: o.id,
           name: "Tree crop & vegetable input loan",
-          description: "Seed, fertiliser and tools, repaid from sales through AgriLink.",
+          description: "Seed, fertiliser and tools, repaid from sales through SaloneFarm.",
           purpose: "INPUTS",
           districtIds: ["KEN", "BOD", "KOI"].map((c) => district(c).id),
           minAmountLe: 300,
@@ -905,7 +905,7 @@ async function build(tx: Tx, now: Date) {
       raisedLe: status === "UNFUNDED" ? 0 : raised,
       expectedReturnPct: pick([3, 4, 5]),
       riskDisclosure:
-        "You can lose some or all of your money. The harvest can fail and farmers may then be unable to repay. Nobody guarantees repayment: not AgriLink, not the co-op, not the lender. You can't take your money out early.",
+        "You can lose some or all of your money. The harvest can fail and farmers may then be unable to repay. Nobody guarantees repayment: not SaloneFarm, not the co-op, not the lender. You can't take your money out early.",
       status,
       partnerApprovedAt: approved,
       lenderApprovedAt: approved,
@@ -1230,7 +1230,7 @@ async function build(tx: Tx, now: Date) {
         key: `demo-history:release:${id}:${at.getTime()}`,
         source,
         context: { savingsAccountId: id, feeLe: fee.toFixed(2), early },
-        narration: "AgriLink savings",
+        narration: "SaloneFarm savings",
         splits: [
           {
             type: "FARMER_WALLET",
@@ -1374,7 +1374,7 @@ async function build(tx: Tx, now: Date) {
             row.declineReason = pick([
               "Farm records are not complete yet",
               "Another loan is still open",
-              "Too few sales through AgriLink",
+              "Too few sales through SaloneFarm",
             ]);
             return;
           }
@@ -1455,7 +1455,7 @@ async function build(tx: Tx, now: Date) {
             key: `redemption:${redemption}`,
             by: dealer.user,
             context: { redemptionId: redemption, loanId: id },
-            narration: "AgriLink voucher",
+            narration: "SaloneFarm voucher",
             splits: [
               {
                 type: "DEALER_SETTLEMENT",
@@ -1695,7 +1695,7 @@ async function build(tx: Tx, now: Date) {
             purchaseId: id,
             explanation: wf,
             failed,
-            narration: `AgriLink ${crops.get(crop)!.name}`,
+            narration: `SaloneFarm ${crops.get(crop)!.name}`,
             splits: wf.splits.map((s) => {
               const base = {
                 type: s.type,
@@ -1959,7 +1959,7 @@ async function build(tx: Tx, now: Date) {
             at,
             key: `claim:${claimId}`,
             context: { claimId },
-            narration: "AgriLink insurance",
+            narration: "SaloneFarm insurance",
             splits: [
               {
                 type: "FARMER_WALLET",

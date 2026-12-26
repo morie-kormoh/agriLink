@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { normalizeSlPhone } from "./phone";
 
-/** Texts of the public pages, and messages to the AgriLink team. */
+/** Texts of the public pages, and messages to the SaloneFarm team. */
 export const FAQ_CATEGORIES = [
   "GENERAL",
   "FARMERS",

@@ -158,9 +158,9 @@ describe("module 10 — language, codes and the bell", () => {
       template: "farmer.welcome",
       vars: { name: "Aminata", id: "AP-BOM-000001" },
     });
-    expect(smsOutbox()[0]!.body).toContain("Welkom na AgriLink, Aminata");
+    expect(smsOutbox()[0]!.body).toContain("Welkom na SaloneFarm, Aminata");
     const inbox = await listMyNotifications(user.id);
-    expect(inbox.items[0]!.body).toContain("Wɛlkɔm na AgriLink, Aminata");
+    expect(inbox.items[0]!.body).toContain("Wɛlkɔm na SaloneFarm, Aminata");
     expect(inbox.unread).toBe(1);
     const other = await prisma.user.create({ data: { phone: nextPhone() } });
     expect(await markRead(other.id, inbox.items[0]!.id)).toEqual({ updated: 0 });
@@ -195,6 +195,6 @@ describe("module 10 — language, codes and the bell", () => {
     expect(smsOutbox().at(-1)!.body).toBe("Kushe Aminata! ID AP-BOM-000001");
     await saveTemplate(actor, { key, locale: "en", body: null });
     await notify({ phone: nextPhone(), template: key, vars });
-    expect(smsOutbox().at(-1)!.body).toContain("Welcome to AgriLink, Aminata");
+    expect(smsOutbox().at(-1)!.body).toContain("Welcome to SaloneFarm, Aminata");
   });
 });

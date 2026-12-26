@@ -1,4 +1,4 @@
-// Public site text that admins edit, and messages between people and the AgriLink team
+// Public site text that admins edit, and messages between people and the SaloneFarm team
 
 /// The About page and the contact details. No row = the built-in text (About) or nothing (contact).
 model SiteContent {
@@ -66,7 +66,7 @@ model SupportMessage {
   threadId  String
   thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
   fromAdmin Boolean
-  /// The admin who answered; the person sees "AgriLink"
+  /// The admin who answered; the person sees "SaloneFarm"
   authorId  String?
   body      String
   createdAt DateTime      @default(now())

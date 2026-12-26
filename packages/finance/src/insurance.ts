@@ -129,7 +129,7 @@ export function coverDisclosure(c: CoverTerms, locale: "en" | "kri" = "en") {
         `Kɔva: ${date(c.coverFrom)} to ${date(c.coverTo)}, na ${c.districtName}.`,
         `I de pe fɔ ${rain ? "di ren we fɔdɔm insay wan mɔnt" : "di avɛst"} na yu distrikt: ${steps}.`,
         `Nɔbɔdi nɔ go kam luk yu fam. If yu fam pwɛl bɔt di distrikt nɔmba ɔrayt, i nɔ go pe.`,
-        `Wi go gi di inshɔrans kɔmpni yu nem, AgriLink ID ɛn distrikt.`,
+        `Wi go gi di inshɔrans kɔmpni yu nem, SaloneFarm ID ɛn distrikt.`,
       ]
     : [
         `${c.insurerName}: ${c.productName}`,
@@ -140,7 +140,7 @@ export function coverDisclosure(c: CoverTerms, locale: "en" | "kri" = "en") {
         `Cover: ${date(c.coverFrom)} to ${date(c.coverTo)}, in ${c.districtName}.`,
         `It pays by the ${rain ? "rain measured in a month" : "harvest measured"} for your whole district: ${steps}.`,
         `Nobody inspects your farm. If your farm does badly but the district number is fine, it does not pay.`,
-        `We give the insurer your name, AgriLink ID and district.`,
+        `We give the insurer your name, SaloneFarm ID and district.`,
       ];
   return {
     premiumLe: new Decimal(c.premiumLe).toFixed(2),

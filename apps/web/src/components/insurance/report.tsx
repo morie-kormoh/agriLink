@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import { insuranceReport } from "@/server/insurance/products";
 import { claimTone } from "./tones";
 
-/** Numbers, payouts and readings: for an insurer its own, for AgriLink all of them. */
+/** Numbers, payouts and readings: for an insurer its own, for SaloneFarm all of them. */
 export async function InsuranceReport({ actor }: { actor: Actor }) {
   const t = await getTranslations("insurance");
   const r = await insuranceReport(actor);

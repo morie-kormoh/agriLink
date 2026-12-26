@@ -201,7 +201,7 @@ export async function resetDemo(by: Actor | null) {
   if (paymentMode() === "tenkipay")
     await ensurePlatformSandboxAccount(manager.orgId!, manager.userId);
   await approveBatch(manager, r.purchase.batchId);
-  // AgriLink Market: the co-op shop sells rice from this very batch (module 14).
+  // SaloneFarm Market: the co-op shop sells rice from this very batch (module 14).
   await resetMarketDemo({ staff, manager, batchId: r.purchase.batchId }).catch((e) =>
     console.error("[demo] market reset failed:", (e as Error).message),
   );

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { SproutIcon, UserRoundIcon } from "lucide-react";
 
-/** Printable AgriLink Farmer ID card. */
+/** Printable SaloneFarm Farmer ID card. */
 export async function FarmerIdCard({
   agrilinkId,
   fullName,

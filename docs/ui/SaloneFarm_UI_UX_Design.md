@@ -1,4 +1,4 @@
-# AgriLink Salone — UI/UX design
+# SaloneFarm — UI/UX design
 
 Design system and screen designs for `apps/web`: the public site, the farmer, co-op, lender and agro-dealer portals, and the platform admin console. Built on the existing stack: Tailwind v4 tokens in `packages/ui/src/styles/globals.css`, shadcn/ui on Radix, Lucide icons.
 
@@ -39,7 +39,7 @@ Two rules follow from this table:
 
 ## 2. Design direction: "Gara & Paddy"
 
-AgriLink should look like it comes from Sierra Leone, not from a template. The direction draws on two things every user knows:
+SaloneFarm should look like it comes from Sierra Leone, not from a template. The direction draws on two things every user knows:
 
 - **Gara cloth.** The indigo tie-dye cloth made in Makeni and Kenema gives the deep indigo brand colour and a soft circular "resist-dye" motif, used rarely.
 - **Paddy and harvest.** Rice paddy green means money arriving and success; harvest gold means savings and value kept.
@@ -48,7 +48,7 @@ The result is bold and colourful where money moves, and calm everywhere else.
 
 ### The one memorable thing: the Split Ribbon
 
-Every payment in AgriLink is split: loan first, then savings, then co-op dues, then the farmer. The **Split Ribbon** is a single horizontal bar that shows that split in colour, with the farmer's share always last and always largest on screen. It appears on the landing page hero, payment receipts, the approval screen, the farmer's home and the admin payment pages. It is the visual identity of the product, so it is the only place the full palette appears together.
+Every payment in SaloneFarm is split: loan first, then savings, then co-op dues, then the farmer. The **Split Ribbon** is a single horizontal bar that shows that split in colour, with the farmer's share always last and always largest on screen. It appears on the landing page hero, payment receipts, the approval screen, the farmer's home and the admin payment pages. It is the visual identity of the product, so it is the only place the full palette appears together.
 
 ```
  Le 4,000 sale
@@ -123,11 +123,11 @@ New tokens to add: `--split-loan`, `--split-savings`, `--split-dues`, `--split-i
 
 ### 3.2 Typography
 
-| Role                                               | Typeface                                       | Why                                                                                                            |
-| -------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Headlines, big money figures, landing page         | **Bricolage Grotesque** (variable, 600–800)    | Warm, a little irregular like hand-dyed cloth; strong at large sizes                                           |
-| All interface text: body, labels, tables, forms    | **Atkinson Hyperlegible Next** (400, 600, 700) | Designed for legibility: 1, l and I, and 0 and O are distinct. That matters for amounts, phone numbers and IDs |
-| Voucher codes, AgriLink IDs, transaction refs only | **Atkinson Hyperlegible Mono**                 | Fixed width so a code read aloud matches what is printed                                                       |
+| Role                                                 | Typeface                                       | Why                                                                                                            |
+| ---------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Headlines, big money figures, landing page           | **Bricolage Grotesque** (variable, 600–800)    | Warm, a little irregular like hand-dyed cloth; strong at large sizes                                           |
+| All interface text: body, labels, tables, forms      | **Atkinson Hyperlegible Next** (400, 600, 700) | Designed for legibility: 1, l and I, and 0 and O are distinct. That matters for amounts, phone numbers and IDs |
+| Voucher codes, SaloneFarm IDs, transaction refs only | **Atkinson Hyperlegible Mono**                 | Fixed width so a code read aloud matches what is printed                                                       |
 
 Numbers always use tabular figures (`font-variant-numeric: tabular-nums`) so columns of Leones line up.
 
@@ -261,7 +261,7 @@ Fully rounded, icon plus word, never colour alone:
 
 ### 4.7 SMS bubble
 
-How an SMS is shown on screen (demo phone panel, farmer message history): a chat bubble on a phone-shaped panel with the sender "AgriLink" and the time. Codes inside the message are set in Atkinson Mono and bold.
+How an SMS is shown on screen (demo phone panel, farmer message history): a chat bubble on a phone-shaped panel with the sender "SaloneFarm" and the time. Codes inside the message are set in Atkinson Mono and bold.
 
 ### 4.8 Other shared components
 
@@ -282,7 +282,7 @@ How an SMS is shown on screen (demo phone panel, farmer message history): a chat
 
 ```
  ┌──────────────────────────────┐
- │ ☰  AgriLink        EN/KRI  🔔 │  top bar, white, 56px
+ │ ☰  SaloneFarm        EN/KRI  🔔 │  top bar, white, 56px
  ├──────────────────────────────┤
  │                              │
  │   page content, one column   │  16px padding
@@ -301,7 +301,7 @@ How an SMS is shown on screen (demo phone panel, farmer message history): a chat
 
 ```
  ┌────────────┬─────────────────────────────────────────────────┐
- │ AgriLink    │  Page title                    [Filters] [Action]│
+ │ SaloneFarm    │  Page title                    [Filters] [Action]│
  │ ────────── │  ─────────────────────────────────────────────── │
  │ Portfolio  │  stat strip:  1,240 │ Le 1.2m │ 4.1% │ 96%      │
  │ Applications│ ─────────────────────────────────────────────── │
@@ -338,14 +338,14 @@ The hero is the Split Ribbon itself, playing the split moment on a real example 
 
 ```
  ┌───────────────────────────────────────────────────────────────┐
- │ AgriLink Salone                         [For co-ops] [Sign in] │
+ │ SaloneFarm                         [For co-ops] [Sign in] │
  ├───────────────────────────────────────────────────────────────┤
  │                                                               │
  │  One harvest sale.                    ┌─────────────────────┐ │
  │  Paid, saved and                      │ Aminata sold 1,000kg│ │
  │  building credit.                     │ of rice: Le 4,000   │ │
  │                                       │ ▓▓▓▓░░░▒▒▒▒▒▒▒▒▒▒▒ │ │
- │  AgriLink splits every harvest         │ Saved Le 600        │ │
+ │  SaloneFarm splits every harvest         │ Saved Le 600        │ │
  │  payment on the mobile money          │ Dues  Le 80         │ │
  │  farmers already use.                 │ To Aminata Le 3,320 │ │
  │                                       └─────────────────────┘ │
@@ -360,7 +360,7 @@ The hero is the Split Ribbon itself, playing the split moment on a real example 
  │  (one sentence each + icon, not cards with shadows)           │
  ├───────────────────────────────────────────────────────────────┤
  │  Works with Orange Money · Afrimoney · QMoney                 │
- │  AgriLink never holds your money.                              │
+ │  SaloneFarm never holds your money.                              │
  └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -373,7 +373,7 @@ The hero is the Split Ribbon itself, playing the split moment on a real example 
 ```
  desktop                                       mobile
  ┌──────────────────────┬──────────────────┐   ┌──────────────────┐
- │  Indigo panel with   │  Sign in         │   │ AgriLink          │
+ │  Indigo panel with   │  Sign in         │   │ SaloneFarm          │
  │  gara motif and a    │                  │   │ Sign in          │
  │  static Split Ribbon │  Phone number    │   │ Phone number     │
  │                      │  [ 076 000 000 ] │   │ [ 076 000 000 ]  │
@@ -541,7 +541,7 @@ If the total goes over the voucher, the total turns Kola Red and the button is d
 
 ## 9. Screens: admin console
 
-The admin console is for the AgriLink operations team. It follows the desktop layout (5.2) with a darker sidebar variant (indigo 900 `#141C4E`) so admins always know they are in the platform console, not a partner portal.
+The admin console is for the SaloneFarm operations team. It follows the desktop layout (5.2) with a darker sidebar variant (indigo 900 `#141C4E`) so admins always know they are in the platform console, not a partner portal.
 
 ### 9.1 Overview `/admin`
 
@@ -577,7 +577,7 @@ The admin console is for the AgriLink operations team. It follows the desktop la
 - Payments list: ref, payer, farmer, gross, a Split Ribbon (sm) per row, status.
 - Payment detail: the large ribbon, then each split with its provider instruction, attempts timeline (each attempt a dot: grey pending, green success, red failed), and the ledger journal lines in a two-column debit/credit table.
 - Instructions: filter "Failed" and "Stuck over 1 hour" by default; actions "Retry" and "Mark failed" with confirmation.
-- Reconciliation: upload a provider statement; result shows three columns "Matched", "Only in AgriLink", "Only in statement" with counts and amounts.
+- Reconciliation: upload a provider statement; result shows three columns "Matched", "Only in SaloneFarm", "Only in statement" with counts and amounts.
 
 ### 9.4 Audit log
 

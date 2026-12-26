@@ -256,7 +256,7 @@ export async function payClaims(ids?: string[]) {
           amountLe: c.amountLe.toFixed(2),
           idempotencyKey: `claim:${c.id}`,
           split: { type: "FARMER_WALLET", targetType: "WALLET", targetId: wallet.id },
-          narration: `AgriLink insurance ${c.ref}`,
+          narration: `SaloneFarm insurance ${c.ref}`,
           context: { claimId: c.id },
         });
         await tx.claim.update({

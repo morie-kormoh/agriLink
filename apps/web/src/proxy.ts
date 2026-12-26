@@ -22,7 +22,7 @@ const PROTECTED_PREFIXES = [
   "/select-context",
 ];
 
-/** AgriLink Market pages that need a signed-in shopper; they go to the market's own sign-in page. */
+/** SaloneFarm Market pages that need a signed-in shopper; they go to the market's own sign-in page. */
 const MARKET_PROTECTED = ["/market/checkout", "/market/orders", "/market/account"];
 
 export function proxy(request: NextRequest) {

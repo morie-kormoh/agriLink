@@ -1,4 +1,4 @@
-// AgriLink Salone — Prisma multi-file schema.
+// SaloneFarm — Prisma multi-file schema.
 // One .prisma file per module lives in this folder.
 
 generator client {

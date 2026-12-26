@@ -32,15 +32,15 @@ Eligibility to double-check yourself: legally registered in Sierra Leone with at
 | Team (15%)                     | Your profile; built and tested end to end                                                                                                 |
 | Innovation & scalability (15%) | Harvest-linked Smart Split + consent-based passport; works with any mobile money operator; a mobile app can use the same API              |
 | Inclusivity (10%)              | Feature phones via SMS (USSD next); PIN and consent protect farmers; score excludes gender, age and location; reports by gender and youth |
-| Sustainability (10%)           | Revenue from co-ops, lenders and dealers, not farmers; AgriLink holds no funds, so low capital needs                                      |
+| Sustainability (10%)           | Revenue from co-ops, lenders and dealers, not farmers; SaloneFarm holds no funds, so low capital needs                                    |
 
 ## Business model (assumptions to replace with your own)
 
 These are placeholders to show the shape of the model. Change the numbers before submitting.
 
-| Who pays                    | For what                                           | Example assumption                                            |
-| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| Co-ops / buyers             | Each harvest payment processed with Smart Split    | small % of the payment value, or a monthly fee per co-op      |
-| Lenders (banks, MFIs, FSAs) | Each loan originated and serviced through AgriLink | % of the loan amount                                          |
-| Agro-dealers                | Voucher sales they receive                         | small % per redemption, offset by guaranteed same-day payment |
-| Farmers                     | Nothing for core services                          | free, which keeps adoption high                               |
+| Who pays                    | For what                                             | Example assumption                                            |
+| --------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| Co-ops / buyers             | Each harvest payment processed with Smart Split      | small % of the payment value, or a monthly fee per co-op      |
+| Lenders (banks, MFIs, FSAs) | Each loan originated and serviced through SaloneFarm | % of the loan amount                                          |
+| Agro-dealers                | Voucher sales they receive                           | small % per redemption, offset by guaranteed same-day payment |
+| Farmers                     | Nothing for core services                            | free, which keeps adoption high                               |

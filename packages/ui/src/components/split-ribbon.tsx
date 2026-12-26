@@ -13,7 +13,7 @@ import {
 import { cn } from "../lib/utils";
 
 /**
- * The Split Ribbon (docs/ui/AgriLink_UI_UX_Design.md §2 and §4.1): one horizontal bar that shows how a
+ * The Split Ribbon (docs/ui/SaloneFarm_UI_UX_Design.md §2 and §4.1): one horizontal bar that shows how a
  * payment splits — loan, savings, co-op dues, then the farmer's share last. With `animate`, it plays the
  * "split moment" once: segments fill left to right while the amounts count up (600 ms). Reduced motion
  * shows it fully drawn.

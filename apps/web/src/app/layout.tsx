@@ -7,10 +7,10 @@ import { InstallHost } from "@/components/pwa/install";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "AgriLink Salone", template: "%s · AgriLink Salone" },
-  description: "AgriLink Salone — Empowering Farmers Through Digital Finance.",
-  applicationName: "AgriLink Salone",
-  appleWebApp: { capable: true, title: "AgriLink", statusBarStyle: "default" },
+  title: { default: "SaloneFarm", template: "%s · SaloneFarm" },
+  description: "SaloneFarm — Empowering Farmers Through Digital Finance.",
+  applicationName: "SaloneFarm",
+  appleWebApp: { capable: true, title: "SaloneFarm", statusBarStyle: "default" },
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 

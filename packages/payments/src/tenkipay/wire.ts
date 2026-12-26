@@ -8,7 +8,7 @@ import type { ProviderResult, ProviderStatus, WalletNetwork } from "../adapter";
  */
 export const CURRENCY = "SLE";
 
-/** AgriLink network → TenkiPay destination type. Africell Money is pending confirmation by TenkiPay. */
+/** SaloneFarm network → TenkiPay destination type. Africell Money is pending confirmation by TenkiPay. */
 export const DESTINATION_TYPE: Record<WalletNetwork, string> = {
   ORANGE_MONEY: "ORANGE_MONEY",
   QMONEY: "QMONEY",

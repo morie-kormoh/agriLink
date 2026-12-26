@@ -30,7 +30,7 @@ export default async function PublicLayout({ children }: { children: React.React
           className="font-display mx-auto flex w-full max-w-md items-center gap-2.5 text-lg font-bold"
         >
           <BrandMark className="size-9 rounded-[10px] ring-1 ring-white/15" />
-          AgriLink
+          SaloneFarm
         </Link>
         <div className="mx-auto w-full max-w-md space-y-8">
           <h2 className="font-display text-5xl leading-[1.05] font-extrabold">
@@ -68,7 +68,7 @@ export default async function PublicLayout({ children }: { children: React.React
         <header className="mx-auto flex w-full max-w-md items-center justify-between p-4">
           <Link href="/" className="font-display flex items-center gap-2 font-bold lg:invisible">
             <BrandMark className="size-8" />
-            AgriLink
+            SaloneFarm
           </Link>
           <LanguageSwitcher className="w-auto" />
         </header>

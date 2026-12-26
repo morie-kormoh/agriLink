@@ -61,7 +61,7 @@ export async function AppShell({
           className="border-sidebar-border font-display flex h-16 shrink-0 items-center gap-2.5 border-b px-5 text-lg font-bold text-white"
         >
           <BrandMark className="size-8" />
-          AgriLink
+          SaloneFarm
         </Link>
         <div className="text-sidebar-foreground/70 px-5 pt-4 pb-2 text-sm font-semibold">
           {title}
@@ -78,13 +78,13 @@ export async function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print bg-background/95 sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-3 backdrop-blur sm:px-6">
+        <header className="no-print bg-background/95 sticky top-0 z-30 flex h-16 items-center gap-1 border-b px-3 backdrop-blur sm:gap-2 sm:px-6">
           <MobileNav groups={groups} title={title} />
           <span className="font-display flex items-center gap-2 truncate font-bold md:hidden">
             <BrandMark className="size-7" />
-            AgriLink
+            SaloneFarm
           </span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {topbarExtra}
             <OnlineBadge />
             <NotificationBell initial={unread} />

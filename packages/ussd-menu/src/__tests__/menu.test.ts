@@ -99,7 +99,7 @@ describe("moving around", () => {
   it("back, home, wrong choices and pages", async () => {
     const p = phone();
     const home = await p.dial();
-    expect(home).toMatch(/^CON AgriLink: Aminata\n1 My Money/);
+    expect(home).toMatch(/^CON SaloneFarm: Aminata\n1 My Money/);
     expect(await p.press("4")).toContain("1 Add expense");
     expect(await p.press("9")).toMatch(/Not on the list[\s\S]*1 Add expense/);
     expect(await p.press("2")).toContain("1 Sweet potato 0");
@@ -112,7 +112,7 @@ describe("moving around", () => {
   it("asks for the PIN once for reading, and always for a decision", async () => {
     const p = phone();
     await p.dial();
-    expect(await p.press("1", "1")).toContain("Enter your AgriLink PIN");
+    expect(await p.press("1", "1")).toContain("Enter your SaloneFarm PIN");
     expect(await p.press(PIN)).toContain("Received in total: Le 1,248,250.50");
     expect(await p.press("00", "3", "1")).toContain("Loan offers");
     // All terms first, then "Accept".
@@ -171,7 +171,7 @@ describe("moving around", () => {
 
     const q = phone({ balance: new Error("boom") });
     await q.dial();
-    expect(await q.press("1", "1", PIN)).toMatch(/^END AgriLink has a problem now/);
+    expect(await q.press("1", "1", PIN)).toMatch(/^END SaloneFarm has a problem now/);
     expect(q.log()!.outcome).toBe("ERROR");
   });
 });
@@ -195,7 +195,7 @@ describe("first dial", () => {
     await p.dial();
     expect(await p.press("1", "1")).toContain("Do you agree?");
     const end = await p.press("1", "Mariama Kamara", "1", "1", "2", "Makarie", "1", "2.5");
-    expect(end).toMatch(/^END Registered. AgriLink ID: AP-BOM-000777/);
+    expect(end).toMatch(/^END Registered. SaloneFarm ID: AP-BOM-000777/);
     expect(p.calls.at(-1)!.input).toMatchObject({
       fullName: "Mariama Kamara",
       gender: "FEMALE",
@@ -214,7 +214,7 @@ describe("first dial", () => {
     const p = phone({ me: { ...ME, roles: ["FARMER", "AGENT"] } });
     expect(await p.dial()).toContain("2 Agent");
     expect(await p.press("2")).toContain("1 Register farmer");
-    expect(await phone({ me: { ...ME, blocked: true } }).dial()).toMatch(/^END Your AgriLink/);
+    expect(await phone({ me: { ...ME, blocked: true } }).dial()).toMatch(/^END Your SaloneFarm/);
     expect(await phone({ me: { ...ME, roles: [] } }).dial()).toMatch(/^END This menu is for/);
   });
 });
@@ -225,7 +225,7 @@ describe("sessions", () => {
     await p.dial();
     await p.press("2", "2", PIN, "1", "15"); // at "enter your PIN" for 15 %
     expect(await p.dial()).toContain("Continue where you stopped?");
-    expect(await p.press("1")).toContain("Enter your AgriLink PIN");
+    expect(await p.press("1")).toContain("Enter your SaloneFarm PIN");
     expect(await p.press(PIN)).toContain("Save 15% of each sale?");
     expect(await p.press(PIN)).toMatch(/^END Done. 15%/);
     expect(await p.dial()).toContain("1 My Money"); // nothing left to continue

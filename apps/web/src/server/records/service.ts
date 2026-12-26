@@ -69,7 +69,7 @@ export async function addRecord(
 ) {
   const data = addRecordSchema.parse(input);
   const farmer = await loadFarmerFor(actor, farmerId, "record.create");
-  // Note: staff record sales through AgriLink as purchases (module 03); a manual SALE is a sale outside AgriLink.
+  // Note: staff record sales through SaloneFarm as purchases (module 03); a manual SALE is a sale outside SaloneFarm.
   if (data.cropId) {
     const crop = await prisma.crop.findUnique({ where: { id: data.cropId } });
     if (!crop) throw new AppError("VALIDATION", "Unknown crop.");

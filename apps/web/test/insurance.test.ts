@@ -148,7 +148,7 @@ describe("products and licences", () => {
     await expect(setInsuranceProductActive(w.admin, w.product.id, true)).rejects.toThrow(/licence/);
   });
 
-  it("only AgriLink sets up products, and agreed terms can't change", async () => {
+  it("only SaloneFarm sets up products, and agreed terms can't change", async () => {
     const w = await world();
     await expect(
       saveInsuranceProduct(w.insurerActor, productInput(w.insurer.id)),

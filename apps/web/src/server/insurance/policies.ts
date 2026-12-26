@@ -14,7 +14,7 @@ import { PREMIUM_PRIORITY, premiumInFlight } from "./premium";
 
 /**
  * Index insurance for farmers (module 12). The insurer carries the risk and holds the premiums;
- * AgriLink only shows the terms, takes the farmer's PIN and sends payment instructions.
+ * SaloneFarm only shows the terms, takes the farmer's PIN and sends payment instructions.
  */
 const LIVE = ["QUOTED", "ACTIVE", "CLAIMED"] as const;
 const dmy = (d: Date) => d.toLocaleDateString("en-GB", { timeZone: "UTC" });
@@ -298,7 +298,7 @@ export async function financePremium(
     amountLe: p.premiumLe.toFixed(2),
     idempotencyKey: `premium:${p.id}`,
     split: { type: "INSURANCE_PREMIUM", targetType: "POLICY", targetId: p.id },
-    narration: `AgriLink premium ${p.ref}`,
+    narration: `SaloneFarm premium ${p.ref}`,
     context: { policyId: p.id, loanId: loan.id },
   });
   return { premiumLe: p.premiumLe, paymentId: pay.id, lapsedId: null };
@@ -377,7 +377,7 @@ export async function refundPremium(policyId: string): Promise<string | null> {
       amountLe: due.toFixed(2),
       idempotencyKey: `premium-refund:${p.id}:${p.refundedLe.toFixed(2)}`,
       split: { type: "FARMER_WALLET", targetType: "WALLET", targetId: wallet.id },
-      narration: `AgriLink premium refund ${p.ref}`,
+      narration: `SaloneFarm premium refund ${p.ref}`,
       sourceAccountCode: `POLICY:${p.id}`,
       context: { policyId: p.id },
     });

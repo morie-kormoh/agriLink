@@ -5,34 +5,34 @@ export const FAQS: { category: FaqCategory; en: [string, string]; kri: [string, 
   {
     category: "GENERAL",
     en: [
-      "What is AgriLink?",
-      "AgriLink connects farmers, co-ops, buyers, lenders and input shops. When a co-op or buyer pays for a crop, AgriLink splits the payment: loan repayment, savings and co-op dues go where they belong, and the rest goes to the farmer's mobile money.",
+      "What is SaloneFarm?",
+      "SaloneFarm connects farmers, co-ops, buyers, lenders and input shops. When a co-op or buyer pays for a crop, SaloneFarm splits the payment: loan repayment, savings and co-op dues go where they belong, and the rest goes to the farmer's mobile money.",
     ],
     kri: [
-      "Wetin na AgriLink?",
-      "AgriLink de jɔyn fama, ko-op, baya, lɔn ɔfis ɛn input shɔp. We ko-op ɔ baya pe fɔ krɔp, AgriLink de sheb di mɔni: lɔn, sev ɛn ko-op dyuz go usai i fɔ go, ɛn di rɛst go na di fama in mobayl mɔni.",
+      "Wetin na SaloneFarm?",
+      "SaloneFarm de jɔyn fama, ko-op, baya, lɔn ɔfis ɛn input shɔp. We ko-op ɔ baya pe fɔ krɔp, SaloneFarm de sheb di mɔni: lɔn, sev ɛn ko-op dyuz go usai i fɔ go, ɛn di rɛst go na di fama in mobayl mɔni.",
     ],
   },
   {
     category: "GENERAL",
     en: [
-      "Does AgriLink keep my money?",
-      "No. AgriLink gives the payment instructions and keeps the records. The money itself moves through mobile money, and savings are held by a financial institution.",
+      "Does SaloneFarm keep my money?",
+      "No. SaloneFarm gives the payment instructions and keeps the records. The money itself moves through mobile money, and savings are held by a financial institution.",
     ],
     kri: [
-      "AgriLink de kip mi mɔni?",
-      "Nɔ. AgriLink de tɛl usai di mɔni fɔ go ɛn i de kip di rɛkɔd. Di mɔni sɛf de pas na mobayl mɔni, ɛn na mɔni ɔfis de kip di sev.",
+      "SaloneFarm de kip mi mɔni?",
+      "Nɔ. SaloneFarm de tɛl usai di mɔni fɔ go ɛn i de kip di rɛkɔd. Di mɔni sɛf de pas na mobayl mɔni, ɛn na mɔni ɔfis de kip di sev.",
     ],
   },
   {
     category: "FARMERS",
     en: [
       "How do I join as a farmer?",
-      "Ask your co-op or an AgriLink field agent. They register you and you get an AgriLink ID by SMS. Keep this ID: you need it for payments, savings and loans.",
+      "Ask your co-op or a SaloneFarm field agent. They register you and you get a SaloneFarm ID by SMS. Keep this ID: you need it for payments, savings and loans.",
     ],
     kri: [
       "Aw a go jɔyn as fama?",
-      "Aks yu ko-op ɔ AgriLink fil ajɛnt. Dɛn go rejista yu ɛn yu go gɛt AgriLink ID wit SMS. Kip dis ID: yu nid am fɔ pemɛnt, sev ɛn lɔn.",
+      "Aks yu ko-op ɔ SaloneFarm fil ajɛnt. Dɛn go rejista yu ɛn yu go gɛt SaloneFarm ID wit SMS. Kip dis ID: yu nid am fɔ pemɛnt, sev ɛn lɔn.",
     ],
   },
   {
@@ -93,34 +93,34 @@ export const FAQS: { category: FaqCategory; en: [string, string]; kri: [string, 
   {
     category: "MARKET",
     en: [
-      "How do I buy in AgriLink Market?",
+      "How do I buy in SaloneFarm Market?",
       "Put what you need in the cart and choose how to pay and how to get your goods. Before you hand over the pickup code, check that you have everything: the code confirms that you got it.",
     ],
     kri: [
-      "Aw a go bay na AgriLink Makit?",
+      "Aw a go bay na SaloneFarm Makit?",
       "Put wetin yu nid na di kat, dɔn pik aw yu go pe ɛn aw yu go gɛt yu tin dɛn. Bifo yu gi di pikɔp kod, chɛk se yu gɛt ɔltin: di kod min se yu dɔn gɛt am.",
     ],
   },
   {
     category: "MARKET",
     en: [
-      "Can I sell in AgriLink Market?",
-      "Co-ops and verified agro-dealers can open a shop. AgriLink checks each shop before it can sell.",
+      "Can I sell in SaloneFarm Market?",
+      "Co-ops and verified agro-dealers can open a shop. SaloneFarm checks each shop before it can sell.",
     ],
     kri: [
-      "A kin sɛl na AgriLink Makit?",
-      "Ko-op ɛn agro-dila we wi dɔn chɛk kin opin shɔp. AgriLink de chɛk ɛni shɔp bifo i sɛl.",
+      "A kin sɛl na SaloneFarm Makit?",
+      "Ko-op ɛn agro-dila we wi dɔn chɛk kin opin shɔp. SaloneFarm de chɛk ɛni shɔp bifo i sɛl.",
     ],
   },
   {
     category: "SAFETY",
     en: [
-      "Will AgriLink ever ask for my PIN or code?",
-      "Never by phone, SMS or chat. Type your PIN only in the app or in the AgriLink phone menu. If somebody asks you for it, do not give it, and tell us.",
+      "Will SaloneFarm ever ask for my PIN or code?",
+      "Never by phone, SMS or chat. Type your PIN only in the app or in the SaloneFarm phone menu. If somebody asks you for it, do not give it, and tell us.",
     ],
     kri: [
-      "AgriLink go ɛva aks mi fɔ mi PIN ɔ kod?",
-      "Nɛva, nɔto na fon, SMS ɔ chat. Put yu PIN na di ap ɔ na di AgriLink fon mɛnyu nɔmɔ. If ɛnibɔdi aks yu fɔ am, nɔ gi am, ɛn tɛl wi.",
+      "SaloneFarm go ɛva aks mi fɔ mi PIN ɔ kod?",
+      "Nɛva, nɔto na fon, SMS ɔ chat. Put yu PIN na di ap ɔ na di SaloneFarm fon mɛnyu nɔmɔ. If ɛnibɔdi aks yu fɔ am, nɔ gi am, ɛn tɛl wi.",
     ],
   },
   {

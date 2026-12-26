@@ -1,5 +1,5 @@
 // Module 04 — Payments Orchestrator & Ledger
-// AgriLink never holds customer funds: it instructs licensed providers and mirrors confirmed movements.
+// SaloneFarm never holds customer funds: it instructs licensed providers and mirrors confirmed movements.
 
 enum PaymentStatus {
   PENDING
@@ -214,7 +214,7 @@ model ReconciliationRun {
   createdAt   DateTime     @default(now())
 }
 
-/// A paying or receiving organisation's own TenkiPay business account. AgriLink signs requests with
+/// A paying or receiving organisation's own TenkiPay business account. SaloneFarm signs requests with
 /// these keys on the organisation's behalf; the money stays in the organisation's account.
 model OrgPaymentAccount {
   id               String               @id @default(cuid())
