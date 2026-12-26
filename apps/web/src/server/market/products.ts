@@ -5,13 +5,12 @@ import { type Actor, can } from "@agrilink/validation/permissions";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { sendStockAlerts } from "./alerts";
+import { parseImage } from "./images";
 import { requireShop, uniqueSlug } from "./sellers";
 
 /** Listings (module 14 §7.2). */
 
 export const MAX_PHOTOS = 4;
-export const MAX_PHOTO_BYTES = 300 * 1024;
-const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 async function checkCategory(
   actor: Actor,
@@ -251,17 +250,12 @@ export async function adminListProducts(
 export async function addProductPhoto(actor: Actor, id: string, dataUrl: string) {
   if (!can(actor, "market.product.edit")) throw forbidden();
   const { product } = await ownProduct(actor, id);
-  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
-  if (!m || !PHOTO_TYPES.has(m[1]!))
-    throw new AppError("VALIDATION", "Photo must be JPEG, PNG or WebP.");
-  const bytes = Buffer.from(m[2]!, "base64");
-  if (bytes.length > MAX_PHOTO_BYTES)
-    throw new AppError("VALIDATION", "Photo is too large (max 300 KB after compression).");
+  const image = parseImage(dataUrl);
   if (product.photoCount >= MAX_PHOTOS)
     throw new AppError("VALIDATION", `Up to ${MAX_PHOTOS} photos per product.`);
   await prisma.$transaction(async (tx) => {
     await tx.marketPhoto.create({
-      data: { productId: id, sort: product.photoCount, mime: m[1]!, data: bytes },
+      data: { productId: id, sort: product.photoCount, ...image },
     });
     await tx.marketProduct.update({ where: { id }, data: { photoCount: { increment: 1 } } });
   });
@@ -284,6 +278,24 @@ export async function removeProductPhoto(actor: Actor, id: string, sort: number)
     for (const [i, ph] of rest.entries())
       await tx.marketPhoto.update({ where: { id: ph.id }, data: { sort: i } });
     await tx.marketProduct.update({ where: { id }, data: { photoCount: rest.length } });
+  });
+}
+
+/** Swap a photo with the first one, which is what customers see in lists. */
+export async function setMainPhoto(actor: Actor, id: string, sort: number) {
+  if (!can(actor, "market.product.edit")) throw forbidden();
+  const { product } = await ownProduct(actor, id);
+  if (!Number.isInteger(sort) || sort < 1 || sort >= product.photoCount) return;
+  await prisma.$transaction(async (tx) => {
+    const move = (from: number, to: number) =>
+      tx.marketPhoto.update({
+        where: { productId_sort: { productId: id, sort: from } },
+        data: { sort: to },
+      });
+    await move(0, 100);
+    await move(sort, 0);
+    await move(100, sort);
+    await tx.marketProduct.update({ where: { id }, data: { photoCount: product.photoCount } });
   });
 }
 

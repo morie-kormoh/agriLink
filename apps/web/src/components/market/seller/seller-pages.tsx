@@ -9,7 +9,7 @@ import { cn } from "@agrilink/ui/lib/utils";
 import { formatLe, formatSlPhone } from "@agrilink/validation";
 import { hasPermission } from "@agrilink/validation/permissions";
 import { OrderStatusBadge } from "@/components/market/order-status";
-import { ProvenanceTag } from "@/components/market/product-card";
+import { ProductPhoto, ProvenanceTag } from "@/components/market/product-card";
 import { PaymentAccountSection } from "@/components/payments/payment-account";
 import { requirePortal } from "@/server/auth/actor";
 import { AppError } from "@/server/errors";
@@ -32,6 +32,7 @@ import {
   ShopForm,
   StockFromBatchForm,
 } from "./seller-client";
+import { ShopImages } from "./shop-images";
 
 /**
  * Seller side of AgriLink Market (module 14 §9.3), shared by the co-op (/coop/market) and
@@ -265,32 +266,40 @@ export async function SellerSetupPage({ prefix }: { prefix: SellerPrefix }) {
             </Link>
           </p>
         ) : (
-          <section className="bg-card rounded-xl border p-5">
-            <ShopForm
-              isNew={!shop}
-              districts={districts}
-              initial={{
-                displayName: shop?.displayName ?? org?.name ?? "",
-                about: shop?.about ?? "",
-                districtId:
-                  shop?.districtId ??
-                  org?.districtId ??
-                  org?.agroDealer?.districtId ??
-                  districts[0]?.id ??
-                  "",
-                pickupAddress: shop?.pickupAddress ?? "",
-                pickupHours: shop?.pickupHours ?? "",
-                phone: shop
-                  ? formatSlPhone(shop.phone)
-                  : org?.phone
-                    ? formatSlPhone(org.phone)
-                    : "",
-                deliversTo: shop?.deliversTo ?? [],
-                deliveryFeeLe: shop?.deliveryFeeLe?.toFixed(2) ?? "",
-                acceptsCash: shop?.acceptsCash ?? true,
-              }}
-            />
-          </section>
+          <>
+            {shop ? (
+              <section className="bg-card space-y-4 rounded-xl border p-5">
+                <h2 className="font-display text-ink text-xl font-semibold">{t("shopImages")}</h2>
+                <ShopImages shop={shop} />
+              </section>
+            ) : null}
+            <section className="bg-card rounded-xl border p-5">
+              <ShopForm
+                isNew={!shop}
+                districts={districts}
+                initial={{
+                  displayName: shop?.displayName ?? org?.name ?? "",
+                  about: shop?.about ?? "",
+                  districtId:
+                    shop?.districtId ??
+                    org?.districtId ??
+                    org?.agroDealer?.districtId ??
+                    districts[0]?.id ??
+                    "",
+                  pickupAddress: shop?.pickupAddress ?? "",
+                  pickupHours: shop?.pickupHours ?? "",
+                  phone: shop
+                    ? formatSlPhone(shop.phone)
+                    : org?.phone
+                      ? formatSlPhone(org.phone)
+                      : "",
+                  deliversTo: shop?.deliversTo ?? [],
+                  deliveryFeeLe: shop?.deliveryFeeLe?.toFixed(2) ?? "",
+                  acceptsCash: shop?.acceptsCash ?? true,
+                }}
+              />
+            </section>
+          </>
         )}
         <section className="space-y-2">
           <h2 className="font-display text-ink text-xl font-semibold">{t("mobileMoneyTitle")}</h2>
@@ -369,13 +378,26 @@ async function ProductsTable({
           {products.map((p) => (
             <tr key={p.id}>
               <td className="px-4 py-3">
-                <Link
-                  href={`${base}/products/${p.id}`}
-                  className="text-ink font-semibold hover:underline"
-                >
-                  {p.title}
-                </Link>
-                <span className="text-slate block text-xs">{tc(`cat.${p.category.nameKey}`)}</span>
+                <div className="flex items-center gap-3">
+                  <ProductPhoto
+                    id={p.id}
+                    photoCount={p.photoCount}
+                    icon={p.category.icon}
+                    title=""
+                    className="size-11 shrink-0 rounded-lg"
+                  />
+                  <div>
+                    <Link
+                      href={`${base}/products/${p.id}`}
+                      className="text-ink font-semibold hover:underline"
+                    >
+                      {p.title}
+                    </Link>
+                    <span className="text-slate block text-xs">
+                      {tc(`cat.${p.category.nameKey}`)}
+                    </span>
+                  </div>
+                </div>
               </td>
               <td className="px-4 py-3 tabular-nums">
                 {formatLe(p.priceLe)} / {p.unit}

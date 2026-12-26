@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { prisma } from "@agrilink/db";
 import {
   type CheckoutInput,
@@ -45,10 +46,12 @@ import {
   addProductPhoto,
   createProduct,
   removeProductPhoto,
+  setMainPhoto,
   setProductHidden,
   setProductStatus,
   updateProduct,
 } from "@/server/market/products";
+import { adminRemoveShopImage, removeShopImage, setShopImage } from "@/server/market/images";
 import { saveShop, setSellerStatus } from "@/server/market/sellers";
 import { requestStockAlert } from "@/server/market/alerts";
 import { deleteAddress, saveAddress } from "@/server/market/address";
@@ -333,6 +336,56 @@ export async function removePhotoAction(id: string, sort: number): R {
     const { actor } = await requireActor();
     await removeProductPhoto(actor, id, sort);
     revalidatePath(sellerPrefix(actor.role), "layout");
+    return undefined;
+  });
+}
+
+export async function setMainPhotoAction(id: string, sort: number): R {
+  return run(async () => {
+    const { actor } = await requireActor();
+    await setMainPhoto(actor, id, sort);
+    revalidatePath(sellerPrefix(actor.role), "layout");
+    return undefined;
+  });
+}
+
+const shopImageKind = z.enum(["LOGO", "COVER"]);
+
+export async function setShopImageAction(kind: "LOGO" | "COVER", dataUrl: string): R {
+  return run(async () => {
+    const { actor } = await requireActor();
+    await setShopImage(actor, shopImageKind.parse(kind), dataUrl);
+    revalidatePath(sellerPrefix(actor.role), "layout");
+    revalidatePath("/market", "layout");
+    return undefined;
+  });
+}
+
+export async function removeShopImageAction(kind: "LOGO" | "COVER"): R {
+  return run(async () => {
+    const { actor } = await requireActor();
+    await removeShopImage(actor, shopImageKind.parse(kind));
+    revalidatePath(sellerPrefix(actor.role), "layout");
+    revalidatePath("/market", "layout");
+    return undefined;
+  });
+}
+
+export async function adminRemoveShopImageAction(
+  sellerId: string,
+  kind: "LOGO" | "COVER",
+  reason: string,
+): R {
+  return run(async () => {
+    const { actor } = await requireActor(["SUPER_ADMIN"]);
+    await adminRemoveShopImage(
+      actor,
+      sellerId,
+      shopImageKind.parse(kind),
+      reasonSchema.parse({ reason }).reason,
+    );
+    revalidatePath("/admin/market", "layout");
+    revalidatePath("/market", "layout");
     return undefined;
   });
 }

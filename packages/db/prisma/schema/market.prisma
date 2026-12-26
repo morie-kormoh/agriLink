@@ -75,12 +75,32 @@ model MarketSeller {
   statusReason  String?
   approvedById  String?
   approvedAt    DateTime?
+  /// When the picture was last set; null = none. Also the version in its address.
+  logoAt        DateTime?
+  coverAt       DateTime?
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   products      MarketProduct[]
   orders        MarketOrder[]
+  images        MarketShopImage[]
 
   @@index([status])
+}
+
+enum ShopImageKind {
+  LOGO
+  COVER
+}
+
+/// Kept apart from MarketSeller so ordinary shop queries never load the bytes.
+model MarketShopImage {
+  sellerId String
+  seller   MarketSeller  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  kind     ShopImageKind
+  mime     String
+  data     Bytes
+
+  @@id([sellerId, kind])
 }
 
 model MarketCategory {

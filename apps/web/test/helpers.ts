@@ -10,7 +10,7 @@ export async function resetDb() {
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE "SupportMessage", "SupportThread", "FaqItem", "SiteContent", "PartnerEvent", "Pledge", "Campaign", "Claim", "TriggerEvent", "PremiumPayment", "Policy", "InsuranceProduct", "PartnerProfile", "Notification", "NotificationTemplate", "InboundSms", "UssdSessionLog", "UssdSessionState",
       "MarketStockAlert", "MarketAddress", "MarketOrderEvent", "MarketOrderItem", "MarketOrder", "MarketCartItem", "MarketCart",
-      "MarketStockMove", "MarketPhoto", "MarketProduct", "MarketSeller", "AuditLog", "LedgerEntry", "LedgerAccount", "ProviderInstruction", "PaymentSplit", "Payment",
+      "MarketStockMove", "MarketPhoto", "MarketProduct", "MarketShopImage", "MarketSeller", "AuditLog", "LedgerEntry", "LedgerAccount", "ProviderInstruction", "PaymentSplit", "Payment",
       "Collection", "OrgPaymentAccount", "ProviderCallback", "ReconciliationRun", "SplitRule", "FarmRecord", "SeasonSummary", "Purchase", "PurchaseBatch",
       "PriceList", "CollectionPoint", "Cooperative", "Buyer", "RefreshToken",
       "VoucherRedemption", "InputVoucher", "DealerItem", "AgroDealer", "LoanRepayment", "Loan", "LoanProduct",

@@ -133,6 +133,7 @@ test("filters, quick add and buy now", async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto("/market/search");
   const products = page.getByRole("main").getByRole("article");
+  await expect(products.first()).toBeVisible();
   const all = await products.count();
 
   // A filter applies at once, shows as a chip, and the chip takes it off again.
@@ -203,5 +204,84 @@ test("the home page sells from the market; an admin hides a listing with a reaso
   await expect(row.getByText("Hidden: Wrong photo")).toBeVisible();
   await row.getByRole("button", { name: "Show again" }).click();
   await expect(row.getByRole("button", { name: "Hide" })).toBeVisible();
+  await ctx.close();
+});
+
+test("a dealer adds a logo, a cover and product photos", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const picture = async (name: string, colour: string, width: number, height: number) => ({
+    name,
+    mimeType: "image/png",
+    buffer: await (async () => {
+      const p = await ctx.newPage();
+      await p.setViewportSize({ width, height });
+      await p.setContent(
+        `<body style="margin:0;height:100vh;background:radial-gradient(circle,#fff 25%,${colour} 26%)">`,
+      );
+      const png = await p.screenshot();
+      await p.close();
+      return png;
+    })(),
+  });
+  await persona(page, /Makeni Agro Inputs/);
+  await page.goto("/dealer/market/setup");
+  await page.getByLabel("Choose a logo").setInputFiles(await picture("l.png", "teal", 600, 500));
+  await expect(page.getByRole("button", { name: "Change logo" })).toBeVisible();
+  await page.getByLabel("Choose a cover").setInputFiles(await picture("c.png", "green", 1500, 700));
+  await expect(page.getByRole("button", { name: "Change cover" })).toBeVisible();
+  await shot(page, "15-shop-images-desktop");
+
+  await page.goto("/dealer/market/products/new");
+  await page.getByLabel("Product name").fill("Watering can (10 L)");
+  await page.getByLabel(/^Price/).fill("60");
+  await page
+    .getByLabel("Choose photos")
+    .setInputFiles([
+      await picture("1.png", "orange", 800, 600),
+      await picture("2.png", "purple", 600, 800),
+    ]);
+  await expect(page.getByRole("img", { name: "Photo 2" })).toBeVisible();
+  await shot(page, "16-new-product-photos");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.waitForURL(/\/products\/(?!new)[^/]+$/);
+  const product = await prisma.marketProduct.findFirstOrThrow({
+    where: { title: "Watering can (10 L)" },
+    include: { seller: true },
+  });
+  expect(product.photoCount).toBe(2);
+  const first = () =>
+    prisma.marketPhoto.findUnique({
+      where: { productId_sort: { productId: product.id, sort: 0 } },
+      select: { id: true },
+    });
+  const before = await first();
+  await page.getByRole("button", { name: "Make photo 2 the main photo" }).click();
+  await expect.poll(async () => (await first())?.id).not.toBe(before?.id);
+  await shot(page, "17-product-photos");
+
+  // Customers see both, and the pictures really load.
+  await page.goto(`/market/s/${product.seller.slug}`);
+  const loaded = page.locator('img[src*="/market/img/shop/"]');
+  await expect(loaded).toHaveCount(2);
+  await expect
+    .poll(() => loaded.evaluateAll((l) => l.map((i) => (i as HTMLImageElement).naturalWidth)))
+    .toEqual([1600, 400]);
+  await shot(page, "18-shop-desktop");
+  await page.setViewportSize({ width: 360, height: 700 });
+  await shot(page, "19-shop-phone");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await persona(page, /Platform admin/);
+  await page.goto(`/admin/market/sellers/${product.sellerId}`);
+  await shot(page, "20-admin-shop");
+  await page.getByRole("button", { name: "Remove cover" }).click();
+  const dialog = page.getByRole("dialog", { name: "Remove this cover?" });
+  await dialog.getByLabel("Reason").fill("Not the shop");
+  await dialog.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByRole("button", { name: "Remove cover" })).toHaveCount(0);
   await ctx.close();
 });
