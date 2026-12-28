@@ -127,7 +127,39 @@ test("staff write from their workspace; shoppers and visitors are sent to the ri
   await expect(page).toHaveURL(/\/contact/);
 });
 
-const PAGES = ["/", "/about", "/faqs", "/contact", "/fund", "/market"];
+test("the home page leads to the market, services, how it works and our vision", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Go to the market" })).toHaveAttribute(
+    "href",
+    "/market",
+  );
+  // The home page sends people to the market itself, not to single categories.
+  await expect(main.locator('a[href^="/market/c/"]')).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Our vision" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Our mission" })).toBeVisible();
+
+  await main.getByRole("link", { name: "See all services in detail" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Services" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(9);
+
+  await page.goto("/how-it-works");
+  await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Le 2,470").first()).toBeVisible();
+});
+
+const PAGES = [
+  "/",
+  "/services",
+  "/how-it-works",
+  "/about",
+  "/faqs",
+  "/contact",
+  "/fund",
+  "/market",
+];
 for (const [name, width] of [
   ["desktop", 1280],
   ["phone", 390],

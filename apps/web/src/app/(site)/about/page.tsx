@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@agrilink/ui/components/button";
 import { RichText } from "@/components/site/rich-text";
+import { VisionMission } from "@/components/site/vision-mission";
 import { getAbout } from "@/server/site/content";
 
 const text = async () => (await getAbout())[(await getLocale()) === "kri" ? "kri" : "en"];
@@ -19,13 +20,17 @@ export default async function AboutPage() {
         {a.title}
       </h1>
       <p className="text-muted-foreground mt-3 mb-8 text-xl">{a.lead}</p>
+      <VisionMission vision={a.vision} mission={a.mission} className="mb-8" />
       <RichText text={a.body} />
       <div className="mt-10 flex flex-wrap gap-3">
         <Button asChild>
           <Link href="/contact">{t("message")}</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/faqs">{t("faqsLong")}</Link>
+          <Link href="/services">{t("services")}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/how-it-works">{t("how")}</Link>
         </Button>
       </div>
     </article>

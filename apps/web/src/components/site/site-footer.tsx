@@ -53,6 +53,8 @@ export async function SiteFooter({ note, className }: { note?: string; className
       title: t("aboutUs"),
       links: [
         { href: "/about", label: t("about") },
+        { href: "/services", label: t("services") },
+        { href: "/how-it-works", label: t("how") },
         { href: "/faqs", label: t("faqs") },
         { href: "/fund", label: t("fund") },
         { href: "/login", label: t("staffSignIn") },

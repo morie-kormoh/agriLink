@@ -26,13 +26,13 @@ const isActive = (pathname: string, href: string) =>
 export function SiteLinks({ items, label }: { items: Item[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="hidden items-center gap-1 lg:flex">
+    <nav aria-label={label} className="hidden items-center xl:flex">
       {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={isActive(pathname, i.href) ? "page" : undefined}
-          className="aria-[current=page]:border-gold inline-flex min-h-10 items-center border-b-2 border-transparent px-3 text-sm font-semibold hover:underline"
+          className="aria-[current=page]:border-gold inline-flex min-h-10 items-center border-b-2 border-transparent px-2.5 text-sm font-semibold hover:underline"
         >
           {i.label}
         </Link>
@@ -59,7 +59,7 @@ export function SiteMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={cn("lg:hidden", className)}
+          className={cn("xl:hidden", className)}
           aria-label={label}
         >
           <MenuIcon />

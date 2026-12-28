@@ -116,7 +116,7 @@
     "whoFarmer": "Farmers",
     "whoFarmerBody": "See every payment, save at harvest, and borrow seeds and fertiliser against their own record — on any phone, by USSD too.",
     "whoCoop": "Co-operatives",
-    "whoCoopBody": "Record purchases offline, pay members in one batch, collect dues without chasing cash.",
+    "whoCoopBody": "Record purchases, pay members in one batch, collect dues without chasing cash.",
     "whoLender": "Lenders",
     "whoLenderBody": "Lend for inputs as vouchers, get repaid automatically from the next harvest sale.",
     "whoDealer": "Agro-dealers",
@@ -130,7 +130,6 @@
     "marketTitle": "Fresh from the market",
     "marketBody": "Crops from co-op farmers, and seed, fertiliser and tools from checked agro-dealers.",
     "marketAll": "Go to the market",
-    "marketCategories": "Shop by category",
     "howLead": "From the scale to the farmer’s phone, in one payment.",
     "ctaTitle": "See it work with demo people",
     "ctaBody": "Sign in as a farmer, a co-op or a lender with one click."
@@ -2372,7 +2371,9 @@
     "contactTitle": "Contact us",
     "contactLead": "Write to the SaloneFarm team here. You do not need an account.",
     "faqHint": "Your question may already have an answer.",
-    "aboutUs": "About us"
+    "aboutUs": "About us",
+    "services": "Services",
+    "how": "How it works"
   },
   "support": {
     "title": "Messages",
@@ -2458,6 +2459,213 @@
     "saveFaq": "Save question",
     "delete": "Delete",
     "deleteConfirm": "Delete this question? This cannot be undone.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "about_vision": "Our vision",
+    "about_mission": "Our mission"
+  },
+  "siteServices": {
+    "title": "Services",
+    "lead": "Everything a farmer and a co-op need around a sale: the record, the payment, the savings and the loan.",
+    "homeTitle": "What SaloneFarm does",
+    "homeLead": "Nine services that work together, so one sale helps the next season.",
+    "seeAll": "See all services in detail",
+    "openMarket": "Go to the market",
+    "openFund": "See open campaigns",
+    "ctaTitle": "Not sure where to start?",
+    "ctaBody": "Tell us who you are and what you need. You do not need an account to write.",
+    "items": {
+      "register": {
+        "title": "Farmer registration",
+        "body": "Every farmer gets a digital ID that links their farm, crops, phone and co-op.",
+        "p1": "A field agent, the co-op or the farmer can start it, also from a basic phone.",
+        "p2": "Agents can register without network. The records are sent when they are back online.",
+        "p3": "A check for duplicates stops one person from being registered twice."
+      },
+      "payments": {
+        "title": "Crop payments",
+        "body": "The co-op or buyer pays once by mobile money, and the payment is split the moment it arrives.",
+        "p1": "The loan, insurance, savings and co-op dues the farmer agreed to come out first.",
+        "p2": "The farmer always keeps at least 30% of every sale.",
+        "p3": "An SMS shows the farmer where every leone went."
+      },
+      "records": {
+        "title": "Farm records",
+        "body": "Planting, costs, harvest and sales in one place, season by season.",
+        "p1": "Sales paid through SaloneFarm are recorded by themselves.",
+        "p2": "Farmers can add costs and harvests from any phone.",
+        "p3": "See what a season cost and what it earned."
+      },
+      "savings": {
+        "title": "Harvest savings",
+        "body": "Save a part of each sale and get it back when planting starts.",
+        "p1": "Harvest Lock saves the share the farmer chooses.",
+        "p2": "Savings goals and co-op savings groups are possible too.",
+        "p3": "A licensed partner keeps the money, not SaloneFarm."
+      },
+      "passport": {
+        "title": "Farm Passport",
+        "body": "A score out of 100, built from the farmer's own sales, savings and repayments.",
+        "p1": "The farmer sees what makes up the score and how to add points.",
+        "p2": "A lender can look only when the farmer allows it, and the farmer can stop it.",
+        "p3": "Gender, age, disability and where you live are never used."
+      },
+      "loans": {
+        "title": "Input loans and vouchers",
+        "body": "Seed and fertiliser on credit, repaid from the next harvest sale.",
+        "p1": "The full cost is shown before the farmer agrees with a PIN.",
+        "p2": "The loan is a voucher for a checked agro-dealer, not cash.",
+        "p3": "The farmer can cancel within 24 hours if the voucher is unused."
+      },
+      "insurance": {
+        "title": "Crop insurance",
+        "body": "A payout when the rain or harvest in the district is bad.",
+        "p1": "It is the farmer's choice. A loan costs the same without it.",
+        "p2": "The insurer decides by a measured number, not by a visit.",
+        "p3": "The premium can be paid from sales, a part at a time."
+      },
+      "crowdfunding": {
+        "title": "Crowdfunding",
+        "body": "People put money together so a lender can lend it to co-op farmers for inputs.",
+        "p1": "The crowdfunding partner holds the money, not SaloneFarm.",
+        "p2": "The co-op, the partner and the lender all agree before the public sees a campaign.",
+        "p3": "Backers can lose their money. The risks are shown before anyone pays."
+      },
+      "market": {
+        "title": "SaloneFarm Market",
+        "body": "Buy crops from co-op farmers, and seed, fertiliser and tools from checked agro-dealers.",
+        "p1": "Pay by mobile money, or in cash where the shop takes it.",
+        "p2": "Collect with a code sent to your phone.",
+        "p3": "Shops are paid directly, with no commission during the pilot."
+      }
+    }
+  },
+  "siteHow": {
+    "title": "How it works",
+    "lead": "Follow one harvest: from joining, to the sale, to a better next season.",
+    "journeyTitle": "From the farm to the phone",
+    "journey": {
+      "join": {
+        "title": "The farmer joins",
+        "body": "A field agent or the co-op registers the farmer: name, phone, farm, crops and mobile money number. Farmers can also start by dialling {code}. They get a farmer ID by SMS and choose their own PIN."
+      },
+      "agree": {
+        "title": "The farmer decides what comes out",
+        "body": "Before any money moves, the farmer agrees to each deduction: how much to save, a loan if there is one, insurance if they want it. Co-op dues are set by the co-op."
+      },
+      "sell": {
+        "title": "The co-op weighs and records the sale",
+        "body": "Staff enter the crop, weight and grade. SaloneFarm works out the total from the price list."
+      },
+      "approve": {
+        "title": "A second person approves",
+        "body": "The person who records a sale can never approve it. Someone else checks the list and approves the payment."
+      },
+      "split": {
+        "title": "The payment is split",
+        "body": "The buyer or co-op pays once by mobile money. Each part goes straight to the lender, the savings partner, the co-op and the farmer. SaloneFarm gives the instructions and never holds the money."
+      },
+      "receipt": {
+        "title": "The farmer gets the money and an SMS",
+        "body": "The farmer's share arrives on mobile money. The SMS lists every part, so there is nothing to guess and something to show."
+      },
+      "grow": {
+        "title": "The sale builds a record",
+        "body": "Sales, savings and repayments add points to the Farm Passport. With a good record the farmer can ask for seed and fertiliser on credit, and the loan is repaid from the next sale."
+      }
+    },
+    "exampleTitle": "An example with a loan",
+    "exampleLead": "Aminata sells rice for {gross}. She still owes {loan} for fertiliser, saves 15% and her co-op takes 2% in dues.",
+    "orderTitle": "What comes out, in this order",
+    "order": {
+      "loan": {
+        "title": "Loan",
+        "body": "What is still owed, but never more than 60% of the sale."
+      },
+      "insurance": {
+        "title": "Insurance",
+        "body": "Only if the farmer bought it and the premium is not fully paid. Aminata has none."
+      },
+      "savings": {
+        "title": "Savings",
+        "body": "The share the farmer chose: 15% of what is left after the loan."
+      },
+      "dues": {
+        "title": "Co-op dues",
+        "body": "Set by the co-op: here 2% of the whole sale."
+      },
+      "farmer": {
+        "title": "The farmer",
+        "body": "All the rest, and always at least 30% of the sale. If the parts are too much, they are made smaller."
+      }
+    },
+    "rolesTitle": "What you do",
+    "rolesLead": "Each person sees only what they need for their part.",
+    "roles": {
+      "farmer": {
+        "title": "Farmers",
+        "s1": "Register with an agent, your co-op or your phone.",
+        "s2": "Choose how much to save, then sell through your co-op or buyer.",
+        "s3": "Check your money, passport and loans, and say who may see your record."
+      },
+      "coop": {
+        "title": "Co-operatives",
+        "s1": "Register members and set prices and dues.",
+        "s2": "Record what members bring and let a second person approve.",
+        "s3": "Pay everyone in one go, and sell in the market if you want."
+      },
+      "buyer": {
+        "title": "Buyers",
+        "s1": "Agree prices for the crops you want.",
+        "s2": "Record purchases or approve what your staff recorded.",
+        "s3": "Pay once, and keep a list of which farmers the crop came from."
+      },
+      "lender": {
+        "title": "Lenders",
+        "s1": "Set up a loan: amount, cost, crops and who can ask.",
+        "s2": "Read the passports farmers agreed to share, and approve or decline.",
+        "s3": "Follow repayments as they come in from sales."
+      },
+      "dealer": {
+        "title": "Agro-dealers",
+        "s1": "Get your shop checked by SaloneFarm.",
+        "s2": "Enter the farmer's voucher code and the items. The farmer confirms with an SMS code.",
+        "s3": "Get paid to your mobile money, and sell in the market too."
+      },
+      "insurer": {
+        "title": "Insurers",
+        "s1": "Set up a cover with clear limits for rain or harvest.",
+        "s2": "Enter the measured number for each district.",
+        "s3": "Check who gets paid, then confirm. Farmers get an SMS."
+      }
+    },
+    "phoneTitle": "It works on the phone you have",
+    "phone": {
+      "ussd": {
+        "title": "Any phone",
+        "body": "Dial {code} to see your last payment, savings, passport and loans. No internet needed."
+      },
+      "app": {
+        "title": "Smartphone",
+        "body": "Open SaloneFarm in the browser or install it as an app. English and Krio."
+      },
+      "agent": {
+        "title": "No network",
+        "body": "Field agents can still register farmers. The records are sent when the network is back."
+      }
+    },
+    "safeTitle": "How your money and data stay safe",
+    "safe": {
+      "s1": "SaloneFarm never holds your money.",
+      "s2": "Loans, savings changes and insurance need your PIN. We never ask for it by phone, SMS or chat.",
+      "s3": "Only you decide which lender may see your passport, and you can see who looked.",
+      "s4": "Important actions are kept in a log that nobody can change."
+    },
+    "ctaTitle": "Want to see it move?",
+    "ctaBody": "Try the demo as a farmer, a co-op or a lender, or read the questions people ask most."
+  },
+  "siteVision": {
+    "vision": "Our vision",
+    "mission": "Our mission",
+    "more": "More about us"
   }
 }
