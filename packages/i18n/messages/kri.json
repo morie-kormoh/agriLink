@@ -117,7 +117,7 @@
     "whoFarmer": "Fama dɛn",
     "whoFarmerBody": "Si ɛni pemɛnt, sev na avɛst tɛm, ɛn lɛnt sid ɛn fɛtilayza wit dɛn yon rɛkɔd — pan ɛni fon, ivin USSD.",
     "whoCoop": "Ko-op dɛn",
-    "whoCoopBody": "Rayt di bay ivin we nɛtwɔk nɔ de, pe ɔl di mɛmba dɛn wan tɛm, gɛt dyuz we yu nɔ de rɔn afta kach.",
+    "whoCoopBody": "Rayt di bay dɛn, pe ɔl di mɛmba dɛn wan tɛm, gɛt dyuz we yu nɔ de rɔn afta kach.",
     "whoLender": "Lɔn ɔfis dɛn",
     "whoLenderBody": "Gi lɔn fɔ input as vawcha, ɛn gɛt yu mɔni bak ɔtomatik frɔm di nɛks avɛst sɛl.",
     "whoDealer": "Agro-dila dɛn",
@@ -131,7 +131,6 @@
     "marketTitle": "Fresh frɔm di makit",
     "marketBody": "Krɔp frɔm ko-op fama dɛn, ɛn sid, fɛtilayza ɛn tul frɔm agro-dila dɛn we wi dɔn chɛk.",
     "marketAll": "Go na di makit",
-    "marketCategories": "Bay bay kayn",
     "howLead": "Frɔm di skel to di fama in fon, na wan pemɛnt.",
     "ctaTitle": "Si aw i de wok wit dɛmo pipul",
     "ctaBody": "Sayn in as fama, ko-op ɔ lɔn ɔfis wit wan klik."
@@ -2373,7 +2372,9 @@
     "contactTitle": "Kɔntakt wi",
     "contactLead": "Rayt to di SaloneFarm tim ya. Yu nɔ nid akawnt.",
     "faqHint": "Sɔntɛm yu kwɛstyɔn dɔn gɛt ansa.",
-    "aboutUs": "Bɔt wi"
+    "aboutUs": "Bɔt wi",
+    "services": "Savis dɛn",
+    "how": "Aw i de wok"
   },
   "support": {
     "title": "Mɛsej dɛn",
@@ -2459,6 +2460,213 @@
     "saveFaq": "Sev kwɛstyɔn",
     "delete": "Dilit",
     "deleteConfirm": "Dilit dis kwɛstyɔn? Yu nɔ go ebul gɛt am bak.",
-    "cancel": "Kansul"
+    "cancel": "Kansul",
+    "about_vision": "Wetin wi de luk fɔ (vision)",
+    "about_mission": "Wetin wi kam fɔ du (mission)"
+  },
+  "siteServices": {
+    "title": "Savis dɛn",
+    "lead": "Ɔltin we fama ɛn ko-op nid we dɛn sɛl: di rɛkɔd, di pemɛnt, di sev ɛn di lɔn.",
+    "homeTitle": "Wetin SaloneFarm de du",
+    "homeLead": "Nayn savis we de wok togɛda, so wan sɛl de ɛp di nɛks sizin.",
+    "seeAll": "Si ɔl di savis dɛn",
+    "openMarket": "Go na di makit",
+    "openFund": "Si di kampen dɛn we opin",
+    "ctaTitle": "Yu nɔ no usai fɔ bigin?",
+    "ctaBody": "Tɛl wi udat yu bi ɛn wetin yu nid. Yu nɔ nid akawnt fɔ rayt.",
+    "items": {
+      "register": {
+        "title": "Fama rɛjistreshɔn",
+        "body": "Ɛni fama de gɛt dijital ID we jɔyn in fam, krɔp, fon ɛn ko-op.",
+        "p1": "Fil ejɛnt, di ko-op ɔ di fama kin bigin am, ivin pan smɔl fon.",
+        "p2": "Ejɛnt kin rɛjista we nɛtwɔk nɔ de. Di rɛkɔd dɛn go we nɛtwɔk kam bak.",
+        "p3": "Wi de chɛk so dat dɛn nɔ go rɛjista wan pɔsin tu tɛm."
+      },
+      "payments": {
+        "title": "Krɔp pemɛnt",
+        "body": "Di ko-op ɔ baya de pe wan tɛm wit mobayl mɔni, ɛn di pemɛnt de sheb di tɛm we i kam.",
+        "p1": "Di lɔn, inshɔrans, sev ɛn ko-op dyuz we di fama gri pan de kɔmɔt fɔs.",
+        "p2": "Di fama de kip at list 30% ɔltɛm pan ɛni sɛl.",
+        "p3": "SMS de sho di fama usai ɛni lɛon go."
+      },
+      "records": {
+        "title": "Fam rɛkɔd",
+        "body": "Plant, kɔst, avɛst ɛn sɛl na wan ples, sizin bay sizin.",
+        "p1": "Sɛl we dɛn pe tru SaloneFarm de rayt insɛf.",
+        "p2": "Fama kin put kɔst ɛn avɛst frɔm ɛni fon.",
+        "p3": "Si aw mɔch di sizin kɔst ɛn wetin i briŋ."
+      },
+      "savings": {
+        "title": "Avɛst sev",
+        "body": "Sev pat pan ɛni sɛl ɛn gɛt am bak we plant tɛm rich.",
+        "p1": "Harvest Lock de sev di pat we di fama pik.",
+        "p2": "Yu kin sev fɔ wan tin bak, ɔ sev wit ko-op grup.",
+        "p3": "Patna we gɛt laysɛns de kip di mɔni, nɔto SaloneFarm."
+      },
+      "passport": {
+        "title": "Fam Paspɔt",
+        "body": "Skɔ we rich 100, we wi bil frɔm di fama in yon sɛl, sev ɛn lɔn we i dɔn pe.",
+        "p1": "Di fama de si wetin mek di skɔ ɛn aw fɔ ad pɔynt.",
+        "p2": "Lɔn ɔfis kin luk nɔmɔ if di fama gri, ɛn di fama kin stɔp am.",
+        "p3": "Wi nɔ de ɛva yuz man ɔ uman, ej, disabiliti ɔ usai yu de."
+      },
+      "loans": {
+        "title": "Input lɔn ɛn vawcha",
+        "body": "Sid ɛn fɛtilayza pan lɔn, yu pe am bak frɔm di nɛks avɛst sɛl.",
+        "p1": "Wi de sho ɔl di kɔst bifo di fama gri wit in PIN.",
+        "p2": "Di lɔn na vawcha fɔ agro-dila we wi dɔn chɛk, nɔto kash.",
+        "p3": "Di fama kin kansul insay 24 awa if i nɔ yuz di vawcha yet."
+      },
+      "insurance": {
+        "title": "Krɔp inshɔrans",
+        "body": "Yu gɛt mɔni we di ren ɔ avɛst na di distrikt nɔ gud.",
+        "p1": "Na di fama de disayd. Di lɔn kɔst di sem if yu nɔ tek am.",
+        "p2": "Di inshɔrans kɔmni de disayd wit nɔmba we dɛn mɛzhɔ, nɔto wit visit.",
+        "p3": "Yu kin pe di primiɔm smɔl smɔl frɔm yu sɛl."
+      },
+      "crowdfunding": {
+        "title": "Kraudfɔndin",
+        "body": "Pipul de put mɔni togɛda so lɔn ɔfis kin lɛnt am to ko-op fama fɔ input.",
+        "p1": "Di kraudfɔndin patna de kip di mɔni, nɔto SaloneFarm.",
+        "p2": "Di ko-op, di patna ɛn di lɔn ɔfis ɔl gri bifo pipul si di kampen.",
+        "p3": "Pipul we put mɔni kin lɔs am. Wi de sho di risk bifo ɛnibɔdi pe."
+      },
+      "market": {
+        "title": "SaloneFarm Makit",
+        "body": "Bay krɔp frɔm ko-op fama dɛn, ɛn sid, fɛtilayza ɛn tul frɔm agro-dila we wi dɔn chɛk.",
+        "p1": "Pe wit mobayl mɔni, ɔ kash we di shɔp de tek am.",
+        "p2": "Kɔlɛkt wit kod we wi sɛn na yu fon.",
+        "p3": "Shɔp de gɛt dɛn mɔni dairɛkt, ɛn wi nɔ de tek kɔmishɔn insay di paylɔt."
+      }
+    }
+  },
+  "siteHow": {
+    "title": "Aw i de wok",
+    "lead": "Fala wan avɛst: frɔm we di fama jɔyn, to di sɛl, to bɛtɛ nɛks sizin.",
+    "journeyTitle": "Frɔm di fam to di fon",
+    "journey": {
+      "join": {
+        "title": "Di fama jɔyn",
+        "body": "Fil ejɛnt ɔ di ko-op de rɛjista di fama: nem, fon, fam, krɔp ɛn mobayl mɔni nɔmba. Fama kin bigin bak we i dayal {code}. I de gɛt fama ID na SMS ɛn pik in yon PIN."
+      },
+      "agree": {
+        "title": "Di fama de disayd wetin go kɔmɔt",
+        "body": "Bifo ɛni mɔni muv, di fama de gri pan ɛni pat: aw mɔch fɔ sev, lɔn if i gɛt wan, inshɔrans if i want am. Na di ko-op de sɛt di dyuz."
+      },
+      "sell": {
+        "title": "Di ko-op wej ɛn rayt di sɛl",
+        "body": "Di wokman dɛn de put di krɔp, wet ɛn gred. SaloneFarm de wok di total frɔm di prays list."
+      },
+      "approve": {
+        "title": "Sɛkɔn pɔsin apruv",
+        "body": "Di pɔsin we rayt di sɛl nɔ go ɛva apruv am. Ɔda pɔsin de chɛk di list ɛn apruv di pemɛnt."
+      },
+      "split": {
+        "title": "Di pemɛnt de sheb",
+        "body": "Di baya ɔ ko-op de pe wan tɛm wit mobayl mɔni. Ɛni pat de go strɛt to di lɔn ɔfis, di sev patna, di ko-op ɛn di fama. SaloneFarm de gi di instrɔkshɔn, i nɔ de ɛva kip di mɔni."
+      },
+      "receipt": {
+        "title": "Di fama gɛt di mɔni ɛn SMS",
+        "body": "Di fama in pat de kam na mobayl mɔni. Di SMS de sho ɔl di pat dɛn, so yu nɔ nid fɔ gɛs, ɛn yu gɛt sɔntin fɔ sho."
+      },
+      "grow": {
+        "title": "Di sɛl de bil rɛkɔd",
+        "body": "Sɛl, sev ɛn lɔn we yu pe de ad pɔynt na di Fam Paspɔt. Wit gud rɛkɔd di fama kin aks fɔ sid ɛn fɛtilayza pan lɔn, ɛn di lɔn de pe frɔm di nɛks sɛl."
+      }
+    },
+    "exampleTitle": "Ɛgzampul wit lɔn",
+    "exampleLead": "Aminata sɛl rɛs fɔ {gross}. I stil owe {loan} fɔ fɛtilayza, i de sev 15% ɛn in ko-op de tek 2% dyuz.",
+    "orderTitle": "Wetin de kɔmɔt, na dis ɔda",
+    "order": {
+      "loan": {
+        "title": "Lɔn",
+        "body": "Wetin lɛf fɔ pe, bɔt nɔto mɔ pas 60% pan di sɛl."
+      },
+      "insurance": {
+        "title": "Inshɔrans",
+        "body": "Na if di fama bay am ɛn i nɔ dɔn pe di primiɔm yet. Aminata nɔ gɛt wan."
+      },
+      "savings": {
+        "title": "Sev",
+        "body": "Di pat we di fama pik: 15% pan wetin lɛf afta di lɔn."
+      },
+      "dues": {
+        "title": "Ko-op dyuz",
+        "body": "Na di ko-op de sɛt am: ya na 2% pan di ol sɛl."
+      },
+      "farmer": {
+        "title": "Di fama",
+        "body": "Ɔl di rɛst, ɛn at list 30% pan di sɛl ɔltɛm. If di pat dɛn pasmak, wi de mek dɛn smɔl."
+      }
+    },
+    "rolesTitle": "Wetin yu de du",
+    "rolesLead": "Ɛnibɔdi de si nɔmɔ wetin i nid fɔ in pat.",
+    "roles": {
+      "farmer": {
+        "title": "Fama dɛn",
+        "s1": "Rɛjista wit ejɛnt, yu ko-op ɔ yu fon.",
+        "s2": "Pik aw mɔch fɔ sev, dɔn sɛl tru yu ko-op ɔ baya.",
+        "s3": "Chɛk yu mɔni, paspɔt ɛn lɔn, ɛn se udat kin si yu rɛkɔd."
+      },
+      "coop": {
+        "title": "Ko-op dɛn",
+        "s1": "Rɛjista mɛmba dɛn ɛn sɛt prays ɛn dyuz.",
+        "s2": "Rayt wetin mɛmba dɛn briŋ ɛn lɛ sɛkɔn pɔsin apruv.",
+        "s3": "Pe ɔlman wan tɛm, ɛn sɛl na di makit if yu want."
+      },
+      "buyer": {
+        "title": "Baya dɛn",
+        "s1": "Gri pan prays fɔ di krɔp we yu want.",
+        "s2": "Rayt wetin yu bay ɔ apruv wetin yu wokman dɛn rayt.",
+        "s3": "Pe wan tɛm, ɛn kip list fɔ di fama dɛn we di krɔp kɔmɔt frɔm."
+      },
+      "lender": {
+        "title": "Lɔn ɔfis dɛn",
+        "s1": "Sɛt lɔn: amɔnt, kɔst, krɔp ɛn udat kin aks.",
+        "s2": "Rid di paspɔt dɛn we fama gri fɔ sheb, ɛn apruv ɔ rifyuz.",
+        "s3": "Fala di pemɛnt dɛn we de kam frɔm sɛl."
+      },
+      "dealer": {
+        "title": "Agro-dila dɛn",
+        "s1": "Lɛ SaloneFarm chɛk yu shɔp.",
+        "s2": "Put di fama in vawcha kod ɛn di tin dɛn. Di fama de kɔnfɔm wit SMS kod.",
+        "s3": "Gɛt yu mɔni na mobayl mɔni, ɛn sɛl na di makit bak."
+      },
+      "insurer": {
+        "title": "Inshɔrans kɔmni dɛn",
+        "s1": "Sɛt kɔva wit klia limit fɔ ren ɔ avɛst.",
+        "s2": "Put di nɔmba we dɛn mɛzhɔ fɔ ɛni distrikt.",
+        "s3": "Chɛk udat go gɛt mɔni, dɔn kɔnfɔm. Fama dɛn de gɛt SMS."
+      }
+    },
+    "phoneTitle": "I de wok pan di fon we yu gɛt",
+    "phone": {
+      "ussd": {
+        "title": "Ɛni fon",
+        "body": "Dayal {code} fɔ si yu las pemɛnt, sev, paspɔt ɛn lɔn. Yu nɔ nid intanɛt."
+      },
+      "app": {
+        "title": "Smatfon",
+        "body": "Opin SaloneFarm na di brawza ɔ put am as ap. Inglish ɛn Krio."
+      },
+      "agent": {
+        "title": "Nɛtwɔk nɔ de",
+        "body": "Fil ejɛnt kin stil rɛjista fama dɛn. Di rɛkɔd dɛn de go we nɛtwɔk kam bak."
+      }
+    },
+    "safeTitle": "Aw yu mɔni ɛn yu rɛkɔd de sef",
+    "safe": {
+      "s1": "SaloneFarm nɔ de ɛva kip yu mɔni.",
+      "s2": "Lɔn, chenj pan sev ɛn inshɔrans nid yu PIN. Wi nɔ de aks fɔ am na fon, SMS ɔ chat.",
+      "s3": "Na yu nɔmɔ de disayd us lɔn ɔfis kin si yu paspɔt, ɛn yu kin si udat luk am.",
+      "s4": "Impɔtant tin dɛn we pipul du de na lɔg we nɔbɔdi nɔ go ebul chenj."
+    },
+    "ctaTitle": "Yu want si am de wok?",
+    "ctaBody": "Tray di dɛmo as fama, ko-op ɔ lɔn ɔfis, ɔ rid di kwɛstyɔn dɛn we pipul de aks mɔ."
+  },
+  "siteVision": {
+    "vision": "Wetin wi de luk fɔ",
+    "mission": "Wetin wi kam fɔ du",
+    "more": "Mɔ bɔt wi"
   }
 }

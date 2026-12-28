@@ -186,10 +186,10 @@ describe("texts of the public pages", () => {
 
   it("shows the built-in About page until an admin saves another", async () => {
     expect(await getAbout()).toEqual(DEFAULT_ABOUT);
-    await saveAbout(admin, { ...DEFAULT_ABOUT, en: { title: "Us", lead: "Lead", body: "Body" } });
+    await saveAbout(admin, { ...DEFAULT_ABOUT, en: { ...DEFAULT_ABOUT.en, title: "Us" } });
     expect((await getAbout()).en.title).toBe("Us");
     await expect(
-      saveAbout(admin, { ...DEFAULT_ABOUT, kri: { title: "", lead: "", body: "" } }),
+      saveAbout(admin, { ...DEFAULT_ABOUT, kri: { ...DEFAULT_ABOUT.kri, title: "", vision: "" } }),
     ).rejects.toThrow();
   });
 

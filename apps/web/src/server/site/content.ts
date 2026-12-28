@@ -28,8 +28,13 @@ const EMPTY_CONTACT: ContactDetails = {
 const read = async (key: string) =>
   (await prisma.siteContent.findUnique({ where: { key } }))?.value ?? null;
 
+/** Texts saved before a field existed keep working: the missing field shows its built-in text. */
 export async function getAbout() {
-  const saved = aboutSchema.safeParse(await read("about"));
+  const value = (await read("about")) as Partial<Record<"en" | "kri", object>> | null;
+  const saved = aboutSchema.safeParse({
+    en: { ...DEFAULT_ABOUT.en, ...value?.en },
+    kri: { ...DEFAULT_ABOUT.kri, ...value?.kri },
+  });
   return saved.success ? saved.data : DEFAULT_ABOUT;
 }
 

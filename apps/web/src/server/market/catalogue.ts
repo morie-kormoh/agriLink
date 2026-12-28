@@ -174,7 +174,7 @@ async function popularProducts(take: number) {
 
 /** For the site's home page: what sells most, then the newest, so the row is full from day one. */
 export async function marketPreview(take = 10) {
-  const [popular, newest, categories] = await Promise.all([
+  const [popular, newest] = await Promise.all([
     popularProducts(take),
     prisma.marketProduct.findMany({
       where: { ...visibleProduct, stockQty: { gt: 0 } },
@@ -182,13 +182,9 @@ export async function marketPreview(take = 10) {
       orderBy: { createdAt: "desc" },
       take,
     }),
-    listCategories(),
   ]);
   const seen = new Set(popular.map((p) => p.id));
-  return {
-    items: [...popular, ...newest.filter((p) => !seen.has(p.id))].slice(0, take),
-    categories: categories.filter((c) => c.count > 0),
-  };
+  return [...popular, ...newest.filter((p) => !seen.has(p.id))].slice(0, take);
 }
 
 /** Open shops with something for sale, the fullest first. */

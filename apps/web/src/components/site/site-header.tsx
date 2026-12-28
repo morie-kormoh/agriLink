@@ -17,6 +17,8 @@ export async function SiteHeader({ dark = false }: { dark?: boolean }) {
   const [t, user] = await Promise.all([getTranslations("site"), getMarketUser()]);
   const links = [
     { href: "/market", label: t("market") },
+    { href: "/services", label: t("services") },
+    { href: "/how-it-works", label: t("how") },
     { href: "/fund", label: t("fund") },
     { href: "/about", label: t("about") },
     { href: "/faqs", label: t("faqs") },

@@ -87,7 +87,7 @@ Daily jobs (savings releases, arrears, expiry) run from the worker at 07:00; to 
 
 ### Public pages and messages
 
-- `/about`, `/faqs` and `/contact` are open to everyone. A super admin edits their texts, the contact details and the questions in **Website** (`/admin/site`), in English and Krio. Contact details stay hidden until they are filled in.
+- `/services`, `/how-it-works`, `/about`, `/faqs` and `/contact` are open to everyone. A super admin edits the About text, the vision and mission, the contact details and the questions in **Website** (`/admin/site`), in English and Krio. The texts of `/services` and `/how-it-works` are in `packages/i18n/messages`. Contact details stay hidden until they are filled in.
 - Anyone can write to the SaloneFarm team: visitors at `/contact`, signed-in people at `/messages`. Admins answer in **Messages** (`/admin/messages`).
 - Existing database: run `pnpm db:deploy`, then `pnpm db:seed` for the first questions. `seed:demo` adds a few demo conversations.
 

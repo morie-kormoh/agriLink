@@ -5,6 +5,10 @@ export const DEFAULT_ABOUT: { en: AboutText; kri: AboutText } = {
   en: {
     title: "About SaloneFarm",
     lead: "SaloneFarm helps farmers in Sierra Leone get paid safely, save at harvest and borrow against their own record.",
+    vision:
+      "A Sierra Leone where every farmer, in every district, can turn a good harvest into a better life.",
+    mission:
+      "To give farmers and their co-ops safe payments, savings at harvest and fair credit on any phone, built on records that belong to the farmer.",
     body: `## The problem
 Many farmers sell for cash. There is no record of the sale, money is hard to save, and without a record no lender can say yes.
 
@@ -26,6 +30,9 @@ SaloneFarm never holds your money, and never asks for your PIN by phone, SMS or 
   kri: {
     title: "Bɔt SaloneFarm",
     lead: "SaloneFarm de ɛp fama dɛn na Salone fɔ gɛt dɛn mɔni sef, sev na avɛst tɛm ɛn lɛnt wit dɛn yon rɛkɔd.",
+    vision: "Wan Salone usai ɛni fama, na ɛni distrikt, kin tɔn gud avɛst to bɛtɛ layf.",
+    mission:
+      "Fɔ gi fama ɛn dɛn ko-op sef pemɛnt, sev na avɛst tɛm ɛn fayn lɔn pan ɛni fon, wit rɛkɔd we na di fama gɛt am.",
     body: `## Di prɔblɛm
 Bɔku fama de sɛl fɔ kash. Rɛkɔd nɔ de fɔ di sɛl, i at fɔ sev, ɛn if rɛkɔd nɔ de, lɔn ɔfis nɔ go gri.
 

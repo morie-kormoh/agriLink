@@ -29,7 +29,13 @@ export const contactDetailsSchema = z.object({
 });
 export type ContactDetails = z.infer<typeof contactDetailsSchema>;
 
-const aboutText = z.object({ title: required(120), lead: required(400), body: required(8000) });
+const aboutText = z.object({
+  title: required(120),
+  lead: required(400),
+  body: required(8000),
+  vision: required(500),
+  mission: required(500),
+});
 export const aboutSchema = z.object({ en: aboutText, kri: aboutText });
 export type AboutText = z.infer<typeof aboutText>;
 

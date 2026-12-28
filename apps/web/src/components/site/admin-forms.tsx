@@ -142,13 +142,13 @@ export function AboutForm({ value }: { value: { en: AboutText; kri: AboutText } 
           {(["en", "kri"] as const).map((l) => (
             <div key={l} className="space-y-4">
               <p className="font-semibold">{t(l)}</p>
-              {(["title", "lead", "body"] as const).map((k) => (
+              {(["title", "lead", "vision", "mission", "body"] as const).map((k) => (
                 <TextField
                   key={k}
                   id={`about-${l}-${k}`}
                   label={t(`about_${k}`)}
                   value={v[l][k]}
-                  rows={k === "title" ? undefined : k === "lead" ? 3 : 14}
+                  rows={k === "title" ? undefined : k === "body" ? 14 : 3}
                   error={errors[`${l}.${k}`]}
                   onChange={(x) => setV({ ...v, [l]: { ...v[l], [k]: x } })}
                 />

@@ -1,27 +1,37 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRightIcon, HandCoinsIcon, StoreIcon, UsersIcon, WheatIcon } from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { SplitRibbon } from "@agrilink/ui/components/split-ribbon";
 import { cn } from "@agrilink/ui/lib/utils";
 import { Shelf } from "@/components/market/shelf";
+import { SERVICES } from "@/components/site/services";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SITE_WIDTH, SiteHeader } from "@/components/site/site-header";
+import { VisionMission } from "@/components/site/vision-mission";
 import { marketPreview } from "@/server/market/catalogue";
+import { getAbout } from "@/server/site/content";
+import { DEFAULT_ABOUT } from "@/server/site/defaults";
 
 /**
  * Landing page (docs/ui §6.6). The hero is the product itself: a real-looking payment splitting into
  * its parts, played once on load.
  */
 export default async function LandingPage() {
-  const [t, market] = await Promise.all([
+  const [t, locale, texts, market] = await Promise.all([
     getTranslations(),
+    getLocale(),
+    getAbout().catch((err: unknown) => {
+      console.error("home: about text failed", err);
+      return DEFAULT_ABOUT;
+    }),
     // The page still has to open when the shop can't be read.
     marketPreview().catch((err: unknown) => {
       console.error("home: market preview failed", err);
       return null;
     }),
   ]);
+  const about = texts[locale === "kri" ? "kri" : "en"];
   const steps = [
     t("landing.how1"),
     t("landing.how2"),
@@ -89,37 +99,53 @@ export default async function LandingPage() {
       </section>
 
       <main className="flex-1">
-        {market?.items.length ? (
+        {market?.length ? (
           <section className={cn(SITE_WIDTH, "py-12 lg:py-16")}>
             <Shelf
               large
               title={t("landing.marketTitle")}
               body={t("landing.marketBody")}
-              items={market.items}
+              items={market}
             />
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
-              <nav
-                aria-label={t("landing.marketCategories")}
-                className="flex flex-wrap gap-2 sm:min-w-0 sm:flex-1"
-              >
-                {market.categories.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/market/c/${c.slug}`}
-                    className="bg-card hover:border-primary hover:text-primary inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors"
-                  >
-                    {t(`market.cat.${c.nameKey}`)}
-                  </Link>
-                ))}
-              </nav>
-              <Button asChild size="lg" className="max-sm:w-full">
-                <Link href="/market">
-                  {t("landing.marketAll")} <ArrowRightIcon />
-                </Link>
-              </Button>
-            </div>
+            <Button asChild size="lg" className="mt-6 max-sm:w-full">
+              <Link href="/market">
+                {t("landing.marketAll")} <ArrowRightIcon />
+              </Link>
+            </Button>
           </section>
         ) : null}
+
+        <section className={cn(market?.length && "border-t")}>
+          <div className={cn(SITE_WIDTH, "py-12 lg:py-16")}>
+            <h2 className="text-3xl font-bold">{t("siteServices.homeTitle")}</h2>
+            <p className="text-muted-foreground mt-2">{t("siteServices.homeLead")}</p>
+            <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map(({ key, icon: Icon }) => (
+                <li key={key}>
+                  <Link href={`/services#${key}`} className="group flex gap-4">
+                    <Icon
+                      className="text-indigo mt-0.5 size-6 shrink-0 dark:text-white"
+                      aria-hidden
+                    />
+                    <span>
+                      <span className="font-display block text-lg font-bold group-hover:underline">
+                        {t(`siteServices.items.${key}.title`)}
+                      </span>
+                      <span className="text-muted-foreground mt-1 block text-sm">
+                        {t(`siteServices.items.${key}.body`)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="outline" size="lg" className="mt-8 max-sm:w-full">
+              <Link href="/services">
+                {t("siteServices.seeAll")} <ArrowRightIcon />
+              </Link>
+            </Button>
+          </div>
+        </section>
 
         <section className="bg-card border-y">
           <div className={cn(SITE_WIDTH, "py-12 lg:py-16")}>
@@ -138,6 +164,17 @@ export default async function LandingPage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className="border-b">
+          <div className={cn(SITE_WIDTH, "py-12 lg:py-16")}>
+            <VisionMission vision={about.vision} mission={about.mission} large />
+            <Button asChild variant="outline" size="lg" className="mt-8 max-sm:w-full">
+              <Link href="/about">
+                {t("siteVision.more")} <ArrowRightIcon />
+              </Link>
+            </Button>
           </div>
         </section>
 
