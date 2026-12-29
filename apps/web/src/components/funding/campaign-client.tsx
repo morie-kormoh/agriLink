@@ -7,9 +7,11 @@ import { CheckIcon, Loader2Icon, SaveIcon, SendIcon, Undo2Icon } from "lucide-re
 import { Button } from "@agrilink/ui/components/button";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
+import { Checkbox } from "@agrilink/ui/components/misc";
 import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { toast } from "@agrilink/ui/components/sonner";
 import { Textarea } from "@agrilink/ui/components/textarea";
+import { formatLe } from "@agrilink/validation";
 import {
   finishCampaignAction,
   markDeployedAction,
@@ -219,18 +221,48 @@ export function DeployCampaign({ id }: { id: string }) {
   );
 }
 
-export function FinishCampaign({ id }: { id: string }) {
+export function FinishCampaign({
+  id,
+  owedLe,
+  backers,
+}: {
+  id: string;
+  /** What backers have not got back yet; "0.00" when all is paid. */
+  owedLe: string;
+  backers: number;
+}) {
   const t = useTranslations("campaigns");
   const { pending, go } = useGo();
+  const [sure, setSure] = useState(false);
+  const owed = Number(owedLe) > 0;
   return (
-    <Button
-      variant="outline"
-      disabled={pending}
-      onClick={() => {
-        if (window.confirm(t("finishConfirm"))) go(() => finishCampaignAction(id), t("finished"));
-      }}
-    >
-      <CheckIcon /> {t("finish")}
-    </Button>
+    <div className="space-y-3">
+      {owed ? (
+        <div className="border-gold bg-gold/15 space-y-3 rounded-xl border p-4">
+          <p className="font-semibold">
+            {t("owedTitle", { amount: formatLe(owedLe), n: backers })}
+          </p>
+          <p>{t("owedBody")}</p>
+          <label className="flex items-start gap-3">
+            <Checkbox
+              className="mt-0.5"
+              checked={sure}
+              onCheckedChange={(c) => setSure(c === true)}
+            />
+            {t("owedAccept", { amount: formatLe(owedLe) })}
+          </label>
+        </div>
+      ) : null}
+      <Button
+        variant="outline"
+        disabled={pending || (owed && !sure)}
+        onClick={() => {
+          if (window.confirm(t("finishConfirm")))
+            go(() => finishCampaignAction(id, owedLe), t("finished"));
+        }}
+      >
+        <CheckIcon /> {t("finish")}
+      </Button>
+    </div>
   );
 }

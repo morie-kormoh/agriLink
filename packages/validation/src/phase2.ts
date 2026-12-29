@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { MobileMoneyProvider } from "@agrilink/db/enums";
+import { MobileMoneyProvider, PledgeProblemReason } from "@agrilink/db/enums";
 import { pinEntry } from "./finance";
+import { moneyLe } from "./money";
+import { normalizeSlPhone } from "./phone";
 import { positiveMoney } from "./trade";
 
 /** Module 12 — insurance and crowdfunding. */
@@ -135,6 +137,57 @@ export const pledgeSchema = z.object({
   acceptRisk: z.literal(true, { error: "Accept the risk statement to continue" }),
 });
 export type PledgeInput = z.input<typeof pledgeSchema>;
+
+/** Same person, however they typed it: "076 123456" is "+23276123456", "A@x.sl" is "a@x.sl". */
+export const contactKey = (contact: string) =>
+  (contact.includes("@") ? null : normalizeSlPhone(contact)) ??
+  contact.toLowerCase().replace(/\s+/g, "");
+
+/** A backer looks up their own pledge. The code works with or without "PLG-", spaces and capitals. */
+export const checkPledgeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .max(40)
+    .transform((v) =>
+      v
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .replace(/^PLG/, ""),
+    )
+    .refine((v) => /^[0-9A-Z]{4,20}$/.test(v), {
+      message: "Enter the code as you got it, like PLG-1A2B3C4D5E.",
+    })
+    .transform((v) => `PLG-${v}`),
+  contact: z.string().trim().min(5, "Enter the phone or email you gave.").max(120),
+});
+export type CheckPledgeInput = z.input<typeof checkPledgeSchema>;
+
+/** The partner's staff write down what the partner already paid back. */
+export const pledgePaybackSchema = z.object({ amountLe: positiveMoney, reference: name(3, 80) });
+export type PledgePaybackInput = z.input<typeof pledgePaybackSchema>;
+/** `seen` stands for the shares that were on the screen. */
+export const campaignPaybackSchema = pledgePaybackSchema.extend({ seen: z.string().max(100) });
+export type CampaignPaybackInput = z.input<typeof campaignPaybackSchema>;
+
+/** A wrong payback: what it should have been. 0 = it never happened. */
+export const correctionSchema = z.object({ amountLe: moneyLe, reason: name(5, 300) });
+export type CorrectionInput = z.input<typeof correctionSchema>;
+export const correctionDecisionSchema = z
+  .object({ approve: z.boolean(), note: optional(300) })
+  .refine((v) => v.approve || v.note, { path: ["note"], message: "Say why you decline." });
+export type CorrectionDecisionInput = z.input<typeof correctionDecisionSchema>;
+
+/** The backer proves the pledge is theirs the same way as when they look at it. */
+export const pledgeProblemSchema = checkPledgeSchema.extend({
+  reason: z.enum(PledgeProblemReason),
+  message: name(10, 1000),
+});
+export type PledgeProblemInput = z.input<typeof pledgeProblemSchema>;
+export const problemAnswerSchema = z.object({ answer: name(5, 1000), reference: optional(80) });
+export type ProblemAnswerInput = z.input<typeof problemAnswerSchema>;
+export const problemSolvedSchema = z.object({ resolution: name(5, 1000) });
+export type ProblemSolvedInput = z.input<typeof problemSolvedSchema>;
 
 export const pledgeEventSchema = z.object({
   eventId: z.string().min(1).max(100),

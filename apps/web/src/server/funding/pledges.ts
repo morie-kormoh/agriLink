@@ -2,6 +2,9 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { PledgeStatus, Prisma, prisma } from "@agrilink/db";
 import {
+  checkPledgeSchema,
+  type CheckPledgeInput,
+  contactKey,
   formatLe,
   pledgeEventSchema,
   pledgeSchema,
@@ -14,7 +17,8 @@ import { isDemoMode } from "../demo/flags";
 import { AppError, forbidden, notFound } from "../errors";
 import { oncePerEvent } from "../partners/service";
 import { hitRateLimit } from "../rate-limit";
-import { campaignScope, publicCampaign } from "./campaigns";
+import { campaignImpact, campaignScope, MIN_GROUP, publicCampaign } from "./campaigns";
+import { farmersPaidFor } from "./paybacks";
 
 /** Backers (module 12). SaloneFarm notes the pledge and sends the person to the partner to pay. */
 
@@ -42,13 +46,14 @@ export async function createPledge(slug: string, input: PledgeInput, ip: string)
       riskAcceptedAt: new Date(),
     },
   });
-  if (!partner?.checkoutUrl) return { ref: pledge.ref, url: `/fund/checkout/${pledge.ref}` };
+  const made = { ref: pledge.ref, amountLe: pledge.amountLe.toFixed(2) };
+  if (!partner?.checkoutUrl) return { ...made, url: `/fund/checkout/${pledge.ref}` };
   // Only the reference and amount go in the address: never the person's name or contact.
   const url = new URL(partner.checkoutUrl);
   url.searchParams.set("ref", pledge.ref);
   url.searchParams.set("amount", pledge.amountLe.toFixed(2));
   url.searchParams.set("currency", "SLE");
-  return { ref: pledge.ref, url: url.toString() };
+  return { ...made, url: url.toString() };
 }
 
 /** A message from the partner about one pledge. Repeats are ignored. */
@@ -96,10 +101,21 @@ async function applyPledgeEvent(partnerOrgId: string, e: PledgeEvent) {
         data = { status: "REFUNDED" };
         break;
       case "pledge.repaid": {
-        if (p.status !== "CONFIRMED" || !["DEPLOYED", "REPAYING"].includes(campaign.status))
+        // After the full amount is back, a return can still follow.
+        if (
+          !["CONFIRMED", "REPAID"].includes(p.status) ||
+          !["DEPLOYED", "REPAYING"].includes(campaign.status)
+        )
           throw conflict();
+        await farmersPaidFor(tx, campaign.id, e.amountLe);
         const repaid = p.repaidLe.plus(e.amountLe);
-        data = { repaidLe: repaid, ...(repaid.gte(p.amountLe) ? { status: "REPAID" } : {}) };
+        data = {
+          repaidLe: repaid,
+          ...(repaid.gte(p.amountLe) ? { status: "REPAID" } : {}),
+          paybacks: {
+            create: { amountLe: e.amountLe, reference: e.partnerRef, source: "PARTNER_SYSTEM" },
+          },
+        };
         break;
       }
     }
@@ -150,6 +166,96 @@ export async function pledgeStatus(ref: string) {
   });
 }
 
+/**
+ * The pledge of the person who asks: code and contact must both fit. A wrong code and a wrong
+ * contact get the same answer, and tries are limited, so nobody can find out who gave.
+ */
+export async function ownPledge(input: CheckPledgeInput, ip: string) {
+  const data = checkPledgeSchema.parse(input);
+  const limits = await Promise.all([
+    hitRateLimit(`pledge-check:${ip}`, 40, 3600),
+    hitRateLimit(`pledge-check:${data.code}`, 30, 3600),
+  ]);
+  if (limits.some((l) => !l.allowed))
+    throw new AppError("RATE_LIMITED", "Too many attempts. Try again in an hour.");
+  const p = await prisma.pledge.findUnique({
+    where: { ref: data.code },
+    select: {
+      id: true,
+      ref: true,
+      amountLe: true,
+      repaidLe: true,
+      status: true,
+      partnerRef: true,
+      createdAt: true,
+      backerContact: true,
+      paybacks: {
+        orderBy: { createdAt: "desc" },
+        include: { corrections: { where: { status: "APPROVED" }, orderBy: { decidedAt: "asc" } } },
+      },
+      problems: { orderBy: { createdAt: "desc" }, take: 10 },
+      campaign: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          status: true,
+          raisedLe: true,
+          targetLe: true,
+          partnerOrgId: true,
+          partnerOrg: { select: { name: true } },
+        },
+      },
+    },
+  });
+  if (!p || contactKey(p.backerContact) !== contactKey(data.contact))
+    throw new AppError("NOT_FOUND", "No pledge fits this code and contact. Check both.");
+  return p;
+}
+
+/** What a backer sees about their own pledge. */
+export async function checkPledge(input: CheckPledgeInput, ip: string) {
+  const p = await ownPledge(input, ip);
+  const impact = await campaignImpact(p.campaign.id);
+  return {
+    ref: p.ref,
+    amountLe: p.amountLe.toFixed(2),
+    repaidLe: p.repaidLe.toFixed(2),
+    status: p.status,
+    partnerRef: p.partnerRef,
+    createdAt: p.createdAt.toISOString(),
+    partner: p.campaign.partnerOrg.name,
+    paybacks: p.paybacks.map((b) => ({
+      id: b.id,
+      amountLe: b.amountLe.toFixed(2),
+      reference: b.reference,
+      date: b.createdAt.toISOString(),
+      /** What it said first, when it was corrected */
+      firstLe: b.corrections[0]?.fromLe.toFixed(2) ?? null,
+    })),
+    problems: p.problems.map((x) => ({
+      id: x.id,
+      reason: x.reason,
+      message: x.message,
+      status: x.status,
+      answer: x.answer,
+      answerReference: x.answerReference,
+      resolution: x.resolution,
+      date: x.createdAt.toISOString(),
+    })),
+    campaign: {
+      title: p.campaign.title,
+      slug: p.campaign.slug,
+      status: p.campaign.status,
+      raisedLe: p.campaign.raisedLe.toFixed(2),
+      targetLe: p.campaign.targetLe.toFixed(2),
+      /** Null while so few farmers borrowed that the number could point at one of them. */
+      farmersRepaidPct: impact.farmers >= MIN_GROUP ? impact.repaidPct : null,
+    },
+  };
+}
+export type PledgeCheck = Awaited<ReturnType<typeof checkPledge>>;
+
 /** Demo only: plays the partner's payment page. No money moves. */
 export async function demoCheckout(ref: string, pay: boolean) {
   if (!isDemoMode()) throw forbidden();
@@ -171,6 +277,8 @@ export async function demoCheckout(ref: string, pay: boolean) {
 export interface PledgeFilter {
   campaign?: string;
   status?: string;
+  /** Part of the pledge code, or of the partner's payment reference. */
+  q?: string;
   page?: number;
 }
 /** Who gave the money is known to the partner that holds it (and SaloneFarm), not to the co-op. */
@@ -184,10 +292,13 @@ export async function searchPledges(actor: Actor, f: PledgeFilter, pageSize = 25
   const campaigns = await prisma.campaign.findMany({
     where: campaignScope(actor),
     orderBy: { createdAt: "desc" },
-    select: { id: true, ref: true, title: true },
+    select: { id: true, ref: true, title: true, status: true },
   });
   const status = Object.values(PledgeStatus).find((x) => x === f.status);
+  const q = typeof f.q === "string" ? f.q.trim().slice(0, 100) : "";
+  const has = { contains: q, mode: "insensitive" as const };
   const scope: Prisma.PledgeWhereInput = {
+    ...(q ? { OR: [{ ref: has }, ...(names ? [{ partnerRef: has }] : [])] } : {}),
     campaignId: f.campaign
       ? { in: campaigns.filter((c) => c.id === f.campaign).map((c) => c.id) }
       : { in: campaigns.map((c) => c.id) },
@@ -209,7 +320,8 @@ export async function searchPledges(actor: Actor, f: PledgeFilter, pageSize = 25
         repaidLe: true,
         status: true,
         createdAt: true,
-        campaign: { select: { id: true, ref: true, title: true } },
+        campaign: { select: { id: true, ref: true, title: true, status: true } },
+        partnerRef: names,
         backerName: names,
         backerContact: names,
       },

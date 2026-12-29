@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@agrilink/ui/components/blocks";
+import { Button } from "@agrilink/ui/components/button";
 import { Progress } from "@agrilink/ui/components/misc";
 import { formatLe } from "@agrilink/validation";
 import { PledgeForm } from "@/components/funding/pledge-client";
@@ -94,6 +96,13 @@ export default async function CampaignPage({ params }: Props) {
         ) : (
           <p className="bg-secondary rounded-lg p-3 text-sm">{t("notOpen")}</p>
         )}
+        {/* Whatever the status: people who gave come back here to see what was paid back. */}
+        <div className="space-y-2 border-t pt-4">
+          <p className="text-sm">{t("check.already")}</p>
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/fund/check">{t("check.title")}</Link>
+          </Button>
+        </div>
       </aside>
     </div>
   );

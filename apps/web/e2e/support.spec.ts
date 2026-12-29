@@ -207,11 +207,12 @@ test("the sidebar groups pages by feature", async ({ page }) => {
   await expect(crowdfunding.getByRole("link")).toHaveText([
     "Campaigns",
     "Pledges",
+    "Problems",
     "Farmer repayments",
   ]);
   // Remembered after a reload; closing works too.
   await page.reload();
-  await expect(crowdfunding.getByRole("link")).toHaveCount(3);
+  await expect(crowdfunding.getByRole("link")).toHaveCount(4);
   await heading("Crowdfunding").click();
   await expect(crowdfunding.getByRole("link")).toHaveCount(0);
   // The group of the current page is open, also when it was closed before.

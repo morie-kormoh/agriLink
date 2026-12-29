@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@agrilink/ui/components/blocks";
 import { Button } from "@agrilink/ui/components/button";
 import { formatLe } from "@agrilink/validation";
+import { PledgeCode } from "@/components/funding/pledge-client";
 import { pledgeTone } from "@/components/funding/tones";
 import { pledgeStatus } from "@/server/funding/pledges";
 
@@ -24,19 +25,19 @@ export default async function Page({ params }: { params: Promise<{ ref: string }
       <StatusBadge tone={pledgeTone(p.status)}>{tc(`pledgeStatus.${p.status}`)}</StatusBadge>
       <h1 className="font-display text-2xl font-bold">{t(`${key}Title`)}</h1>
       <p>{t(key, { partner: p.campaign.partnerOrg.name })}</p>
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <dt className="text-muted-foreground">{t("amount")}</dt>
-          <dd className="font-semibold tabular-nums">{formatLe(p.amountLe.toFixed(2))}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">{tc("ref")}</dt>
-          <dd className="font-semibold">{p.ref}</dd>
-        </div>
+      <dl className="text-sm">
+        <dt className="text-muted-foreground">{t("amount")}</dt>
+        <dd className="font-semibold tabular-nums">{formatLe(p.amountLe.toFixed(2))}</dd>
       </dl>
-      <Button asChild variant="outline">
-        <Link href={`/fund/${p.campaign.slug}`}>{t("backToCampaign")}</Link>
-      </Button>
+      <PledgeCode code={p.ref} />
+      <div className="flex flex-wrap gap-3">
+        <Button asChild>
+          <Link href={`/fund/check?code=${p.ref}`}>{t("check.title")}</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={`/fund/${p.campaign.slug}`}>{t("backToCampaign")}</Link>
+        </Button>
+      </div>
     </div>
   );
 }

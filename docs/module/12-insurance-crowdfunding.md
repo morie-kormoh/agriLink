@@ -95,6 +95,7 @@ model Pledge {
   partnerRef  String?                 // funds held by partner
   status      String  // PLEDGED, CONFIRMED, REFUNDED, REPAID
 }
+// Built later: PledgePayback, PaybackCorrection, PledgeProblem (packages/db/prisma/schema/phase2.prisma)
 ```
 
 ## 5. Business rules
@@ -148,8 +149,20 @@ The software is built. **Going live still needs the contracts and approvals in Â
 - Co-op drafts a campaign (`/coop/campaigns`), partner and lender both approve, then it is public at `/fund`.
 - The risk statement must be accepted before a pledge. The backer pays at the partner's checkout; SaloneFarm never holds the money. `/fund/checkout/[ref]` is a stand-in for the partner's page and exists only in demo mode.
 - Public pages show totals, never farmers' names. Pledges and farmer repayments have their own pages, both with filters and CSV:
-  - `/partner/pledges`, `/admin/pledges`, `/coop/pledges`: co-ops see amounts, not backers' names.
+  - `/partner/pledges`, `/admin/pledges`, `/coop/pledges`: co-ops see amounts, not backers' names. Search by pledge code; partners and SaloneFarm admins also by the partner's payment reference. A campaign or status choice changes the table at once.
   - `/partner/repayments`, `/admin/repayments`, `/coop/repayments`, `/lender/repayments`: the lender and SaloneFarm admins see each payment with the farmer; partners and co-ops see monthly totals. Co-ops don't see totals of fewer than five farmers.
+- Backers have no account. Every pledge has a code (`PLG-â€¦`), shown before the backer goes to pay and again on `/fund/thanks/[ref]`. The partner should send the backer to that page after paying. At `/fund/check` the code and the contact together show the status, what was paid back and the campaign's progress. The code is not sent by SMS or email.
+- Paybacks to backers come from the partner's system (`pledge.repaid`) or are typed in by the partner at `/partner/pledges`: for one backer, or a total shared by what each one gave. By hand the most is the pledge plus the campaign's expected return, and one payment reference counts once. Backers are paid from what farmers repay: together they can never be marked as paid more than the farmers of that campaign repaid, by hand or by webhook (409). SaloneFarm sends no money. Each payback is a `PledgePayback` row; `Pledge.repaidLe` is their sum.
+- Closing a campaign while backers miss money is possible (harvests fail), but the partner sees the amount and must confirm it. After closing no payback can be recorded.
+
+**When backer and partner disagree**
+
+1. The backer opens `/fund/check` with the code and contact and chooses **Report a problem** (`PledgeProblem`). One open problem per pledge, three reports a day.
+2. Admins and the partner's staff get a bell notification. The partner answers at `/partner/problems` with what happened and the payment reference as proof (text only, no file).
+3. A wrong payback: on the pledge's page (`/partner/pledges/[ref]`) the partner asks for a correction with the right amount and a reason (`PaybackCorrection`). `0` = it never happened. Nothing changes until an admin approves it at `/admin/problems`. More money has the same limits as a new payback, less is always possible, also after the campaign is closed. The first amount, the reason and the decision are kept, and the backer sees that it was corrected.
+4. An admin closes the problem with a text for the backer, who reads it at `/fund/check`. No SMS or email is sent.
+
+Every step is in the audit log. SaloneFarm can't refund anybody: the partner holds the money.
 
 **Webhooks**
 

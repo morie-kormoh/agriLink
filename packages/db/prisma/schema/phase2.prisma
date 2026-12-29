@@ -234,8 +234,93 @@ model Pledge {
   status        PledgeStatus @default(PLEDGED)
   confirmedAt   DateTime?
   createdAt     DateTime     @default(now())
+  paybacks      PledgePayback[]
+  problems      PledgeProblem[]
 
   @@index([campaignId, status])
+}
+
+enum PaybackSource {
+  PARTNER_SYSTEM
+  PARTNER_STAFF
+  /// Paid back before single paybacks were kept
+  EARLIER
+}
+
+/// One payment from the partner to a backer. `Pledge.repaidLe` is the sum of these.
+model PledgePayback {
+  id          String              @id @default(cuid())
+  pledgeId    String
+  pledge      Pledge              @relation(fields: [pledgeId], references: [id], onDelete: Cascade)
+  /// After corrections; what it was before is in `corrections`
+  amountLe    Decimal             @db.Decimal(14, 2)
+  reference   String?
+  source      PaybackSource
+  createdById String?
+  createdAt   DateTime            @default(now())
+  corrections PaybackCorrection[]
+
+  @@index([pledgeId, createdAt])
+}
+
+enum CorrectionStatus {
+  WAITING
+  APPROVED
+  DECLINED
+}
+
+/// The partner asks, a SaloneFarm admin decides. Rows are never changed after the decision.
+model PaybackCorrection {
+  id            String           @id @default(cuid())
+  paybackId     String
+  payback       PledgePayback    @relation(fields: [paybackId], references: [id], onDelete: Cascade)
+  fromLe        Decimal          @db.Decimal(14, 2)
+  toLe          Decimal          @db.Decimal(14, 2)
+  reason        String
+  status        CorrectionStatus @default(WAITING)
+  requestedById String
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?
+  createdAt     DateTime         @default(now())
+
+  @@index([paybackId])
+  @@index([status, createdAt])
+}
+
+enum PledgeProblemReason {
+  NOT_CONFIRMED
+  PAYBACK_MISSING
+  WRONG_AMOUNT
+  OTHER
+}
+
+enum PledgeProblemStatus {
+  OPEN
+  ANSWERED
+  SOLVED
+}
+
+/// A backer says something is wrong. The partner answers, a SaloneFarm admin closes it.
+model PledgeProblem {
+  id              String              @id @default(cuid())
+  pledgeId        String
+  pledge          Pledge              @relation(fields: [pledgeId], references: [id], onDelete: Cascade)
+  reason          PledgeProblemReason
+  message         String
+  status          PledgeProblemStatus @default(OPEN)
+  answer          String?
+  /// The partner's proof: the reference of the payment it is about
+  answerReference String?
+  answeredById    String?
+  answeredAt      DateTime?
+  resolution      String?
+  solvedById      String?
+  solvedAt        DateTime?
+  createdAt       DateTime            @default(now())
+
+  @@index([pledgeId])
+  @@index([status, createdAt])
 }
 
 /// Messages from partners: the same message is applied once.

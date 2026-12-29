@@ -123,6 +123,7 @@ Not started: 13 beyond the audit log and admin pages that already exist.
 
 - Rain and harvest-yield insurance: products, enrolment with terms and PIN (app and USSD), cover with a loan, premiums from sales, loan or payment link, readings by form, CSV or webhook, automatic payouts, insurer portal `/insurer`.
 - Crowdfunding: co-op campaign, approval by partner and lender, public pages at `/fund`, pledges paid at the partner, partner portal `/partner`; pledges and farmer repayments each have their own page with filters and CSV.
+- Backers follow their pledge at `/fund/check` with a code and their contact. The partner records paybacks (one backer or a whole campaign), never more than farmers repaid. Problems: the backer reports, the partner answers, an admin closes; wrong paybacks are corrected only with an admin's approval.
 - Details, webhook format and limits: `docs/module/12-insurance-crowdfunding.md` §9.
 
 ## Module 14 — SaloneFarm Market ✅

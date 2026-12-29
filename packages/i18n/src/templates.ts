@@ -701,6 +701,39 @@ export const SMS_TEMPLATES = define({
     },
     sample: { name: "Aminata Mariama Sesay" },
   },
+  /** Problems with a pledge and wrong paybacks (module 12): under the bell only, for staff. */
+  "pledge.problem": {
+    category: "TRANSACTIONAL",
+    body: {
+      en: "A backer reported a problem with pledge {ref}",
+      kri: "Sɔmbɔdi ripɔt prɔblɛm pan prɔmis {ref}",
+    },
+    sample: { ref: "PLG-1A2B3C4D5E" },
+  },
+  "pledge.problemAnswered": {
+    category: "TRANSACTIONAL",
+    body: {
+      en: "{partner} answered the problem with pledge {ref}",
+      kri: "{partner} dɔn ansa di prɔblɛm pan prɔmis {ref}",
+    },
+    sample: { partner: "FundSalone", ref: "PLG-1A2B3C4D5E" },
+  },
+  "payback.correction": {
+    category: "TRANSACTIONAL",
+    body: {
+      en: "{partner} asks to correct a payback of pledge {ref}",
+      kri: "{partner} want fɔ kɔrɛkt pe-bak pan prɔmis {ref}",
+    },
+    sample: { partner: "FundSalone", ref: "PLG-1A2B3C4D5E" },
+  },
+  "payback.correctionDecided": {
+    category: "TRANSACTIONAL",
+    body: {
+      en: "The correction for pledge {ref} was {approved, select, yes {approved} other {declined}}",
+      kri: "Di kɔrɛkshɔn fɔ prɔmis {ref}: {approved, select, yes {dɛn gri} other {dɛn nɔ gri}}",
+    },
+    sample: { ref: "PLG-1A2B3C4D5E", approved: "yes" },
+  },
   "reply.balance": {
     category: "TRANSACTIONAL",
     href: "/farmer/payments",

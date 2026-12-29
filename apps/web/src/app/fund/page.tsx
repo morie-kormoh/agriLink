@@ -24,6 +24,12 @@ export default async function FundPage() {
       </h1>
       <p className="text-muted-foreground mt-2 max-w-2xl text-lg">{t("lead")}</p>
       <p className="bg-gold/20 mt-4 max-w-2xl rounded-lg p-3 text-sm">{t("riskShort")}</p>
+      <p className="mt-4 text-sm">
+        {t("check.already")}{" "}
+        <Link href="/fund/check" className="text-primary font-medium hover:underline">
+          {t("check.title")}
+        </Link>
+      </p>
       {campaigns.length ? (
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {campaigns.map((c) => (

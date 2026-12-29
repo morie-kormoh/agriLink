@@ -1,11 +1,17 @@
 import "server-only";
 import { type CampaignStatus, Prisma, type Tx, nextSequenceValue, prisma } from "@agrilink/db";
-import { campaignSchema, reviewCampaignSchema, type CampaignInput } from "@agrilink/validation";
+import {
+  campaignSchema,
+  formatLe,
+  reviewCampaignSchema,
+  type CampaignInput,
+} from "@agrilink/validation";
 import { type Actor, can } from "@agrilink/validation/permissions";
 import type { z } from "zod";
 import { audit } from "../audit";
 import { AppError, forbidden, notFound } from "../errors";
 import { licensed } from "../partners/service";
+import { campaignOwed } from "./paybacks";
 
 /**
  * Crowdfunded input pools (module 12). The licensed partner takes, holds and repays backers' money;
@@ -229,17 +235,30 @@ export async function markDeployed(actor: Actor, id: string, reference: string) 
   });
 }
 
-/** The partner has settled with every backer. */
-export async function finishCampaign(actor: Actor, id: string) {
+/**
+ * The partner stops paying back. Harvests can fail, so it may close while people miss money, but
+ * only by naming the amount that is missing now.
+ */
+export async function finishCampaign(actor: Actor, id: string, unpaidLe = "0.00") {
   if (!can(actor, "campaign.service")) throw forbidden();
   const c = await getCampaign(actor, id);
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Campaign" WHERE id = ${c.id} FOR UPDATE`;
+    const { owedLe, backers } = await campaignOwed(c.id, tx);
+    if (owedLe !== unpaidLe)
+      throw new AppError("CONFLICT", `Backers still miss ${formatLe(owedLe)}. Look at it again.`);
     const n = await tx.campaign.updateMany({
       where: { id: c.id, status: { in: ["DEPLOYED", "REPAYING"] } },
       data: { status: "CLOSED" },
     });
     if (n.count !== 1) throw new AppError("CONFLICT", "This campaign can't be closed now.");
-    await audit(tx, { actor, action: "campaign.closed", entity: "Campaign", entityId: c.id });
+    await audit(tx, {
+      actor,
+      action: "campaign.closed",
+      entity: "Campaign",
+      entityId: c.id,
+      after: { unpaidLe: owedLe, unpaidBackers: backers },
+    });
   });
 }
 

@@ -4,9 +4,17 @@ import { getLocale } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import type {
   CampaignInput,
+  CampaignPaybackInput,
+  CheckPledgeInput,
+  CorrectionDecisionInput,
+  CorrectionInput,
   InsuranceProductInput,
   PartnerProfileInput,
   PledgeInput,
+  PledgePaybackInput,
+  PledgeProblemInput,
+  ProblemAnswerInput,
+  ProblemSolvedInput,
   ReadingInput,
 } from "@agrilink/validation";
 import type { Actor } from "@agrilink/validation/permissions";
@@ -19,7 +27,24 @@ import {
   saveCampaign,
   submitCampaign,
 } from "@/server/funding/campaigns";
-import { createPledge, demoCheckout } from "@/server/funding/pledges";
+import {
+  previewCampaignPayback,
+  recordCampaignPayback,
+  recordPledgePayback,
+} from "@/server/funding/paybacks";
+import {
+  checkPledge,
+  createPledge,
+  demoCheckout,
+  type PledgeCheck,
+} from "@/server/funding/pledges";
+import {
+  answerProblem,
+  askCorrection,
+  decideCorrection,
+  reportProblem,
+  solveProblem,
+} from "@/server/funding/problems";
 import { insurerOrgId, previewReadings, recordReadings } from "@/server/insurance/claims";
 import { cancelPolicy, enrolPolicy, loanCoverOffers } from "@/server/insurance/policies";
 import { saveInsuranceProduct, setInsuranceProductActive } from "@/server/insurance/products";
@@ -104,13 +129,56 @@ export async function reviewCampaignAction(
 export async function markDeployedAction(id: string, reference: string) {
   return run((a) => markDeployed(a, id, reference).then(done));
 }
-export async function finishCampaignAction(id: string) {
-  return run((a) => finishCampaign(a, id).then(done));
+export async function finishCampaignAction(id: string, unpaidLe: string) {
+  return run((a) => finishCampaign(a, id, unpaidLe).then(done));
+}
+export async function previewCampaignPaybackAction(campaignId: string, amountLe: string) {
+  return run((a) => previewCampaignPayback(a, campaignId, amountLe));
+}
+export async function recordCampaignPaybackAction(campaignId: string, input: CampaignPaybackInput) {
+  return run((a) => recordCampaignPayback(a, campaignId, input));
+}
+export async function recordPledgePaybackAction(pledgeId: string, input: PledgePaybackInput) {
+  return run((a) => recordPledgePayback(a, pledgeId, input).then(done));
+}
+
+// --- Problems and wrong paybacks -----------------------------------------------
+export async function answerProblemAction(id: string, input: ProblemAnswerInput) {
+  return run((a) => answerProblem(a, id, input).then(done));
+}
+export async function solveProblemAction(id: string, input: ProblemSolvedInput) {
+  return run((a) => solveProblem(a, id, input).then(done));
+}
+export async function askCorrectionAction(paybackId: string, input: CorrectionInput) {
+  return run((a) => askCorrection(a, paybackId, input).then(done));
+}
+export async function decideCorrectionAction(id: string, input: CorrectionDecisionInput) {
+  return run((a) => decideCorrection(a, id, input).then(done));
 }
 
 // --- Backers (public, no account) ----------------------------------------------
 export async function createPledgeAction(slug: string, input: PledgeInput) {
   return open(async () => createPledge(slug, input, (await requestMeta()).ip ?? "unknown"));
+}
+/** Reads only, so no page is refreshed. */
+export async function checkPledgeAction(
+  input: CheckPledgeInput,
+): Promise<ActionResult<PledgeCheck>> {
+  try {
+    return { ok: true, data: await checkPledge(input, (await requestMeta()).ip ?? "unknown") };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+/** Gives back the pledge as it is now, with the new report. */
+export async function reportProblemAction(
+  input: PledgeProblemInput,
+): Promise<ActionResult<PledgeCheck>> {
+  return open(async () => {
+    const ip = (await requestMeta()).ip ?? "unknown";
+    await reportProblem(input, ip);
+    return checkPledge({ code: input.code, contact: input.contact }, ip);
+  });
 }
 export async function demoCheckoutAction(ref: string, pay: boolean) {
   return open(() => demoCheckout(ref, pay));
