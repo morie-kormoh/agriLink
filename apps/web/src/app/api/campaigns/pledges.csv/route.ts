@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 export const GET = api(async (request: Request) => {
   const { actor } = await requireActor();
   const q = Object.fromEntries(new URL(request.url).searchParams);
-  const r = await searchPledges(actor, { campaign: q.campaign, status: q.status }, 10_000);
+  const r = await searchPledges(actor, { campaign: q.campaign, status: q.status, q: q.q }, 10_000);
   return csvResponse(
     "pledges",
     [
       "ref",
-      ...(r.names ? ["backer", "contact"] : []),
+      ...(r.names ? ["payment_ref", "backer", "contact"] : []),
       "campaign",
       "amount_le",
       "paid_back_le",
@@ -23,7 +23,7 @@ export const GET = api(async (request: Request) => {
     ],
     r.items.map((p) => [
       p.ref,
-      ...(r.names ? [p.backerName, p.backerContact] : []),
+      ...(r.names ? [p.partnerRef, p.backerName, p.backerContact] : []),
       p.campaign.ref,
       p.amountLe.toFixed(2),
       p.repaidLe.toFixed(2),

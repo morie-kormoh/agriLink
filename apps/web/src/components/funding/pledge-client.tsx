@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Loader2Icon } from "lucide-react";
+import { CheckIcon, CopyIcon, Loader2Icon } from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { Input } from "@agrilink/ui/components/input";
 import { Label } from "@agrilink/ui/components/label";
@@ -24,10 +24,24 @@ export function PledgeForm({
   const t = useTranslations("fund");
   const [f, setF] = useState({ name: "", contact: "", amountLe: "" });
   const [risk, setRisk] = useState(false);
+  const [made, setMade] = useState<{ ref: string; amountLe: string; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF({ ...f, [k]: e.target.value });
+  // The code comes before the payment: the partner may not send the person back to us afterwards.
+  if (made)
+    return (
+      <div className="space-y-4">
+        <p ref={(el) => el?.focus()} tabIndex={-1} className="font-semibold outline-none">
+          {t("beforePay", { amount: formatLe(made.amountLe) })}
+        </p>
+        <PledgeCode code={made.ref} />
+        <Button asChild size="lg" className="w-full">
+          <a href={made.url}>{t("continue", { partner })}</a>
+        </Button>
+      </div>
+    );
   return (
     <form
       className="space-y-4"
@@ -37,7 +51,7 @@ export function PledgeForm({
         start(async () => {
           const r = await createPledgeAction(slug, { ...f, acceptRisk: risk as true });
           if (!r.ok) return setError(problem(r));
-          window.location.assign(r.data.url);
+          setMade(r.data);
         });
       }}
     >
@@ -78,7 +92,7 @@ export function PledgeForm({
         </p>
       ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending || !risk}>
-        {pending ? <Loader2Icon className="animate-spin" /> : null} {t("continue", { partner })}
+        {pending ? <Loader2Icon className="animate-spin" /> : null} {t("next")}
       </Button>
     </form>
   );
@@ -112,5 +126,33 @@ export function DemoCheckout({ pledgeRef }: { pledgeRef: string }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The backer's code, large, with a button that copies it. */
+export function PledgeCode({ code }: { code: string }) {
+  const t = useTranslations("fund.check");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      // No clipboard here (old phone, no https): the code can still be selected by hand.
+    }
+  };
+  return (
+    <section className="border-gold bg-gold/15 space-y-2 rounded-xl border p-4">
+      <h2 className="font-semibold">{t("keepTitle")}</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <code className="font-mono text-xl font-bold break-all select-all">{code}</code>
+        <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
+        </Button>
+      </div>
+      <p className="text-sm">{t("keepBody")}</p>
+    </section>
   );
 }

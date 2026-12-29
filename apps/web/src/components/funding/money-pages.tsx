@@ -8,15 +8,22 @@ import { NativeSelect } from "@agrilink/ui/components/native-select";
 import { formatLe } from "@agrilink/validation";
 import type { Actor } from "@agrilink/validation/permissions";
 import { DataList } from "@/components/data-list";
-import { FilterBar, FilterField } from "@/components/filter-bar";
+import { FilterBar, FilterField, SearchInput } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import { formatDate } from "@/lib/format";
 import { searchPledges } from "@/server/funding/pledges";
 import { searchRepayments } from "@/server/funding/repayments";
+import { CampaignPayback, PledgePayback } from "./payback-client";
 import { pledgeTone } from "./tones";
 
 /** Crowdfunding has two money lists: what backers put in (pledges) and what farmers pay back. */
-export type MoneySearch = { campaign?: string; status?: string; month?: string; page?: string };
+export type MoneySearch = {
+  campaign?: string;
+  status?: string;
+  month?: string;
+  q?: string;
+  page?: string;
+};
 
 function Filters({
   basePath,
@@ -24,19 +31,28 @@ function Filters({
   campaigns,
   labels,
   other,
+  find,
 }: {
   basePath: string;
   search: MoneySearch;
   campaigns: { id: string; ref: string; title: string }[];
   labels: { campaign: string; all: string; show: string };
   other: { name: "status" | "month"; label: string; options: [string, string][] };
+  /** Label of the search box, for lists that have one. */
+  find?: string;
 }) {
   return (
     <FilterBar
+      live
       basePath={basePath}
-      active={!!(search.campaign || search[other.name])}
+      active={!!(search.campaign || search[other.name] || (find && search.q))}
       submit={labels.show}
     >
+      {find ? (
+        <FilterField id="q" label={find} wide>
+          <SearchInput id="q" name="q" defaultValue={search.q ?? ""} />
+        </FilterField>
+      ) : null}
       <FilterField id="campaign" label={labels.campaign} wide className="sm:max-w-sm">
         <NativeSelect id="campaign" name="campaign" defaultValue={search.campaign ?? ""}>
           <option value="">{labels.all}</option>
@@ -63,7 +79,7 @@ function Filters({
 
 function Csv({ path, search }: { path: string; search: MoneySearch }) {
   const q = new URLSearchParams();
-  for (const k of ["campaign", "status", "month"] as const) if (search[k]) q.set(k, search[k]);
+  for (const k of ["campaign", "status", "month", "q"] as const) if (search[k]) q.set(k, search[k]);
   return (
     <Button asChild variant="outline">
       <a href={`${path}?${q}`} download>
@@ -80,7 +96,10 @@ const CampaignLink = ({
   portal: string;
   c: { id: string; ref: string; title: string };
 }) => (
-  <Link href={`${portal}/campaigns/${c.id}`} className="text-primary font-medium hover:underline">
+  <Link
+    href={`${portal}/campaigns/${c.id}`}
+    className="text-primary block min-w-40 font-medium whitespace-normal hover:underline"
+  >
     {c.title}
   </Link>
 );
@@ -96,12 +115,26 @@ export async function PledgesPage({
 }) {
   const t = await getTranslations("campaigns");
   const r = await searchPledges(actor, { ...search, page: Number(search.page) });
+  const paying = (c: { status: string }) =>
+    actor.role === "FUNDING_PARTNER" && ["DEPLOYED", "REPAYING"].includes(c.status);
+  const open = r.campaigns.filter(paying).map((c) => ({ id: c.id, title: c.title }));
   return (
     <>
       <PageHeader
         title={t("pledges")}
         description={r.names ? t("pledgesSubtitle") : t("pledgesSubtitleCoop")}
-        actions={<Csv path="/api/campaigns/pledges.csv" search={search} />}
+        actions={
+          <>
+            {open.length ? (
+              <CampaignPayback
+                key={search.campaign}
+                campaigns={open}
+                campaignId={search.campaign}
+              />
+            ) : null}
+            <Csv path="/api/campaigns/pledges.csv" search={search} />
+          </>
+        }
       />
       <StatStrip
         className="mb-5"
@@ -117,6 +150,7 @@ export async function PledgesPage({
         search={search}
         campaigns={r.campaigns}
         labels={{ campaign: t("campaign"), all: t("all"), show: t("show") }}
+        find={r.names ? t("findPledge") : t("findPledgeCoop")}
         other={{
           name: "status",
           label: t("statusLabel"),
@@ -124,7 +158,7 @@ export async function PledgesPage({
         }}
       />
       <DataList
-        empty={t("noPledges")}
+        empty={search.q || search.campaign || search.status ? t("noPledgesFound") : t("noPledges")}
         heads={[
           [t("ref")],
           ...(r.names ? [[t("backer")] as [string]] : []),
@@ -137,7 +171,23 @@ export async function PledgesPage({
         rows={r.items.map((p) => ({
           key: p.id,
           cells: [
-            p.ref,
+            <span key="r">
+              {r.names ? (
+                <Link
+                  href={`${portal}/pledges/${p.ref}`}
+                  className="text-primary font-medium hover:underline"
+                >
+                  {p.ref}
+                </Link>
+              ) : (
+                p.ref
+              )}
+              {p.partnerRef ? (
+                <span className="text-muted-foreground block max-w-40 text-xs break-all whitespace-normal">
+                  {t("paymentRef", { ref: p.partnerRef })}
+                </span>
+              ) : null}
+            </span>,
             ...(r.names
               ? [
                   <span key="b">
@@ -148,7 +198,12 @@ export async function PledgesPage({
               : []),
             <CampaignLink key="c" portal={portal} c={p.campaign} />,
             formatLe(p.amountLe.toFixed(2)),
-            formatLe(p.repaidLe.toFixed(2)),
+            <span key="p" className="grid justify-items-end">
+              {formatLe(p.repaidLe.toFixed(2))}
+              {paying(p.campaign) && ["CONFIRMED", "REPAID"].includes(p.status) ? (
+                <PledgePayback id={p.id} code={p.ref} backer={p.backerName ?? ""} />
+              ) : null}
+            </span>,
             <StatusBadge key="s" tone={pledgeTone(p.status)}>
               {t(`pledgeStatus.${p.status}`)}
             </StatusBadge>,

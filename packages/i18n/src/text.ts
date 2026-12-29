@@ -38,6 +38,12 @@ const KRI_PATTERNS: [RegExp, string][] = [
   // Insurance and crowdfunding (module 12)
   [/^Pay the full (.+) that is left\.$/, "Pe ɔl di $1 we lɛf."],
   [/^Only (.+) is still needed\.$/, "Na $1 nɔmɔ lɛf fɔ rich."],
+  [/^Only (.+) is left to pay back here\.$/, "Na $1 nɔmɔ lɛf fɔ pe bak na ya."],
+  [
+    /^Farmers have repaid (.+) so far\. Only (.+) of it can be paid back now\.$/,
+    "Fama dɛn dɔn pe $1 bak te naw. Na $2 nɔmɔ pan am yu kin pe bak naw.",
+  ],
+  [/^Backers still miss (.+)\. Look at it again\.$/, "Pipul dɛn stil fɔ gɛt $1 bak. Luk am bak."],
   [/^Unknown district: (.+)$/, "Wi nɔ no dis distrikt: $1"],
   [/^(\d{4}-\d{2}) is not over yet\.$/, "$1 nɔ dɔn yet."],
   [/^(\S+) is outside the cover of (.+)\.$/, "$1 nɔ de insay di kɔva fɔ $2."],

@@ -94,8 +94,11 @@ Daily jobs (savings releases, arrears, expiry) run from the worker at 07:00; to 
 ### Demo insurance & crowdfunding (module 12)
 
 1. Insurer **076 000 070** → **Enter readings** → "Rice Rain Cover (running)", Bombali, a finished month, a low number → check who gets paid → confirm. Farmers are paid and get an SMS.
-2. Open `/fund` without signing in → the demo campaign → pledge. The payment page is a demo; no money moves.
-3. Partner **076 000 071** sees the pledges at `/partner/pledges` and what farmers paid back at `/partner/repayments`.
+2. Open `/fund` without signing in → the demo campaign → pledge. The payment page is a demo; no money moves. Copy the code from the thank-you page and look the pledge up at `/fund/check` with the code and the contact you gave.
+3. Partner **076 000 071** sees the pledges at `/partner/pledges` and what farmers paid back at `/partner/repayments`. **Record payback** writes down what backers got back, up to what farmers repaid.
+4. Report a problem at `/fund/check`, answer it as the partner at `/partner/problems` (a wrong payback is corrected from the pledge's page), then decide and close it as super admin at `/admin/problems`.
+
+Existing database: run `pnpm db:deploy` before starting this version. `/fund/check`, the pledge pages and paybacks need the new tables.
 
 The insurer and the partner are made up. Real use needs licensed ones.
 

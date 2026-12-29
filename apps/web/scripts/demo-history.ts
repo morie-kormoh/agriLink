@@ -122,6 +122,34 @@ const AREAS = [
   { code: "PLK", coop: null, crops: ["RICE", "SWEET_POTATO", "VEGETABLES"], add: 20, lender: 0 },
 ] as const;
 
+/** What backers wrote, and how far each case is. */
+const DEMO_PROBLEMS: ((now: Date) => Omit<Prisma.PledgeProblemCreateManyInput, "pledgeId">)[] = [
+  (now) => ({
+    reason: "PAYBACK_MISSING",
+    message: "The page says I was paid, but nothing came to my Orange Money.",
+    createdAt: new Date(+now - 2 * DAY),
+  }),
+  (now) => ({
+    reason: "WRONG_AMOUNT",
+    message: "I got less than the amount that is shown here.",
+    status: "ANSWERED",
+    answer: "Your provider took a fee. We sent the full amount.",
+    answerReference: "DEMO-MM-4411",
+    answeredAt: new Date(+now - DAY),
+    createdAt: new Date(+now - 5 * DAY),
+  }),
+  (now) => ({
+    reason: "OTHER",
+    message: "I have a new phone number. Can you still pay me?",
+    status: "SOLVED",
+    answer: "Yes. We changed the number after checking your ID.",
+    answeredAt: new Date(+now - 11 * DAY),
+    resolution: "The partner now has your new number. Your code stays the same.",
+    solvedAt: new Date(+now - 10 * DAY),
+    createdAt: new Date(+now - 12 * DAY),
+  }),
+];
+
 type Rows = {
   farmer: Prisma.FarmerCreateManyInput;
   user: Prisma.UserCreateManyInput;
@@ -148,6 +176,8 @@ type Rows = {
   passportAccessLog: Prisma.PassportAccessLogCreateManyInput;
   campaign: Prisma.CampaignCreateManyInput;
   pledge: Prisma.PledgeCreateManyInput;
+  pledgePayback: Prisma.PledgePaybackCreateManyInput;
+  pledgeProblem: Prisma.PledgeProblemCreateManyInput;
   loan: Prisma.LoanCreateManyInput;
   inputVoucher: Prisma.InputVoucherCreateManyInput;
   voucherRedemption: Prisma.VoucherRedemptionCreateManyInput;
@@ -191,6 +221,8 @@ const ORDER: (keyof Rows)[] = [
   "passportAccessLog",
   "campaign",
   "pledge",
+  "pledgePayback",
+  "pledgeProblem",
   "loan",
   "inputVoucher",
   "voucherRedemption",
@@ -866,7 +898,20 @@ async function build(tx: Tx, now: Date) {
           : status === "REPAYING" && chance(0.55)
             ? amount.mul(pick([0.25, 0.5])).toDecimalPlaces(2)
             : zero();
+      const pledgeId = `${id}p${k}`;
+      if (paidBack.gt(0) && deployedAt)
+        rows.pledgePayback.push({
+          pledgeId,
+          amountLe: paidBack,
+          reference: `DEMO-PB-${n}-${k}`,
+          source: "PARTNER_STAFF",
+          createdAt: new Date(Math.min(+plus(deployedAt, 120), +now)),
+        });
+      // A few disagreements in every state, on the campaigns that are being repaid.
+      const story = status === "REPAYING" ? DEMO_PROBLEMS[rows.pledgeProblem.length] : undefined;
+      if (story && paidBack.gt(0)) rows.pledgeProblem.push({ pledgeId, ...story(now) });
       rows.pledge.push({
+        id: pledgeId,
         ref: `PLG-${createHash("sha1").update(`${id}${k}`).digest("hex").slice(0, 10).toUpperCase()}`,
         campaignId: id,
         backerName: `${pick([...FEMALE, ...MALE])} ${pick(SURNAMES)} (demo)`,

@@ -24,7 +24,10 @@ const GROUPS: Record<string, [NavGroupKey, string[]][]> = {
     ["people", ["/admin/farmers", "/admin/users", "/admin/organizations"]],
     ["payments", ["/admin/payments", "/admin/reconciliation"]],
     ["trade", ["/admin/market", "/admin/dealers"]],
-    ["crowdfunding", ["/admin/campaigns", "/admin/pledges", "/admin/repayments"]],
+    [
+      "crowdfunding",
+      ["/admin/campaigns", "/admin/pledges", "/admin/problems", "/admin/repayments"],
+    ],
     ["partners", ["/admin/insurance", "/admin/partners"]],
     [
       "messages",
@@ -87,7 +90,12 @@ const GROUPS: Record<string, [NavGroupKey, string[]][]> = {
     ["insurance", ["/insurer/policies", "/insurer/readings"]],
     ["settings", ["/insurer/settings"]],
   ],
-  "/partner": [["crowdfunding", ["/partner/campaigns", "/partner/pledges", "/partner/repayments"]]],
+  "/partner": [
+    [
+      "crowdfunding",
+      ["/partner/campaigns", "/partner/pledges", "/partner/problems", "/partner/repayments"],
+    ],
+  ],
 };
 
 /** Split a portal's menu into its groups. `home` is the portal's first page, e.g. "/admin". */

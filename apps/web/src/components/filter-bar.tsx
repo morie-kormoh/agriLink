@@ -4,6 +4,7 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@agrilink/ui/components/button";
 import { Input } from "@agrilink/ui/components/input";
 import { cn } from "@agrilink/ui/lib/utils";
+import { LiveFilterForm } from "./live-filter-form";
 
 /** The white strip above a list. Fields sit side by side; on phones, two in a row. */
 export const FILTER_STRIP =
@@ -18,16 +19,19 @@ export function FilterBar({
   basePath,
   active,
   submit,
+  live,
 }: {
   children: React.ReactNode;
   basePath: string;
   /** Is anything filtered now? Shows the way back to the full list. */
   active: boolean;
   submit?: string;
+  /** Show the new list as soon as something is chosen, without pressing the button. */
+  live?: boolean;
 }) {
   const t = useTranslations("common");
-  return (
-    <form role="search" action={basePath} className={FILTER_STRIP}>
+  const body = (
+    <>
       {children}
       <div className="col-span-2 flex gap-2">
         <Button type="submit" className="max-sm:flex-1">
@@ -41,6 +45,15 @@ export function FilterBar({
           </Button>
         ) : null}
       </div>
+    </>
+  );
+  return live ? (
+    <LiveFilterForm basePath={basePath} className={FILTER_STRIP}>
+      {body}
+    </LiveFilterForm>
+  ) : (
+    <form role="search" action={basePath} className={FILTER_STRIP}>
+      {body}
     </form>
   );
 }

@@ -15,6 +15,7 @@ import {
   getCampaign,
   listCampaigns,
 } from "@/server/funding/campaigns";
+import { campaignMoney, campaignOwed } from "@/server/funding/paybacks";
 import {
   CampaignForm,
   DeployCampaign,
@@ -22,6 +23,7 @@ import {
   ReviewCampaign,
   SubmitCampaign,
 } from "./campaign-client";
+import { CampaignPayback } from "./payback-client";
 import { campaignTone } from "./tones";
 
 /** The same list for the co-op (its own), the partner and lender (sent to them) and SaloneFarm. */
@@ -134,6 +136,10 @@ export async function CampaignDetailPage({
   const c = await getCampaign(actor, id);
   const partner = actor.role === "FUNDING_PARTNER";
   const seesMoney = partner || actor.role === "SUPER_ADMIN";
+  const paying = partner && ["DEPLOYED", "REPAYING"].includes(c.status);
+  const [owed, money] = paying
+    ? await Promise.all([campaignOwed(id), campaignMoney(id)])
+    : [null, null];
   const impact = seesMoney ? await campaignImpact(id) : null;
   const portal = base.replace(/\/campaigns$/, "");
   const coop = actor.role === "COOP_ADMIN" || actor.role === "COOP_STAFF";
@@ -222,6 +228,29 @@ export async function CampaignDetailPage({
           </CardContent>
         </Card>
       ) : null}
+      {money ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("payback.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p>{t("payback.body")}</p>
+            <p className="font-semibold">
+              {Number(money.farmersLe) > 0
+                ? t("payback.money", {
+                    farmers: formatLe(money.farmersLe),
+                    backers: formatLe(money.backersLe),
+                    left: formatLe(money.leftLe),
+                  })
+                : t("payback.noMoney")}
+            </p>
+            <CampaignPayback
+              campaigns={[{ id: c.id, title: c.title }]}
+              disabled={Number(money.leftLe) === 0}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
       {partner && ["FUNDED", "DEPLOYED", "REPAYING"].includes(c.status) ? (
         <Card>
           <CardHeader>
@@ -236,7 +265,7 @@ export async function CampaignDetailPage({
                   })
                 : t("finishBody")}
             </p>
-            {c.status === "FUNDED" ? <DeployCampaign id={c.id} /> : <FinishCampaign id={c.id} />}
+            {owed ? <FinishCampaign id={c.id} {...owed} /> : <DeployCampaign id={c.id} />}
           </CardContent>
         </Card>
       ) : null}

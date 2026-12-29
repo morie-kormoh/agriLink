@@ -7,6 +7,7 @@ import { PartnerNumbers } from "@/components/funding/money-pages";
 import { campaignTone } from "@/components/funding/tones";
 import { requirePortal } from "@/server/auth/actor";
 import { listCampaigns } from "@/server/funding/campaigns";
+import { listProblems } from "@/server/funding/problems";
 
 /** The partner's day: what waits for a decision or a transfer, then the money. */
 export default async function PartnerHome() {
@@ -15,6 +16,7 @@ export default async function PartnerHome() {
   const waiting = (await listCampaigns(actor)).filter(
     (c) => c.status === "FUNDED" || (c.status === "SUBMITTED" && !c.partnerApprovedAt),
   );
+  const { open } = await listProblems(actor, {}, 1);
   return (
     <div className="space-y-6">
       <PageHeader title={t("dashboard")} description={context.orgName ?? undefined} />
@@ -24,8 +26,18 @@ export default async function PartnerHome() {
           <CardTitle>{t("toDo")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {waiting.length ? (
+          {waiting.length || open ? (
             <ul className="divide-y">
+              {open ? (
+                <li className="py-3">
+                  <Link
+                    href="/partner/problems?status=OPEN"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    {t("problemsToAnswer", { n: open })}
+                  </Link>
+                </li>
+              ) : null}
               {waiting.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <Link

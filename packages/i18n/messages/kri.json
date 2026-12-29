@@ -284,7 +284,8 @@
     "pledges": "Prɔmis dɛn",
     "repayments": "Wetin fama dɛn pe bak",
     "messages": "Mɛsej dɛn",
-    "website": "Wɛbsayt"
+    "website": "Wɛbsayt",
+    "problems": "Prɔblɛm dɛn"
   },
   "farmer": {
     "registerTitle": "Rejista fama",
@@ -1992,7 +1993,7 @@
     "markDeployed": "Transfa dɔn",
     "deployed": "Di lɛnda kin lɛnt dis mɔni naw",
     "finishTitle": "Lɔk di kampen",
-    "finishBody": "We yu dɔn pe ɛnibɔdi wetin dɛn fɔ gɛt.",
+    "finishBody": "We yu nɔ go pe di pipul dɛn igen. Afta dis yu nɔ kin rayt pe-bak.",
     "finish": "Lɔk di kampen",
     "finishConfirm": "Lɔk dis kampen? Yu nɔ kin opin am bak.",
     "finished": "Kampen dɔn lɔk",
@@ -2053,7 +2054,35 @@
     "fewFarmersHidden": "Nɔ rich fayv fama gɛt lɔn ya, so wi ayd di ɔltogɛda: i kin sho udat lɛnt.",
     "toDo": "I de wet fɔ yu",
     "nothingToDo": "Natin nɔ de wet fɔ yu.",
-    "dashboard": "Kraudfɔndin dashbɔd"
+    "dashboard": "Kraudfɔndin dashbɔd",
+    "findPledge": "Kɔd ɔ pemɛnt rɛfrɛns",
+    "findPledgeCoop": "Prɔmis kɔd",
+    "noPledgesFound": "Wi nɔ si ɛni prɔmis.",
+    "paymentRef": "Pemɛnt: {ref}",
+    "payback": {
+      "title": "Pe di pipul dɛn",
+      "body": "Pe di pipul dɛn fɔs. Dɔn rayt am na ya, mek ɛnibɔdi si am wit dɛn kɔd.",
+      "record": "Rayt pe-bak",
+      "recordAll": "Rayt pe-bak fɔ ɔlman",
+      "oneBody": "Wetin yu pe {backer} ({code}). SaloneFarm nɔ de sɛn mɔni.",
+      "allBody": "Ɔl di mɔni we yu de pe di pipul dɛn na wan kampen. Wi de sheb am bay wetin ɛnibɔdi gi. Yu go si di sheb bifo wi sev am.",
+      "checkBody": "Pe ɛnibɔdi dis mɔni, dɔn sev am. SaloneFarm nɔ de sɛn mɔni.",
+      "amount": "Ɔmɔs yu pe (Le)",
+      "total": "Ɔltogɛda we yu pe (Le)",
+      "reference": "Pemɛnt rɛfrɛns",
+      "check": "Sho di sheb",
+      "change": "Chenj am",
+      "save": "Sev pe-bak",
+      "saved": "Pe-bak dɔn sev",
+      "savedAll": "Pe-bak dɔn sev fɔ {n} pipul",
+      "money": "Fama dɛn dɔn pe {farmers} bak. Di pipul dɛn dɔn gɛt {backers}. Yu kin pe {left} bak naw.",
+      "noMoney": "Fama dɛn nɔ pe natin bak yet, so natin nɔ de fɔ pe bak.",
+      "later": "Chɛk am fɔs. If yu want fɔ chenj am leta, SaloneFarm admin fɔ gri."
+    },
+    "owedTitle": "{amount} nɔ pe bak yet, to {n} pipul",
+    "owedBody": "Rayt di pe-bak we yu dɔn pe fɔs. If fama dɛn nɔ ebul pe bak, yu kin stil lɔk am.",
+    "owedAccept": "A no se di pipul dɛn nɔ go gɛt {amount} pan dɛn mɔni bak.",
+    "problemsToAnswer": "{n} pipul de wet fɔ yu ansa pan prɔblɛm"
   },
   "fund": {
     "brand": "SaloneFarm Kraudfɔndin",
@@ -2093,7 +2122,40 @@
     "thanksCancelledTitle": "Yu nɔ pe",
     "thanksCancelled": "Dis prɔmis nɔ de wok. Ɛni mɔni we yu pe, {partner} go gi yu bak.",
     "backToCampaign": "Go bak na di kampen",
-    "foot": "SaloneFarm de sho kampen dɛn. I nɔ de ɛva tek ɔ kip yu mɔni, ɛn i nɔ de advays yu fɔ put mɔni."
+    "foot": "SaloneFarm de sho kampen dɛn. I nɔ de ɛva tek ɔ kip yu mɔni, ɛn i nɔ de advays yu fɔ put mɔni.",
+    "check": {
+      "title": "Chɛk mi prɔmis",
+      "already": "Yu dɔn gi mɔni?",
+      "lead": "Si if yu mɔni dɔn rich, aw di kampen de go, ɛn wetin dɛn dɔn pe yu bak.",
+      "code": "Yu kɔd",
+      "contactHint": "Di sem fon ɔ imel we yu bin gi wit di prɔmis.",
+      "submit": "Chɛk",
+      "paidBack": "Dɛn dɔn pe yu bak",
+      "date": "Det",
+      "partnerRef": "Rɛfrɛns na {partner}",
+      "status": {
+        "PLEDGED": "{partner} nɔ kɔnfɔm yu pemɛnt yet.",
+        "CONFIRMED": "{partner} dɔn gɛt yu mɔni.",
+        "CANCELLED": "Dis prɔmis dɔn kansul.",
+        "REFUNDED": "{partner} dɔn gi yu mɔni bak.",
+        "REPAID": "Dɛn dɔn pe yu bak ɔltin. Ɔl di mɔni we yu put dɔn kam bak."
+      },
+      "help": "Yu gɛt kwɛstyɔn bɔt yu mɔni? Aks {partner} ɛn gi dɛn yu kɔd.",
+      "keepTitle": "Kip dis kɔd",
+      "keepBody": "Wit dis kɔd ɛn yu fon ɔ imel, yu kin chɛk yu prɔmis ɛnitɛm. Wi nɔ de sɛn am to yu, so sev am naw.",
+      "copy": "Kɔpi",
+      "copied": "Dɔn kɔpi",
+      "extra": "Yu gɛt {amount} bak pan tap.",
+      "notBack": "Dis kampen dɔn lɔk. {amount} pan yu mɔni nɔ pe bak.",
+      "backOf": "{back} pan {amount} dɔn pe bak",
+      "fromFarmers": "Dɛn de pe yu bak frɔm wetin fama dɛn pe bak.",
+      "fromFarmersPct": "Fama dɛn dɔn pe {pct}% pan dɛn lɔn bak. Dɛn de pe yu bak frɔm wetin dɛn pe.",
+      "paybacks": "Wetin dɛn pe yu",
+      "paybackRef": "Rɛfrɛns: {ref}",
+      "correctedFrom": "Dɔn kɔrɛkt. I bin se {amount} fɔs."
+    },
+    "next": "Go bifo",
+    "beforePay": "Yu nɔ pe yet. Sev yu kɔd fɔs, dɔn pe {amount}."
   },
   "analytics": {
     "title": "Nɔmba ɛn chat",
@@ -2668,5 +2730,75 @@
     "vision": "Wetin wi de luk fɔ",
     "mission": "Wetin wi kam fɔ du",
     "more": "Mɔ bɔt wi"
+  },
+  "problems": {
+    "title": "Prɔblɛm dɛn",
+    "leadAdmin": "Pipul we se sɔntin nɔ rayt wit dɛn prɔmis. Di patna de ansa, yu de disayd ɛn lɔk am.",
+    "leadPartner": "Pipul we se sɔntin nɔ rayt wit dɛn prɔmis. Tɛl dɛn wetin apin ɛn gi di pemɛnt rɛfrɛns.",
+    "needsAction": "Nɔ sɔlv yet",
+    "none": "No prɔblɛm nɔ de ya.",
+    "correctionsWaiting": "Kɔrɛkshɔn fɔ disayd",
+    "waitsForAdmin": "De wet fɔ SaloneFarm disayd.",
+    "status": {
+      "OPEN": "Nɔ ansa yet",
+      "ANSWERED": "Patna dɔn ansa",
+      "SOLVED": "Dɔn sɔlv"
+    },
+    "mine": {
+      "OPEN": "Wi de chɛk am",
+      "ANSWERED": "Dɔn ansa",
+      "SOLVED": "Dɔn sɔlv"
+    },
+    "reason": {
+      "NOT_CONFIRMED": "A dɔn pe, bɔt i se a nɔ pe",
+      "PAYBACK_MISSING": "A nɔ gɛt mɔni we dɛn se dɛn dɔn pe bak",
+      "WRONG_AMOUNT": "Wan ɔmɔs nɔ rayt",
+      "OTHER": "Ɔda tin"
+    },
+    "facts": "Gi {amount}, dɔn gɛt {back} bak",
+    "proofIs": "Pemɛnt rɛfrɛns: {ref}",
+    "answer": "Ansa",
+    "changeAnswer": "Chenj di ansa",
+    "answerBody": "Di pɔsin ɛn SaloneFarm ɔl tu go rid dis.",
+    "whatHappened": "Wetin apin",
+    "proof": "Pemɛnt rɛfrɛns (yu pruf)",
+    "sendAnswer": "Sɛn ansa",
+    "answerSent": "Ansa dɔn go",
+    "solve": "Mak am se i dɔn sɔlv",
+    "solveBody": "Tɛl di pɔsin wetin kɔmɔt. I go rid am ɔnda Chɛk mi prɔmis.",
+    "resolution": "Wetin kɔmɔt",
+    "solved": "Prɔblɛm dɔn sɔlv",
+    "paybacks": "Pe-bak dɛn",
+    "noPaybacks": "Natin nɔ pe bak yet.",
+    "source": {
+      "PARTNER_SYSTEM": "Frɔm di patna in sistɛm",
+      "PARTNER_STAFF": "Di patna rayt am",
+      "EARLIER": "Dɔn pe bak bifo wi bigin kip ɛni pemɛnt"
+    },
+    "fromTo": "{from} → {to}",
+    "correction": {
+      "WAITING": "De wet",
+      "APPROVED": "Dɔn kɔrɛkt",
+      "DECLINED": "Nɔ gri"
+    },
+    "ask": "Aks fɔ kɔrɛkshɔn",
+    "askBody": "Wetin rayt naw: {amount}. SaloneFarm admin fɔ gri bifo ɛnitin chenj. Rayt 0 if dis pemɛnt nɔ apin.",
+    "rightAmount": "Di rayt ɔmɔs (Le)",
+    "why": "Wetin mek",
+    "sendAsk": "Sɛn am",
+    "asked": "I dɔn go",
+    "approve": "Gri",
+    "approveConfirm": "Chenj dis pe-bak? Di pɔsin go si di nyu ɔmɔs wantɛm.",
+    "corrected": "Pe-bak dɔn kɔrɛkt",
+    "decline": "Nɔ gri",
+    "declineBody": "Di pe-bak go de as i de. Di patna go rid wetin mek.",
+    "declined": "Yu nɔ gri wit di kɔrɛkshɔn",
+    "report": "Ripɔt prɔblɛm",
+    "whatIsWrong": "Wetin nɔ rayt?",
+    "tellUs": "Tɛl wi wetin apin",
+    "tellHint": "Tɔk ustɛm ɛn aw yu pe ɔ gɛt mɔni. {partner} ɛn SaloneFarm go rid am.",
+    "sendReport": "Sɛn ripɔt",
+    "cancel": "Kansul",
+    "lookAgain": "Kam bak na dis pej fɔ si di ansa. Wi nɔ de sɛn mɛsej."
   }
 }
